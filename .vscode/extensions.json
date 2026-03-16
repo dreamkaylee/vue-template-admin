@@ -1,0 +1,15 @@
+{
+  "recommendations": [
+    "Vue.volar",
+    "dbaeumer.vscode-eslint",
+    "EditorConfig.EditorConfig",
+    "oxc.oxc-vscode",
+    "esbenp.prettier-vscode",
+    "bradlc.vscode-tailwindcss",
+    "heybourn.headwind",
+    "pucelle.vscode-css-navigation",
+    "vscode-icons-team.vscode-icons",
+    "mhutchie.git-graph",
+    "antfu.file-nesting"
+  ]
+}
