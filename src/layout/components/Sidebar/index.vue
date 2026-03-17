@@ -2,7 +2,7 @@
 import { routes } from '@/router/routes'
 import { useSettingsStore } from '@/stores/settings'
 import { Icon } from '@iconify/vue'
-import { computed, ref, watch } from 'vue'
+import { computed, provide, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import SidebarItem from './SidebarItem.vue'
 
@@ -11,6 +11,15 @@ const router = useRouter()
 const settingsStore = useSettingsStore()
 
 const activePrimary = ref('')
+
+// Accordion Context for Single Mode
+const currentOpenChild = ref<string>('')
+provide('accordion-context', {
+  currentOpenChild,
+  setOpenChild: (path: string) => {
+    currentOpenChild.value = path
+  },
+})
 
 // Filter out routes that are not menu items
 const menuRoutes = computed(() => routes.filter((r) => !r.meta?.hidden))
@@ -103,7 +112,7 @@ function resolvePath(basePath: string, childPath: string) {
           :base-path="route.path"
         />
       </div>
-      
+
       <!-- Bottom Actions -->
       <div
         class="border-t border-slate-800 p-4 flex"
@@ -217,8 +226,6 @@ function resolvePath(basePath: string, childPath: string) {
             {{ sub.meta?.title }}
           </router-link>
         </div>
-
-        <div class="p-4 text-xs text-center text-slate-400 dark:text-slate-600">v1.0.0</div>
       </div>
     </template>
   </div>

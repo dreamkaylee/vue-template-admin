@@ -12,6 +12,12 @@ export const useSettingsStore = defineStore(
     const sidebarCollapsed = ref(false)
     const settingsDrawerOpen = ref(false)
     const showTagsView = ref(true)
+    const showFooter = ref(true)
+    const grayMode = ref(false)
+    const pageTransition = ref('fade')
+    const footerLayout = ref<'static' | 'fixed'>('static')
+    const footerContentMode = ref<'normal' | 'centered'>('normal')
+    const sidebarAccordion = ref(true)
 
     // Watchers for persistence and side effects
     watch(
@@ -21,6 +27,18 @@ export const useSettingsStore = defineStore(
           document.documentElement.classList.add('dark')
         } else {
           document.documentElement.classList.remove('dark')
+        }
+      },
+      { immediate: true },
+    )
+
+    watch(
+      grayMode,
+      (newVal) => {
+        if (newVal) {
+          document.documentElement.classList.add('gray-mode')
+        } else {
+          document.documentElement.classList.remove('gray-mode')
         }
       },
       { immediate: true },
@@ -65,6 +83,30 @@ export const useSettingsStore = defineStore(
       showTagsView.value = !showTagsView.value
     }
 
+    function toggleGrayMode() {
+      grayMode.value = !grayMode.value
+    }
+
+    function setPageTransition(transition: string) {
+      pageTransition.value = transition
+    }
+
+    function toggleFooter() {
+      showFooter.value = !showFooter.value
+    }
+
+    function setFooterLayout(layout: 'static' | 'fixed') {
+      footerLayout.value = layout
+    }
+
+    function updateFooterContentMode(mode: 'normal' | 'centered') {
+      footerContentMode.value = mode
+    }
+
+    function toggleSidebarAccordion() {
+      sidebarAccordion.value = !sidebarAccordion.value
+    }
+
     return {
       theme,
       primaryColor,
@@ -73,6 +115,12 @@ export const useSettingsStore = defineStore(
       sidebarCollapsed,
       settingsDrawerOpen,
       showTagsView,
+      showFooter,
+      grayMode,
+      pageTransition,
+      footerLayout,
+      footerContentMode,
+      sidebarAccordion,
       toggleTheme,
       setTheme,
       setPrimaryColor,
@@ -80,6 +128,12 @@ export const useSettingsStore = defineStore(
       toggleSidebar,
       toggleSettingsDrawer,
       toggleTagsView,
+      toggleGrayMode,
+      setPageTransition,
+      toggleFooter,
+      setFooterLayout,
+      updateFooterContentMode,
+      toggleSidebarAccordion,
     }
   },
   {
@@ -93,6 +147,12 @@ export const useSettingsStore = defineStore(
         'sidebarWidth',
         'sidebarCollapsed',
         'showTagsView',
+        'showFooter',
+        'grayMode',
+        'pageTransition',
+        'footerLayout',
+        'footerContentMode',
+        'sidebarAccordion',
       ],
     },
   },

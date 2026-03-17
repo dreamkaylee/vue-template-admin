@@ -135,11 +135,12 @@ const handleItemClick = (item: RouteRecordRaw) => {
           <div class="group/sub relative">
             <router-link
               :to="resolvePath(item.path, child.path)"
-              class="flex items-center justify-between px-4 py-3 text-sm text-slate-600 hover:bg-primary/5 hover:text-primary dark:text-slate-300 dark:hover:bg-primary/10 dark:hover:text-primary transition-colors"
-              :class="{
-                'text-primary font-medium bg-primary/5 dark:bg-primary/10':
-                  route.path === resolvePath(item.path, child.path),
-              }"
+              class="flex items-center justify-between px-4 py-3 text-sm transition-colors group-hover/sub:text-primary group-hover/sub:bg-gray-50 dark:group-hover/sub:bg-slate-800"
+              :class="
+                route.path === resolvePath(item.path, child.path)
+                  ? 'text-primary font-medium bg-primary/5 dark:bg-primary/10'
+                  : 'text-slate-600 dark:text-slate-300'
+              "
             >
               <span>{{ child.meta?.title }}</span>
               <Icon
@@ -158,11 +159,12 @@ const handleItemClick = (item: RouteRecordRaw) => {
                 v-for="grandChild in child.children"
                 :key="grandChild.path"
                 :to="resolvePath(resolvePath(item.path, child.path), grandChild.path)"
-                class="block px-4 py-3 text-sm text-slate-600 hover:bg-primary/5 hover:text-primary dark:text-slate-300 dark:hover:bg-primary/10 dark:hover:text-primary transition-colors"
-                :class="{
-                  'text-primary font-medium bg-primary/5 dark:bg-primary/10':
-                    route.path === resolvePath(resolvePath(item.path, child.path), grandChild.path),
-                }"
+                class="block px-4 py-3 text-sm transition-colors hover:text-primary hover:bg-gray-50 dark:hover:bg-slate-800"
+                :class="
+                  route.path === resolvePath(resolvePath(item.path, child.path), grandChild.path)
+                    ? 'text-primary font-medium bg-primary/5 dark:bg-primary/10'
+                    : 'text-slate-600 dark:text-slate-300'
+                "
               >
                 {{ grandChild.meta?.title }}
               </router-link>
@@ -175,9 +177,14 @@ const handleItemClick = (item: RouteRecordRaw) => {
     <!-- More Menu (...) -->
     <div
       v-if="hiddenRoutes.length > 0"
-      class="group relative flex h-full items-center px-4 cursor-pointer hover:bg-gray-100 dark:hover:bg-slate-800 hover:text-primary transition-colors"
+      class="group relative flex h-full items-center px-4 cursor-pointer transition-colors"
+      :class="
+        hiddenRoutes.some((item) => isActive(item))
+          ? 'text-primary font-medium bg-primary/5 dark:bg-primary/10 border-b-2 border-primary'
+          : 'text-slate-600 dark:text-slate-300 hover:text-primary hover:bg-gray-50 dark:hover:bg-slate-800'
+      "
     >
-      <Icon icon="mdi:dots-horizontal" class="h-6 w-6 text-slate-600 dark:text-slate-300" />
+      <Icon icon="mdi:dots-horizontal" class="h-6 w-6" />
 
       <!-- Hidden Items Dropdown -->
       <div
@@ -186,10 +193,12 @@ const handleItemClick = (item: RouteRecordRaw) => {
         <template v-for="item in hiddenRoutes" :key="item.path">
           <div class="group/sub relative" @mouseenter="(e) => checkSubMenuPosition(item.path, e)">
             <div
-              class="flex items-center justify-between px-4 py-3 text-sm text-slate-600 hover:bg-primary/5 hover:text-primary dark:text-slate-300 dark:hover:bg-primary/10 dark:hover:text-primary cursor-pointer transition-colors"
-              :class="{
-                'text-primary font-medium bg-primary/5 dark:bg-primary/10': isActive(item),
-              }"
+              class="flex items-center justify-between px-4 py-3 text-sm cursor-pointer transition-colors group-hover/sub:text-primary group-hover/sub:bg-gray-50 dark:group-hover/sub:bg-slate-800"
+              :class="
+                isActive(item)
+                  ? 'text-primary font-medium bg-primary/5 dark:bg-primary/10'
+                  : 'text-slate-600 dark:text-slate-300'
+              "
               @click="handleItemClick(item)"
             >
               <div class="flex items-center gap-2">
@@ -220,7 +229,12 @@ const handleItemClick = (item: RouteRecordRaw) => {
                 >
                   <router-link
                     :to="resolvePath(item.path, child.path)"
-                    class="flex items-center justify-between px-4 py-3 text-sm text-slate-600 hover:bg-primary/5 hover:text-primary dark:text-slate-300 dark:hover:bg-primary/10 dark:hover:text-primary transition-colors"
+                    class="flex items-center justify-between px-4 py-3 text-sm transition-colors group-hover/deep:text-primary group-hover/deep:bg-gray-50 dark:group-hover/deep:bg-slate-800"
+                    :class="
+                      route.path === resolvePath(item.path, child.path)
+                        ? 'text-primary font-medium bg-primary/5 dark:bg-primary/10'
+                        : 'text-slate-600 dark:text-slate-300'
+                    "
                   >
                     <span>{{ child.meta?.title }}</span>
                     <Icon
@@ -244,7 +258,13 @@ const handleItemClick = (item: RouteRecordRaw) => {
                       v-for="grandChild in child.children"
                       :key="grandChild.path"
                       :to="resolvePath(resolvePath(item.path, child.path), grandChild.path)"
-                      class="block px-4 py-3 text-sm text-slate-600 hover:bg-primary/5 hover:text-primary dark:text-slate-300 dark:hover:bg-primary/10 dark:hover:text-primary transition-colors"
+                      class="block px-4 py-3 text-sm transition-colors hover:text-primary hover:bg-gray-50 dark:hover:bg-slate-800"
+                      :class="
+                        route.path ===
+                        resolvePath(resolvePath(item.path, child.path), grandChild.path)
+                          ? 'text-primary font-medium bg-primary/5 dark:bg-primary/10'
+                          : 'text-slate-600 dark:text-slate-300'
+                      "
                     >
                       {{ grandChild.meta?.title }}
                     </router-link>

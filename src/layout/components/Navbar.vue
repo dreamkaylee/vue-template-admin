@@ -13,7 +13,7 @@ const toggleTheme = () => {
 
 <template>
   <div
-    class="sticky top-0 z-10 flex h-14 w-full items-center justify-between border-b border-gray-100 bg-white/80 px-4 backdrop-blur-md dark:border-gray-800 dark:bg-slate-900/80 transition-colors duration-300"
+    class="sticky top-0 z-30 flex h-14 w-full items-center justify-between border-b border-gray-100 bg-white/80 px-4 backdrop-blur-md dark:border-gray-800 dark:bg-slate-900/80 transition-colors duration-300"
   >
     <!-- Left: Logo (Top Mode) or Breadcrumb (Other Modes) -->
     <div class="flex items-center gap-4 flex-1 h-full overflow-visible">

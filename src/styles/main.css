@@ -38,6 +38,10 @@
   color-scheme: dark;
 }
 
+.gray-mode {
+  filter: grayscale(1);
+}
+
 /* Scrollbar Styles */
 ::-webkit-scrollbar {
   width: 6px;
@@ -63,6 +67,15 @@
 
 .dark ::-webkit-scrollbar-thumb:hover {
   background: #475569;
+}
+
+/* Hide scrollbar utility */
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
 /* NProgress Customization */

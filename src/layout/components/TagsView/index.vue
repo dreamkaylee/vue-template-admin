@@ -249,6 +249,37 @@ function handleScrollButton(direction: 'left' | 'right') {
   scrollLeftRight(direction)
 }
 
+function handleMouseEnter(tag: TagView, index: number) {
+  // Check if it's the last tag
+  if (index !== visitedViews.value.length - 1) return
+
+  // Check if scroll is needed
+  if (!scrollContainer.value) return
+  const container = scrollContainer.value
+  if (container.scrollWidth <= container.clientWidth) return
+
+  // Scroll to end to ensure the last tag (and its close button) is fully visible
+  // We add a small delay to allow the hover transition to start/finish
+  // Or we can just scroll immediately.
+  // Since the width transition is 300ms, if we scroll immediately, it might be smoother.
+  // But calculating the exact width might be tricky during transition.
+  // The simplest way is to scroll to the max scrollLeft.
+
+  // Calculate max scroll left
+  const maxScrollLeft = container.scrollWidth - container.clientWidth
+
+  // If we are close to the end, just snap to the end
+  if (maxScrollLeft - container.scrollLeft < 50) {
+      container.scrollTo({ left: maxScrollLeft + 30, behavior: 'smooth' })
+      // Ensure we scroll to the new end after transition
+      setTimeout(() => {
+        if (scrollContainer.value) {
+           scrollContainer.value.scrollTo({ left: scrollContainer.value.scrollWidth, behavior: 'smooth' })
+        }
+      }, 300)
+  }
+}
+
 onMounted(() => {
   initTags()
   addTags()
@@ -277,7 +308,7 @@ onMounted(() => {
       @wheel.prevent="handleScroll"
     >
       <router-link
-        v-for="tag in visitedViews"
+        v-for="(tag, index) in visitedViews"
         :key="tag.path"
         :to="{ path: tag.path, query: tag.query }"
         custom
@@ -285,9 +316,10 @@ onMounted(() => {
       >
         <div
           @click="navigate"
+          @mouseenter="handleMouseEnter(tag, index)"
           @contextmenu.prevent="openMenu(tag, $event)"
           :class="[
-            'group relative inline-flex items-center px-3 pt-2 pb-1 mx-1 text-xs font-medium rounded-t-lg cursor-pointer transition-all duration-300 ease-out overflow-hidden select-none origin-bottom',
+            'group relative inline-flex items-center px-3 pt-2 pb-1 mx-1 text-xs font-medium rounded-t-lg cursor-pointer transition-all duration-300 ease-out overflow-hidden select-none origin-bottom shrink-0',
             isActive(tag)
               ? 'bg-primary/5 text-primary border-b-2 border-primary z-10 active-tag'
               : 'bg-slate-50 text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:bg-slate-800/50 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200 border-b-2 border-transparent hover:shadow-sm',
