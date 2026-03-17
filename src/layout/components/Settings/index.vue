@@ -1,8 +1,8 @@
 <script setup lang="ts">
+import ColorPicker from '@/components/ui/ColorPicker.vue'
 import { useSettingsStore } from '@/stores/settings'
 import { Icon } from '@iconify/vue'
-import { ref, watch } from 'vue'
-import { SketchPicker } from 'vue-color'
+import { computed, ref } from 'vue'
 
 const settingsStore = useSettingsStore()
 
@@ -17,462 +17,469 @@ const colors = [
   '#7c3aed', // Violet
 ]
 
-const showColorPicker = ref(false)
-
-// Sync SketchPicker value with store
-const sketchColor = ref(settingsStore.primaryColor)
-
-watch(sketchColor, (newColor: { hex: string } | string) => {
-  // vue-color emits an object with hex property
-  if (typeof newColor === 'object' && newColor && 'hex' in newColor) {
-    settingsStore.setPrimaryColor(newColor.hex)
-  } else if (typeof newColor === 'string') {
-    settingsStore.setPrimaryColor(newColor)
-  }
-})
-
-// Update sketchColor when store changes from elsewhere (e.g. preset buttons)
-watch(
-  () => settingsStore.primaryColor,
-  (newColor) => {
-    sketchColor.value = newColor
-  },
+const isCustomColor = computed(
+  () => !colors.some((c) => c.toLowerCase() === settingsStore.primaryColor.toLowerCase()),
 )
 
-// Close color picker when drawer is closed
-watch(
-  () => settingsStore.settingsDrawerOpen,
-  (isOpen) => {
-    if (!isOpen) {
-      showColorPicker.value = false
-    }
-  },
-)
+const activeTab = ref<'appearance' | 'layout' | 'interface'>('appearance')
 
-const toggleColorPicker = () => {
-  showColorPicker.value = !showColorPicker.value
-}
+const tabs = [
+  { id: 'appearance', label: '外观', icon: 'mdi:palette-outline' },
+  { id: 'layout', label: '布局', icon: 'mdi:view-dashboard-outline' },
+  { id: 'interface', label: '界面', icon: 'mdi:tune-vertical' },
+] as const
 </script>
 
 <template>
   <div
-    class="fixed inset-y-0 right-0 z-50 w-80 bg-white shadow-2xl transition-transform duration-300 dark:bg-slate-900 border-l border-gray-100 dark:border-gray-800 flex flex-col"
+    class="fixed inset-y-0 right-0 z-50 flex w-80 flex-col border-l border-gray-100 bg-white shadow-2xl transition-transform duration-300 dark:border-gray-800 dark:bg-slate-900"
     :class="!settingsStore.settingsDrawerOpen ? 'translate-x-full' : 'translate-x-0'"
   >
+    <!-- Header -->
     <div
       class="flex h-16 shrink-0 items-center justify-between border-b border-gray-100 px-6 dark:border-gray-800"
     >
-      <h3 class="text-lg font-bold text-slate-800 dark:text-slate-100">Theme Settings</h3>
+      <h3 class="text-lg font-bold text-slate-800 dark:text-slate-100">主题配置</h3>
       <button
         @click="settingsStore.toggleSettingsDrawer"
-        class="rounded-full p-2 hover:bg-gray-100 dark:hover:bg-slate-800 transition-colors"
+        class="rounded-full p-2 transition-colors hover:bg-gray-100 dark:hover:bg-slate-800"
       >
         <Icon icon="mdi:close" class="h-5 w-5 text-gray-500" />
       </button>
     </div>
 
-    <div class="flex-1 overflow-y-auto p-6 space-y-8 scrollbar-hide">
-      <!-- Theme Mode -->
-      <div>
-        <h4
-          class="mb-4 text-sm font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider"
+    <!-- Tabs -->
+    <div class="border-b border-gray-100 px-2 pt-2 dark:border-gray-800">
+      <div class="flex space-x-1">
+        <button
+          v-for="tab in tabs"
+          :key="tab.id"
+          @click="activeTab = tab.id"
+          class="flex flex-1 items-center justify-center gap-2 border-b-2 py-3 text-sm font-medium transition-colors"
+          :class="[
+            activeTab === tab.id
+              ? 'border-primary text-primary'
+              : 'border-transparent text-gray-500 hover:text-slate-700 dark:text-gray-400 dark:hover:text-slate-200',
+          ]"
         >
-          Mode
-        </h4>
-        <div class="grid grid-cols-2 gap-4">
-          <button
-            @click="settingsStore.setTheme('light')"
-            class="flex flex-col items-center gap-2 rounded-xl border-2 p-4 transition-all"
-            :class="
-              settingsStore.theme === 'light'
-                ? 'border-primary bg-primary/10 text-primary'
-                : 'border-gray-200 hover:border-gray-300 dark:border-gray-700 dark:hover:border-gray-600'
-            "
-          >
-            <Icon icon="mdi:white-balance-sunny" class="h-6 w-6" />
-            <span class="text-sm font-medium">Light</span>
-          </button>
-          <button
-            @click="settingsStore.setTheme('dark')"
-            class="flex flex-col items-center gap-2 rounded-xl border-2 p-4 transition-all"
-            :class="
-              settingsStore.theme === 'dark'
-                ? 'border-primary bg-slate-800 text-primary-400'
-                : 'border-gray-200 hover:border-gray-300 dark:border-gray-700 dark:hover:border-gray-600'
-            "
-          >
-            <Icon icon="mdi:weather-night" class="h-6 w-6" />
-            <span class="text-sm font-medium">Dark</span>
-          </button>
-        </div>
+          <Icon :icon="tab.icon" class="h-4 w-4" />
+          {{ tab.label }}
+        </button>
       </div>
+    </div>
 
-      <!-- Primary Color -->
-      <div>
-        <h4
-          class="mb-4 text-sm font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider"
-        >
-          Primary Color
-        </h4>
-        <div class="space-y-4">
-          <!-- Preset Colors Grid -->
-          <div class="grid grid-cols-4 gap-3">
+    <!-- Content -->
+    <div class="scrollbar-hide flex-1 overflow-y-auto p-6 space-y-8">
+      <!-- Appearance Tab -->
+      <div v-show="activeTab === 'appearance'" class="space-y-8">
+        <!-- Theme Mode -->
+        <section>
+          <h4
+            class="mb-4 text-xs font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500"
+          >
+            主题模式
+          </h4>
+          <div class="grid grid-cols-2 gap-4">
             <button
-              v-for="color in colors"
-              :key="color"
-              @click="settingsStore.setPrimaryColor(color)"
-              class="group relative flex h-10 w-full items-center justify-center rounded-xl shadow-sm transition-all hover:scale-105 hover:shadow-md active:scale-95"
-              :style="{ backgroundColor: color }"
+              @click="settingsStore.setTheme('light')"
+              class="flex flex-col items-center gap-2 rounded-xl border-2 p-4 transition-all"
+              :class="
+                settingsStore.theme === 'light'
+                  ? 'border-primary bg-primary/5 text-primary'
+                  : 'border-gray-200 hover:border-gray-300 dark:border-gray-700 dark:hover:border-gray-600'
+              "
             >
-              <Icon
-                v-if="settingsStore.primaryColor === color"
-                icon="mdi:check"
-                class="h-5 w-5 text-white drop-shadow-md"
-              />
+              <Icon icon="mdi:white-balance-sunny" class="h-6 w-6" />
+              <span class="text-sm font-medium">明亮</span>
+            </button>
+            <button
+              @click="settingsStore.setTheme('dark')"
+              class="flex flex-col items-center gap-2 rounded-xl border-2 p-4 transition-all"
+              :class="
+                settingsStore.theme === 'dark'
+                  ? 'border-primary bg-slate-800 text-primary'
+                  : 'border-gray-200 hover:border-gray-300 dark:border-gray-700 dark:hover:border-gray-600'
+              "
+            >
+              <Icon icon="mdi:weather-night" class="h-6 w-6" />
+              <span class="text-sm font-medium">暗黑</span>
             </button>
           </div>
+        </section>
 
-          <!-- Custom Color Picker Button -->
-          <div class="relative">
-            <button
-              @click="toggleColorPicker"
-              class="relative flex h-10 w-full items-center justify-center rounded-xl transition-all hover:shadow-md active:scale-95 overflow-hidden"
-              :class="[
-                !colors.includes(settingsStore.primaryColor)
-                  ? 'border-2'
-                  : 'border border-gray-200 dark:border-gray-700',
-              ]"
+        <!-- Primary Color -->
+        <section>
+          <h4
+            class="mb-4 text-xs font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500"
+          >
+            主题色
+          </h4>
+          <div class="space-y-4">
+            <div class="grid grid-cols-4 gap-3">
+              <button
+                v-for="color in colors"
+                :key="color"
+                @click="settingsStore.setPrimaryColor(color)"
+                class="group relative flex h-10 w-full items-center justify-center rounded-xl shadow-sm transition-all hover:scale-105 hover:shadow-md active:scale-95"
+                :style="{ backgroundColor: color }"
+              >
+                <Icon
+                  v-if="settingsStore.primaryColor.toLowerCase() === color.toLowerCase()"
+                  icon="mdi:check"
+                  class="h-5 w-5 text-white drop-shadow-md"
+                />
+              </button>
+            </div>
+
+            <!-- Custom Color Picker -->
+            <div
+              class="relative flex h-10 w-full items-center justify-center overflow-hidden rounded-xl border border-gray-200 transition-all hover:shadow-md dark:border-gray-700"
+              :class="[isCustomColor ? 'border-2' : 'border border-gray-200 dark:border-gray-700']"
               :style="{
-                borderColor: !colors.includes(settingsStore.primaryColor)
-                  ? settingsStore.primaryColor
-                  : undefined,
+                borderColor: settingsStore.primaryColor,
               }"
             >
-              <!-- Background & Content -->
+              <!-- Background Gradient (only show when custom color is NOT selected) -->
               <div
-                class="absolute inset-0 z-10 flex items-center justify-center gap-2"
-                :style="{
-                  background: !colors.includes(settingsStore.primaryColor)
-                    ? 'transparent'
-                    : 'conic-gradient(from 180deg at 50% 50%, #FF0000 0deg, #FFA500 60deg, #FFFF00 120deg, #008000 180deg, #0000FF 240deg, #4B0082 300deg, #EE82EE 360deg)',
-                }"
+                v-if="!isCustomColor"
+                class="absolute inset-0 z-0 opacity-20"
+                style="
+                  background: conic-gradient(
+                    from 180deg at 50% 50%,
+                    #ff0000 0deg,
+                    #ffa500 60deg,
+                    #ffff00 120deg,
+                    #008000 180deg,
+                    #0000ff 240deg,
+                    #4b0082 300deg,
+                    #ee82ee 360deg
+                  );
+                "
+              ></div>
+
+              <!-- Content -->
+              <div
+                class="relative z-10 flex items-center justify-center w-full h-full gap-2 pointer-events-none"
               >
-                <!-- Show Custom Color Preview if selected -->
+                <!-- Always show the slight background tint for the current color -->
                 <div
-                  v-if="!colors.includes(settingsStore.primaryColor)"
                   class="absolute inset-0 opacity-10"
                   :style="{ backgroundColor: settingsStore.primaryColor }"
                 ></div>
 
                 <Icon
-                  v-if="!colors.includes(settingsStore.primaryColor)"
                   icon="mdi:palette"
                   class="h-5 w-5"
                   :style="{ color: settingsStore.primaryColor }"
                 />
-                <Icon v-else icon="mdi:plus" class="h-5 w-5 text-white drop-shadow-md" />
-                <span
-                  class="text-sm font-medium"
-                  :class="
-                    !colors.includes(settingsStore.primaryColor)
-                      ? 'text-slate-700 dark:text-slate-200 uppercase'
-                      : 'text-white drop-shadow-md'
-                  "
-                >
-                  {{
-                    !colors.includes(settingsStore.primaryColor)
-                      ? settingsStore.primaryColor
-                      : 'Custom Color'
-                  }}
+
+                <span class="text-sm font-medium uppercase text-slate-700 dark:text-slate-200">
+                  {{ settingsStore.primaryColor }}
                 </span>
               </div>
-            </button>
 
-            <!-- SketchPicker Dropdown -->
-            <div v-if="showColorPicker" class="absolute left-0 top-12 z-50">
-              <div class="fixed inset-0 z-40" @click="showColorPicker = false"></div>
-              <div class="relative z-50 shadow-xl rounded-md">
-                <SketchPicker v-model="sketchColor" />
+              <!-- Pickr Component Overlay -->
+              <div class="absolute inset-0 z-20">
+                <ColorPicker v-model="settingsStore.primaryColor" theme="nano" />
               </div>
             </div>
           </div>
-        </div>
-      </div>
+        </section>
 
-      <!-- Layout Options -->
-      <div>
-        <h4
-          class="mb-4 text-sm font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider"
-        >
-          Layout
-        </h4>
-        <div class="grid grid-cols-3 gap-2">
-          <button
-            @click="settingsStore.setLayoutMode('default')"
-            class="flex flex-col items-center gap-2 rounded-xl border-2 p-3 transition-all"
-            :class="
-              settingsStore.layoutMode === 'default'
-                ? 'border-primary bg-primary/10 text-primary'
-                : 'border-gray-200 hover:border-gray-300 dark:border-gray-700 dark:hover:border-gray-600'
-            "
-          >
-            <Icon icon="mdi:view-column" class="h-5 w-5" />
-            <span class="text-xs font-medium">Double</span>
-          </button>
-          <button
-            @click="settingsStore.setLayoutMode('single')"
-            class="flex flex-col items-center gap-2 rounded-xl border-2 p-3 transition-all"
-            :class="
-              settingsStore.layoutMode === 'single'
-                ? 'border-primary bg-primary/10 text-primary'
-                : 'border-gray-200 hover:border-gray-300 dark:border-gray-700 dark:hover:border-gray-600'
-            "
-          >
-            <Icon icon="mdi:view-list" class="h-5 w-5" />
-            <span class="text-xs font-medium">Single</span>
-          </button>
-          <button
-            @click="settingsStore.setLayoutMode('top')"
-            class="flex flex-col items-center gap-2 rounded-xl border-2 p-3 transition-all"
-            :class="
-              settingsStore.layoutMode === 'top'
-                ? 'border-primary bg-primary/10 text-primary'
-                : 'border-gray-200 hover:border-gray-300 dark:border-gray-700 dark:hover:border-gray-600'
-            "
-          >
-            <Icon icon="mdi:border-top-variant" class="h-5 w-5" />
-            <span class="text-xs font-medium">Top</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- Footer Settings -->
-      <div>
-        <h4
-          class="mb-4 text-sm font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider"
-        >
-          Footer
-        </h4>
-        <div class="space-y-4">
-          <!-- Show Footer Toggle -->
+        <!-- Gray Mode -->
+        <section>
           <div
             class="flex items-center justify-between rounded-xl border border-gray-100 p-4 dark:border-gray-800"
           >
-            <span class="text-sm font-medium text-slate-700 dark:text-slate-200">Show Footer</span>
+            <div class="flex flex-col">
+              <span class="text-sm font-medium text-slate-700 dark:text-slate-200">灰色模式</span>
+              <span class="text-xs text-gray-400">致哀或特殊时期使用</span>
+            </div>
             <button
-              @click="settingsStore.toggleFooter"
+              @click="settingsStore.toggleGrayMode"
               class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
-              :class="settingsStore.showFooter ? 'bg-primary' : 'bg-gray-200 dark:bg-gray-700'"
+              :class="settingsStore.grayMode ? 'bg-primary' : 'bg-gray-200 dark:bg-gray-700'"
             >
               <span
                 class="inline-block h-4 w-4 transform rounded-full bg-white transition-transform"
-                :class="settingsStore.showFooter ? 'translate-x-6' : 'translate-x-1'"
+                :class="settingsStore.grayMode ? 'translate-x-6' : 'translate-x-1'"
               />
             </button>
           </div>
-
-          <!-- Footer Layout Mode -->
-          <div v-if="settingsStore.showFooter" class="grid grid-cols-2 gap-2">
-            <button
-              @click="settingsStore.setFooterLayout('static')"
-              class="flex flex-col items-center gap-2 rounded-xl border-2 p-3 transition-all"
-              :class="
-                settingsStore.footerLayout === 'static'
-                  ? 'border-primary bg-primary/10 text-primary'
-                  : 'border-gray-200 hover:border-gray-300 dark:border-gray-700 dark:hover:border-gray-600'
-              "
-            >
-              <Icon icon="mdi:page-layout-footer" class="h-5 w-5" />
-              <span class="text-xs font-medium">Static</span>
-            </button>
-            <button
-              @click="settingsStore.setFooterLayout('fixed')"
-              class="flex flex-col items-center gap-2 rounded-xl border-2 p-3 transition-all"
-              :class="
-                settingsStore.footerLayout === 'fixed'
-                  ? 'border-primary bg-primary/10 text-primary'
-                  : 'border-gray-200 hover:border-gray-300 dark:border-gray-700 dark:hover:border-gray-600'
-              "
-            >
-              <Icon icon="mdi:dock-bottom" class="h-5 w-5" />
-              <span class="text-xs font-medium">Fixed</span>
-            </button>
-          </div>
-
-          <!-- Footer Content Mode -->
-          <div v-if="settingsStore.showFooter" class="grid grid-cols-2 gap-2">
-            <button
-              @click="settingsStore.updateFooterContentMode('normal')"
-              class="flex flex-col items-center gap-2 rounded-xl border-2 p-3 transition-all"
-              :class="
-                settingsStore.footerContentMode === 'normal'
-                  ? 'border-primary bg-primary/10 text-primary'
-                  : 'border-gray-200 hover:border-gray-300 dark:border-gray-700 dark:hover:border-gray-600'
-              "
-            >
-              <Icon icon="mdi:view-split-vertical" class="h-5 w-5" />
-              <span class="text-xs font-medium">Normal</span>
-            </button>
-            <button
-              @click="settingsStore.updateFooterContentMode('centered')"
-              class="flex flex-col items-center gap-2 rounded-xl border-2 p-3 transition-all"
-              :class="
-                settingsStore.footerContentMode === 'centered'
-                  ? 'border-primary bg-primary/10 text-primary'
-                  : 'border-gray-200 hover:border-gray-300 dark:border-gray-700 dark:hover:border-gray-600'
-              "
-            >
-              <Icon icon="mdi:format-horizontal-align-center" class="h-5 w-5" />
-              <span class="text-xs font-medium">Centered</span>
-            </button>
-          </div>
-        </div>
+        </section>
       </div>
 
-      <!-- Page Transition -->
-      <div>
-        <h4
-          class="mb-4 text-sm font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider"
-        >
-          Page Transition
-        </h4>
-        <div class="grid grid-cols-2 gap-2">
-          <button
-            @click="settingsStore.setPageTransition('fade')"
-            class="flex flex-col items-center gap-2 rounded-xl border-2 p-3 transition-all"
-            :class="
-              settingsStore.pageTransition === 'fade'
-                ? 'border-primary bg-primary/10 text-primary'
-                : 'border-gray-200 hover:border-gray-300 dark:border-gray-700 dark:hover:border-gray-600'
-            "
+      <!-- Layout Tab -->
+      <div v-show="activeTab === 'layout'" class="space-y-8">
+        <!-- Layout Mode -->
+        <section>
+          <h4
+            class="mb-4 text-xs font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500"
           >
-            <Icon icon="mdi:transition-masked" class="h-5 w-5" />
-            <span class="text-xs font-medium">Fade</span>
-          </button>
-          <button
-            @click="settingsStore.setPageTransition('slide-right')"
-            class="flex flex-col items-center gap-2 rounded-xl border-2 p-3 transition-all"
-            :class="
-              settingsStore.pageTransition === 'slide-right'
-                ? 'border-primary bg-primary/10 text-primary'
-                : 'border-gray-200 hover:border-gray-300 dark:border-gray-700 dark:hover:border-gray-600'
-            "
+            布局模式
+          </h4>
+          <div class="grid grid-cols-3 gap-2">
+            <button
+              @click="settingsStore.setLayoutMode('default')"
+              class="flex flex-col items-center gap-2 rounded-xl border-2 p-3 transition-all"
+              :class="
+                settingsStore.layoutMode === 'default'
+                  ? 'border-primary bg-primary/5 text-primary'
+                  : 'border-gray-200 hover:border-gray-300 dark:border-gray-700 dark:hover:border-gray-600'
+              "
+            >
+              <Icon icon="mdi:view-column" class="h-5 w-5" />
+              <span class="text-xs font-medium">双栏</span>
+            </button>
+            <button
+              @click="settingsStore.setLayoutMode('single')"
+              class="flex flex-col items-center gap-2 rounded-xl border-2 p-3 transition-all"
+              :class="
+                settingsStore.layoutMode === 'single'
+                  ? 'border-primary bg-primary/5 text-primary'
+                  : 'border-gray-200 hover:border-gray-300 dark:border-gray-700 dark:hover:border-gray-600'
+              "
+            >
+              <Icon icon="mdi:view-list" class="h-5 w-5" />
+              <span class="text-xs font-medium">单栏</span>
+            </button>
+            <button
+              @click="settingsStore.setLayoutMode('top')"
+              class="flex flex-col items-center gap-2 rounded-xl border-2 p-3 transition-all"
+              :class="
+                settingsStore.layoutMode === 'top'
+                  ? 'border-primary bg-primary/5 text-primary'
+                  : 'border-gray-200 hover:border-gray-300 dark:border-gray-700 dark:hover:border-gray-600'
+              "
+            >
+              <Icon icon="mdi:border-top-variant" class="h-5 w-5" />
+              <span class="text-xs font-medium">顶部</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Footer Settings -->
+        <section>
+          <h4
+            class="mb-4 text-xs font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500"
           >
-            <Icon icon="mdi:arrow-right-thin" class="h-5 w-5" />
-            <span class="text-xs font-medium">Slide Right</span>
-          </button>
-          <button
-            @click="settingsStore.setPageTransition('slide-up')"
-            class="flex flex-col items-center gap-2 rounded-xl border-2 p-3 transition-all"
-            :class="
-              settingsStore.pageTransition === 'slide-up'
-                ? 'border-primary bg-primary/10 text-primary'
-                : 'border-gray-200 hover:border-gray-300 dark:border-gray-700 dark:hover:border-gray-600'
-            "
-          >
-            <Icon icon="mdi:arrow-up-thin" class="h-5 w-5" />
-            <span class="text-xs font-medium">Slide Up</span>
-          </button>
-          <button
-            @click="settingsStore.setPageTransition('zoom')"
-            class="flex flex-col items-center gap-2 rounded-xl border-2 p-3 transition-all"
-            :class="
-              settingsStore.pageTransition === 'zoom'
-                ? 'border-primary bg-primary/10 text-primary'
-                : 'border-gray-200 hover:border-gray-300 dark:border-gray-700 dark:hover:border-gray-600'
-            "
-          >
-            <Icon icon="mdi:magnify-plus-outline" class="h-5 w-5" />
-            <span class="text-xs font-medium">Zoom</span>
-          </button>
-        </div>
+            页脚设置
+          </h4>
+          <div class="space-y-4">
+            <div
+              class="flex items-center justify-between rounded-xl border border-gray-100 p-4 dark:border-gray-800"
+            >
+              <span class="text-sm font-medium text-slate-700 dark:text-slate-200">显示页脚</span>
+              <button
+                @click="settingsStore.toggleFooter"
+                class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
+                :class="settingsStore.showFooter ? 'bg-primary' : 'bg-gray-200 dark:bg-gray-700'"
+              >
+                <span
+                  class="inline-block h-4 w-4 transform rounded-full bg-white transition-transform"
+                  :class="settingsStore.showFooter ? 'translate-x-6' : 'translate-x-1'"
+                />
+              </button>
+            </div>
+
+            <!-- Footer Sub-options -->
+            <div
+              v-if="settingsStore.showFooter"
+              class="space-y-3 rounded-xl border border-gray-100 bg-gray-50/50 p-4 dark:border-gray-800 dark:bg-slate-800/50"
+            >
+              <!-- Position Mode -->
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-medium text-slate-600 dark:text-slate-400">固定位置</span>
+                <div class="flex rounded-lg bg-gray-200/50 p-1 dark:bg-slate-700/50">
+                  <button
+                    v-for="mode in [
+                      { value: 'static', label: '静态' },
+                      { value: 'fixed', label: '固定' },
+                    ]"
+                    :key="mode.value"
+                    @click="settingsStore.setFooterLayout(mode.value as 'static' | 'fixed')"
+                    class="rounded-md px-3 py-1 text-xs font-medium transition-all"
+                    :class="
+                      settingsStore.footerLayout === mode.value
+                        ? 'bg-white text-primary shadow-sm dark:bg-slate-600 dark:text-white'
+                        : 'text-gray-500 hover:text-slate-700 dark:text-gray-400 dark:hover:text-slate-200'
+                    "
+                  >
+                    {{ mode.label }}
+                  </button>
+                </div>
+              </div>
+
+              <!-- Divider -->
+              <div class="h-px w-full bg-gray-200 dark:bg-gray-700"></div>
+
+              <!-- Content Alignment -->
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-medium text-slate-600 dark:text-slate-400">内容布局</span>
+                <div class="flex rounded-lg bg-gray-200/50 p-1 dark:bg-slate-700/50">
+                  <button
+                    v-for="mode in [
+                      { value: 'normal', label: '普通' },
+                      { value: 'centered', label: '居中' },
+                    ]"
+                    :key="mode.value"
+                    @click="
+                      settingsStore.updateFooterContentMode(mode.value as 'normal' | 'centered')
+                    "
+                    class="rounded-md px-3 py-1 text-xs font-medium transition-all"
+                    :class="
+                      settingsStore.footerContentMode === mode.value
+                        ? 'bg-white text-primary shadow-sm dark:bg-slate-600 dark:text-white'
+                        : 'text-gray-500 hover:text-slate-700 dark:text-gray-400 dark:hover:text-slate-200'
+                    "
+                  >
+                    {{ mode.label }}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
       </div>
 
-      <!-- Interface Settings -->
-      <div>
-        <h4
-          class="mb-4 text-sm font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider"
-        >
-          Interface
-        </h4>
-        <div
-          v-if="settingsStore.layoutMode === 'single'"
-          class="flex items-center justify-between rounded-xl border border-gray-100 p-4 dark:border-gray-800 mb-4"
-        >
-          <span class="text-sm font-medium text-slate-700 dark:text-slate-200"
-            >Sidebar Accordion</span
+      <!-- Interface Tab -->
+      <div v-show="activeTab === 'interface'" class="space-y-8">
+        <!-- Components -->
+        <section>
+          <h4
+            class="mb-4 text-xs font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500"
           >
-          <button
-            @click="settingsStore.toggleSidebarAccordion"
-            class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
-            :class="settingsStore.sidebarAccordion ? 'bg-primary' : 'bg-gray-200 dark:bg-gray-700'"
-          >
-            <span
-              class="inline-block h-4 w-4 transform rounded-full bg-white transition-transform"
-              :class="settingsStore.sidebarAccordion ? 'translate-x-6' : 'translate-x-1'"
-            />
-          </button>
-        </div>
+            组件显示
+          </h4>
+          <div class="space-y-4">
+            <div
+              class="flex items-center justify-between rounded-xl border border-gray-100 p-4 dark:border-gray-800"
+            >
+              <span class="text-sm font-medium text-slate-700 dark:text-slate-200">多页签</span>
+              <button
+                @click="settingsStore.toggleTagsView"
+                class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
+                :class="settingsStore.showTagsView ? 'bg-primary' : 'bg-gray-200 dark:bg-gray-700'"
+              >
+                <span
+                  class="inline-block h-4 w-4 transform rounded-full bg-white transition-transform"
+                  :class="settingsStore.showTagsView ? 'translate-x-6' : 'translate-x-1'"
+                />
+              </button>
+            </div>
 
-        <div
-          class="flex items-center justify-between rounded-xl border border-gray-100 p-4 dark:border-gray-800"
-        >
-          <span class="text-sm font-medium text-slate-700 dark:text-slate-200">Tags View</span>
-          <button
-            @click="settingsStore.toggleTagsView"
-            class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
-            :class="settingsStore.showTagsView ? 'bg-primary' : 'bg-gray-200 dark:bg-gray-700'"
-          >
-            <span
-              class="inline-block h-4 w-4 transform rounded-full bg-white transition-transform"
-              :class="settingsStore.showTagsView ? 'translate-x-6' : 'translate-x-1'"
-            />
-          </button>
-        </div>
+            <div
+              v-if="settingsStore.layoutMode === 'single'"
+              class="flex items-center justify-between rounded-xl border border-gray-100 p-4 dark:border-gray-800"
+            >
+              <div class="flex flex-col">
+                <span class="text-sm font-medium text-slate-700 dark:text-slate-200"
+                  >侧边栏手风琴</span
+                >
+                <span class="text-xs text-gray-400">仅单栏模式有效</span>
+              </div>
+              <button
+                @click="settingsStore.toggleSidebarAccordion"
+                class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
+                :class="
+                  settingsStore.sidebarAccordion ? 'bg-primary' : 'bg-gray-200 dark:bg-gray-700'
+                "
+              >
+                <span
+                  class="inline-block h-4 w-4 transform rounded-full bg-white transition-transform"
+                  :class="settingsStore.sidebarAccordion ? 'translate-x-6' : 'translate-x-1'"
+                />
+              </button>
+            </div>
+          </div>
+        </section>
 
-        <div
-          class="mt-4 flex items-center justify-between rounded-xl border border-gray-100 p-4 dark:border-gray-800"
-        >
-          <span class="text-sm font-medium text-slate-700 dark:text-slate-200">Gray Mode</span>
-          <button
-            @click="settingsStore.toggleGrayMode"
-            class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
-            :class="settingsStore.grayMode ? 'bg-primary' : 'bg-gray-200 dark:bg-gray-700'"
+        <!-- Animation -->
+        <section>
+          <h4
+            class="mb-4 text-xs font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500"
           >
-            <span
-              class="inline-block h-4 w-4 transform rounded-full bg-white transition-transform"
-              :class="settingsStore.grayMode ? 'translate-x-6' : 'translate-x-1'"
-            />
-          </button>
-        </div>
+            页面切换动画
+          </h4>
+          <div class="grid grid-cols-2 gap-2">
+            <button
+              @click="settingsStore.setPageTransition('fade')"
+              class="flex flex-col items-center gap-2 rounded-xl border-2 p-3 transition-all"
+              :class="
+                settingsStore.pageTransition === 'fade'
+                  ? 'border-primary bg-primary/5 text-primary'
+                  : 'border-gray-200 hover:border-gray-300 dark:border-gray-700 dark:hover:border-gray-600'
+              "
+            >
+              <Icon icon="mdi:transition-masked" class="h-5 w-5" />
+              <span class="text-xs font-medium">淡入淡出</span>
+            </button>
+            <button
+              @click="settingsStore.setPageTransition('slide-right')"
+              class="flex flex-col items-center gap-2 rounded-xl border-2 p-3 transition-all"
+              :class="
+                settingsStore.pageTransition === 'slide-right'
+                  ? 'border-primary bg-primary/5 text-primary'
+                  : 'border-gray-200 hover:border-gray-300 dark:border-gray-700 dark:hover:border-gray-600'
+              "
+            >
+              <Icon icon="mdi:arrow-right-thin" class="h-5 w-5" />
+              <span class="text-xs font-medium">向右滑动</span>
+            </button>
+            <button
+              @click="settingsStore.setPageTransition('slide-up')"
+              class="flex flex-col items-center gap-2 rounded-xl border-2 p-3 transition-all"
+              :class="
+                settingsStore.pageTransition === 'slide-up'
+                  ? 'border-primary bg-primary/5 text-primary'
+                  : 'border-gray-200 hover:border-gray-300 dark:border-gray-700 dark:hover:border-gray-600'
+              "
+            >
+              <Icon icon="mdi:arrow-up-thin" class="h-5 w-5" />
+              <span class="text-xs font-medium">向上滑动</span>
+            </button>
+            <button
+              @click="settingsStore.setPageTransition('zoom')"
+              class="flex flex-col items-center gap-2 rounded-xl border-2 p-3 transition-all"
+              :class="
+                settingsStore.pageTransition === 'zoom'
+                  ? 'border-primary bg-primary/5 text-primary'
+                  : 'border-gray-200 hover:border-gray-300 dark:border-gray-700 dark:hover:border-gray-600'
+              "
+            >
+              <Icon icon="mdi:magnify-plus-outline" class="h-5 w-5" />
+              <span class="text-xs font-medium">缩放</span>
+            </button>
+          </div>
+        </section>
       </div>
     </div>
 
-    <!-- Version Info Footer -->
+    <!-- Footer Info -->
     <div
-      class="border-t border-gray-100 p-4 text-center dark:border-gray-800 bg-gray-50/50 dark:bg-slate-800/50 backdrop-blur-sm"
+      class="border-t border-gray-100 bg-gray-50/50 p-4 text-center backdrop-blur-sm dark:border-gray-800 dark:bg-slate-800/50"
     >
       <div class="mb-3 flex justify-center gap-4">
         <a
           href="#"
-          class="flex h-8 w-8 items-center justify-center rounded-full bg-white text-gray-400 shadow-sm transition-all hover:text-primary hover:shadow-md hover:-translate-y-0.5 dark:bg-slate-800 dark:text-gray-500 dark:hover:text-primary"
+          class="flex h-8 w-8 items-center justify-center rounded-full bg-white text-gray-400 shadow-sm transition-all hover:-translate-y-0.5 hover:text-primary hover:shadow-md dark:bg-slate-800 dark:text-gray-500 dark:hover:text-primary"
         >
           <Icon icon="mdi:github" class="h-5 w-5" />
         </a>
         <a
           href="#"
-          class="flex h-8 w-8 items-center justify-center rounded-full bg-white text-gray-400 shadow-sm transition-all hover:text-primary hover:shadow-md hover:-translate-y-0.5 dark:bg-slate-800 dark:text-gray-500 dark:hover:text-primary"
+          class="flex h-8 w-8 items-center justify-center rounded-full bg-white text-gray-400 shadow-sm transition-all hover:-translate-y-0.5 hover:text-primary hover:shadow-md dark:bg-slate-800 dark:text-gray-500 dark:hover:text-primary"
         >
           <Icon icon="mdi:web" class="h-5 w-5" />
         </a>
         <a
           href="#"
-          class="flex h-8 w-8 items-center justify-center rounded-full bg-white text-gray-400 shadow-sm transition-all hover:text-primary hover:shadow-md hover:-translate-y-0.5 dark:bg-slate-800 dark:text-gray-500 dark:hover:text-primary"
+          class="flex h-8 w-8 items-center justify-center rounded-full bg-white text-gray-400 shadow-sm transition-all hover:-translate-y-0.5 hover:text-primary hover:shadow-md dark:bg-slate-800 dark:text-gray-500 dark:hover:text-primary"
         >
           <Icon icon="mdi:email-outline" class="h-5 w-5" />
         </a>
       </div>
-      <p class="text-xs text-gray-400 dark:text-gray-500 font-medium">
+      <p class="text-xs font-medium text-gray-400 dark:text-gray-500">
         Vue Template Admin
         <span
           class="ml-1 rounded-full bg-gray-100 px-2 py-0.5 text-[10px] font-bold text-gray-600 dark:bg-slate-800 dark:text-gray-400"
@@ -490,3 +497,14 @@ const toggleColorPicker = () => {
     class="fixed inset-0 z-40 bg-black/20 backdrop-blur-sm transition-opacity"
   ></div>
 </template>
+
+<style scoped>
+/* Custom Scrollbar for the content area */
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+</style>

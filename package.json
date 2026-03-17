@@ -16,13 +16,13 @@
   },
   "dependencies": {
     "@iconify/vue": "^5.0.0",
+    "@simonwep/pickr": "^1.9.1",
     "@vueuse/core": "^14.2.1",
     "@vueuse/motion": "^3.0.3",
     "nprogress": "^0.2.0",
     "pinia": "^3.0.4",
     "pinia-plugin-persistedstate": "^4.7.1",
     "vue": "^3.5.29",
-    "vue-color": "^3.3.3",
     "vue-router": "^5.0.3"
   },
   "devDependencies": {
