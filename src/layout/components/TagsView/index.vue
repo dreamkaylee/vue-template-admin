@@ -155,6 +155,9 @@ function addTags() {
   const { name } = route
   if (name) {
     tagsViewStore.addView(route)
+    // When a new tag is added (which is always pushed to the end now since it's not an affix tag)
+    // Or if it's an affix tag added during init, it's fine.
+    // The sorting logic is now handled in the store, keeping affixes at the front.
   }
   return false
 }

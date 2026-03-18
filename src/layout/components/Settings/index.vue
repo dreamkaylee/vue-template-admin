@@ -197,13 +197,19 @@ const tabs = [
               class="flex items-center gap-1 text-xs text-amber-500 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/20 px-2 py-1 rounded-md"
             >
               <Icon icon="mdi:alert-circle-outline" class="h-3.5 w-3.5" />
-              <span>{{ settingsStore.theme === 'dark' ? '暗黑模式下不可用' : 'Top 模式下不生效' }}</span>
+              <span>{{
+                settingsStore.theme === 'dark' ? '暗黑模式下不可用' : 'Top 模式下不生效'
+              }}</span>
             </div>
           </div>
 
           <div
             class="grid grid-cols-2 gap-4 transition-opacity duration-300"
-            :class="settingsStore.layoutMode === 'top' || settingsStore.theme === 'dark' ? 'opacity-50 pointer-events-none grayscale' : ''"
+            :class="
+              settingsStore.layoutMode === 'top' || settingsStore.theme === 'dark'
+                ? 'opacity-50 pointer-events-none grayscale'
+                : ''
+            "
           >
             <button
               @click="settingsStore.setMenuStyle('dark')"
@@ -451,13 +457,17 @@ const tabs = [
               class="flex items-center justify-between rounded-xl border border-gray-100 p-4 dark:border-gray-800"
             >
               <div class="flex flex-col">
-                <span class="text-sm font-medium text-slate-700 dark:text-slate-200">面包屑导航</span>
+                <span class="text-sm font-medium text-slate-700 dark:text-slate-200"
+                  >面包屑导航</span
+                >
                 <span class="text-xs text-gray-400">仅侧边栏模式有效</span>
               </div>
               <button
                 @click="settingsStore.toggleBreadcrumb"
                 class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
-                :class="settingsStore.showBreadcrumb ? 'bg-primary' : 'bg-gray-200 dark:bg-gray-700'"
+                :class="
+                  settingsStore.showBreadcrumb ? 'bg-primary' : 'bg-gray-200 dark:bg-gray-700'
+                "
               >
                 <span
                   class="inline-block h-4 w-4 transform rounded-full bg-white transition-transform"

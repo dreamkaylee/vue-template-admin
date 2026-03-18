@@ -47,6 +47,20 @@ onMounted(() => {
       },
     })
 
+    // The issue with format buttons (HEXA/RGBA) not working on first click
+    // is often due to the internal input element not being properly initialized
+    // or the event listeners not being bound to the dynamically updated DOM.
+    // Instead of applyColor() which can trigger a save/close cycle, we just
+    // force a re-render of the internal state without triggering events.
+    pickrInstance.on('show', (color: Pickr.HSVaColor, instance: Pickr) => {
+      // Re-apply the current color silently when showing to ensure
+      // internal state (like which format button is active) is synced
+      // with the DOM without triggering a 'save' event that closes the picker.
+      setTimeout(() => {
+        instance.setColor(instance.getColor().toHEXA().toString(), true)
+      }, 10)
+    })
+
     pickrInstance.on('change', (color: Pickr.HSVaColor) => {
       const hex = color.toHEXA().toString()
       emit('update:modelValue', hex)
@@ -69,7 +83,10 @@ watch(
       // Use silent update to prevent infinite loop
       pickrInstance.setColor(newVal, true)
     }
+    // Update global css variable for pickr popup which is appended to body
+    document.documentElement.style.setProperty('--pickr-theme-color', newVal)
   },
+  { immediate: true },
 )
 
 onUnmounted(() => {
@@ -86,6 +103,11 @@ onUnmounted(() => {
 </template>
 
 <style>
+/*
+  Inject CSS variable directly to :root so that pickr (which might be appended to body)
+  can access it anywhere in the DOM. We'll handle this in the parent component or via a watcher.
+*/
+
 /* Customize Pickr Button to match our design */
 .pickr {
   display: flex;
@@ -120,5 +142,12 @@ onUnmounted(() => {
 
 .pcr-app {
   z-index: 9999 !important;
+  pointer-events: auto !important;
+}
+
+/* Custom styles for Pickr interaction buttons (HEXA/RGBA) */
+.pcr-app .pcr-interaction .pcr-type.active {
+  background: var(--pickr-theme-color) !important;
+  color: white !important;
 }
 </style>

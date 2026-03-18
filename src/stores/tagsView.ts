@@ -34,7 +34,23 @@ export const useTagsViewStore = defineStore(
         title: view.meta?.title || 'no-name',
       } as TagView
 
-      visitedViews.value.push(mergedView)
+      // If it's an affix tag, find the last affix tag's position and insert after it.
+      // If it's not an affix tag, append to the end.
+      if (mergedView.meta?.affix) {
+        let lastAffixIndex = -1
+        for (let i = 0; i < visitedViews.value.length; i++) {
+          if (visitedViews.value[i]?.meta?.affix) {
+            lastAffixIndex = i
+          }
+        }
+        if (lastAffixIndex === -1) {
+          visitedViews.value.unshift(mergedView)
+        } else {
+          visitedViews.value.splice(lastAffixIndex + 1, 0, mergedView)
+        }
+      } else {
+        visitedViews.value.push(mergedView)
+      }
     }
 
     function addCachedView(view: TagView) {
