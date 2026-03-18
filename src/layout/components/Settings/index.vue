@@ -192,16 +192,16 @@ const tabs = [
             <h4 class="text-xs font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500">
               导航风格
             </h4>
-            <div 
-              v-if="settingsStore.layoutMode === 'top' || settingsStore.theme === 'dark'" 
+            <div
+              v-if="settingsStore.layoutMode === 'top' || settingsStore.theme === 'dark'"
               class="flex items-center gap-1 text-xs text-amber-500 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/20 px-2 py-1 rounded-md"
             >
               <Icon icon="mdi:alert-circle-outline" class="h-3.5 w-3.5" />
               <span>{{ settingsStore.theme === 'dark' ? '暗黑模式下不可用' : 'Top 模式下不生效' }}</span>
             </div>
           </div>
-          
-          <div 
+
+          <div
             class="grid grid-cols-2 gap-4 transition-opacity duration-300"
             :class="settingsStore.layoutMode === 'top' || settingsStore.theme === 'dark' ? 'opacity-50 pointer-events-none grayscale' : ''"
           >
@@ -257,7 +257,7 @@ const tabs = [
               "
             >
               <div
-                class="h-8 w-16 rounded bg-gradient-to-br from-indigo-900 via-purple-900 to-slate-900 shadow-sm border border-gray-200 dark:border-gray-700"
+                class="h-8 w-16 rounded bg-linear-to-br from-indigo-900 via-purple-900 to-slate-900 shadow-sm border border-gray-200 dark:border-gray-700"
               ></div>
               <span class="text-sm font-medium">幻想图</span>
             </button>
