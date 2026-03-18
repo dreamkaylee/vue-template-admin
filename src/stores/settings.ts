@@ -19,6 +19,7 @@ export const useSettingsStore = defineStore(
     const footerLayout = ref<'static' | 'fixed'>('static')
     const footerContentMode = ref<'normal' | 'centered'>('normal')
     const sidebarAccordion = ref(true)
+    const showBreadcrumb = ref(false)
 
     // Watchers for persistence and side effects
     watch(
@@ -114,6 +115,10 @@ export const useSettingsStore = defineStore(
       sidebarAccordion.value = !sidebarAccordion.value
     }
 
+    function toggleBreadcrumb() {
+      showBreadcrumb.value = !showBreadcrumb.value
+    }
+
     return {
       theme,
       primaryColor,
@@ -129,6 +134,7 @@ export const useSettingsStore = defineStore(
       footerLayout,
       footerContentMode,
       sidebarAccordion,
+      showBreadcrumb,
       toggleTheme,
       setTheme,
       setPrimaryColor,
@@ -143,6 +149,7 @@ export const useSettingsStore = defineStore(
       setFooterLayout,
       updateFooterContentMode,
       toggleSidebarAccordion,
+      toggleBreadcrumb,
     }
   },
   {
@@ -163,6 +170,7 @@ export const useSettingsStore = defineStore(
         'footerLayout',
         'footerContentMode',
         'sidebarAccordion',
+        'showBreadcrumb',
       ],
     },
   },

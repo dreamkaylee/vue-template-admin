@@ -1,9 +1,12 @@
 <script setup lang="ts">
+import { useSettingsStore } from '@/stores/settings'
+import { Icon } from '@iconify/vue'
 import { ref, watch } from 'vue'
 import { useRoute, useRouter, type RouteLocationMatched } from 'vue-router'
 
 const route = useRoute()
 const router = useRouter()
+const settingsStore = useSettingsStore()
 
 const levelList = ref<RouteLocationMatched[]>([])
 
@@ -34,7 +37,17 @@ function isDashboard(route: RouteLocationMatched) {
   return name.toString().trim().toLocaleLowerCase() === 'dashboard'.toLocaleLowerCase()
 }
 
-function handleLink(item: RouteLocationMatched) {
+function resolvePath(basePath: string, routePath: string) {
+  if (routePath.startsWith('/')) return routePath
+  if (basePath === '/') return `/${routePath}`
+  // remove trailing slash from basePath if exists
+  const cleanBasePath = basePath.endsWith('/') ? basePath.slice(0, -1) : basePath
+  // remove leading slash from routePath if exists
+  const cleanRoutePath = routePath.startsWith('/') ? routePath.slice(1) : routePath
+  return `${cleanBasePath}/${cleanRoutePath}`
+}
+
+function handleLink(item: RouteLocationMatched | { path: string; redirect?: string }) {
   const { redirect, path } = item
   if (redirect) {
     router.push(redirect as string)
@@ -57,7 +70,12 @@ watch(
 <template>
   <div class="flex items-center text-sm leading-none text-gray-500 dark:text-gray-400">
     <transition-group name="breadcrumb">
-      <div v-for="(item, index) in levelList" :key="item.path" class="flex items-center">
+      <div
+        v-for="(item, index) in levelList"
+        :key="item.path"
+        class="flex items-center relative"
+        :class="{ group: settingsStore.showBreadcrumb && item.children && item.children.length > 0 }"
+      >
         <!-- Separator -->
         <span v-if="index > 0" class="mx-2 text-gray-400">/</span>
 
@@ -73,10 +91,40 @@ watch(
         <a
           v-else
           @click.prevent="handleLink(item)"
-          class="cursor-pointer hover:text-primary transition-colors"
+          class="cursor-pointer hover:text-primary transition-colors flex items-center gap-1"
         >
           {{ item.meta.title }}
+          <Icon
+            v-if="settingsStore.showBreadcrumb && item.children && item.children.length > 0"
+            icon="mdi:chevron-down"
+            class="h-3 w-3 opacity-50 group-hover:rotate-180 transition-transform"
+          />
         </a>
+
+        <!-- Dropdown Menu -->
+        <div
+          v-if="settingsStore.showBreadcrumb && index !== levelList.length - 1 && item.children && item.children.length > 0"
+          class="absolute left-0 top-full hidden pt-2 group-hover:block z-50 min-w-[160px]"
+        >
+          <div
+            class="flex flex-col rounded-lg bg-white py-1 shadow-xl border border-gray-100 dark:bg-slate-900 dark:border-slate-800 animate-fade-in-up"
+          >
+            <template v-for="child in item.children" :key="child.path">
+              <router-link
+                v-if="!child.meta?.hidden"
+                :to="resolvePath(item.path, child.path)"
+                class="flex items-center px-4 py-2 text-sm transition-colors"
+                :class="
+                  route.path === resolvePath(item.path, child.path)
+                    ? 'text-primary font-medium bg-primary/5 dark:bg-primary/10'
+                    : 'text-slate-600 dark:text-slate-300 hover:text-primary hover:bg-gray-50 dark:hover:bg-slate-800'
+                "
+              >
+                <span>{{ child.meta?.title }}</span>
+              </router-link>
+            </template>
+          </div>
+        </div>
       </div>
     </transition-group>
   </div>
@@ -100,5 +148,20 @@ watch(
 
 .breadcrumb-leave-active {
   position: absolute;
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in-up {
+  animation: fadeInUp 0.2s ease-out forwards;
 }
 </style>

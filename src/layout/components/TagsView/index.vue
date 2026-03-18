@@ -23,18 +23,25 @@ const hasLeftTags = computed(() => {
   if (!selectedTag.value || !visitedViews.value.length) return false
   const index = visitedViews.value.findIndex((v) => v.path === selectedTag.value?.path)
   if (index <= 0) return false
-  
+
   // Check if there are any non-affix tags to the left
-  return visitedViews.value.slice(0, index).some(v => !isAffix(v))
+  return visitedViews.value.slice(0, index).some((v) => !isAffix(v))
 })
 
 const hasRightTags = computed(() => {
   if (!selectedTag.value || !visitedViews.value.length) return false
   const index = visitedViews.value.findIndex((v) => v.path === selectedTag.value?.path)
   if (index === -1 || index >= visitedViews.value.length - 1) return false
-  
+
   // Check if there are any non-affix tags to the right
-  return visitedViews.value.slice(index + 1).some(v => !isAffix(v))
+  return visitedViews.value.slice(index + 1).some((v) => !isAffix(v))
+})
+
+const hasOthersTags = computed(() => {
+  if (!selectedTag.value || !visitedViews.value.length) return false
+
+  // Check if there are any non-affix tags other than the selected one
+  return visitedViews.value.some((v) => v.path !== selectedTag.value?.path && !isAffix(v))
 })
 
 // Scroll Logic
@@ -293,13 +300,16 @@ function handleMouseEnter(tag: TagView, index: number) {
 
   // If we are close to the end, just snap to the end
   if (maxScrollLeft - container.scrollLeft < 50) {
-      container.scrollTo({ left: maxScrollLeft + 30, behavior: 'smooth' })
-      // Ensure we scroll to the new end after transition
-      setTimeout(() => {
-        if (scrollContainer.value) {
-           scrollContainer.value.scrollTo({ left: scrollContainer.value.scrollWidth, behavior: 'smooth' })
-        }
-      }, 300)
+    container.scrollTo({ left: maxScrollLeft + 30, behavior: 'smooth' })
+    // Ensure we scroll to the new end after transition
+    setTimeout(() => {
+      if (scrollContainer.value) {
+        scrollContainer.value.scrollTo({
+          left: scrollContainer.value.scrollWidth,
+          behavior: 'smooth',
+        })
+      }
+    }, 300)
   }
 }
 
@@ -422,10 +432,19 @@ onMounted(() => {
         <span>关闭右侧</span>
       </li>
       <li
-        @click="closeOthersTags"
-        class="group flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-slate-600 transition-all hover:bg-primary/5 hover:text-primary dark:text-slate-300 dark:hover:bg-primary/10 dark:hover:text-primary-400 cursor-pointer"
+        @click="hasOthersTags && closeOthersTags()"
+        class="group flex items-center gap-2 rounded-lg px-3 py-2 text-sm transition-all"
+        :class="
+          hasOthersTags
+            ? 'text-slate-600 hover:bg-primary/5 hover:text-primary dark:text-slate-300 dark:hover:bg-primary/10 dark:hover:text-primary-400 cursor-pointer'
+            : 'text-slate-400 dark:text-slate-600 cursor-not-allowed opacity-50'
+        "
       >
-        <Icon icon="mdi:close-circle-outline" class="h-4 w-4 opacity-70 group-hover:opacity-100" />
+        <Icon
+          icon="mdi:close-circle-outline"
+          class="h-4 w-4"
+          :class="hasOthersTags ? 'opacity-70 group-hover:opacity-100' : ''"
+        />
         <span>关闭其他</span>
       </li>
       <div class="my-1 h-px w-full bg-slate-100 dark:bg-slate-700/50"></div>

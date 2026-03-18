@@ -447,6 +447,26 @@ const tabs = [
             </div>
 
             <div
+              v-if="settingsStore.layoutMode !== 'top'"
+              class="flex items-center justify-between rounded-xl border border-gray-100 p-4 dark:border-gray-800"
+            >
+              <div class="flex flex-col">
+                <span class="text-sm font-medium text-slate-700 dark:text-slate-200">面包屑导航</span>
+                <span class="text-xs text-gray-400">仅侧边栏模式有效</span>
+              </div>
+              <button
+                @click="settingsStore.toggleBreadcrumb"
+                class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
+                :class="settingsStore.showBreadcrumb ? 'bg-primary' : 'bg-gray-200 dark:bg-gray-700'"
+              >
+                <span
+                  class="inline-block h-4 w-4 transform rounded-full bg-white transition-transform"
+                  :class="settingsStore.showBreadcrumb ? 'translate-x-6' : 'translate-x-1'"
+                />
+              </button>
+            </div>
+
+            <div
               v-if="settingsStore.layoutMode === 'single'"
               class="flex items-center justify-between rounded-xl border border-gray-100 p-4 dark:border-gray-800"
             >
