@@ -40,6 +40,77 @@ const hasChildren = computed(() => {
   return showingChildren && showingChildren.length > 0
 })
 
+const textClasses = computed(() => {
+  if (isActive.value) {
+    return settingsStore.menuStyle === 'white' ? 'text-primary font-semibold' : 'text-white'
+  }
+  switch (settingsStore.menuStyle) {
+    case 'white': return 'text-slate-600 hover:text-primary'
+    case 'klein': return 'text-blue-200 hover:text-white'
+    case 'fantasy': return 'text-purple-200 hover:text-white'
+    case 'dark':
+    default: return 'text-slate-400 hover:text-white'
+  }
+})
+
+const hoverBgClasses = computed(() => {
+  if (isActive.value) {
+    return settingsStore.menuStyle === 'white' 
+      ? 'bg-primary/10 text-primary' 
+      : 'bg-primary/80 shadow-md shadow-primary/20'
+  }
+  switch (settingsStore.menuStyle) {
+    case 'white': return 'group-hover:bg-primary/5'
+    case 'klein': return 'group-hover:bg-white/10'
+    case 'fantasy': return 'group-hover:bg-white/10'
+    case 'dark':
+    default: return 'group-hover:bg-slate-800'
+  }
+})
+
+const iconClasses = computed(() => {
+  if (isActive.value) {
+    return settingsStore.menuStyle === 'white' ? 'text-primary' : 'text-white'
+  }
+  switch (settingsStore.menuStyle) {
+    case 'white': return 'text-slate-400 group-hover:text-primary'
+    case 'klein': return 'text-blue-300 group-hover:text-white'
+    case 'fantasy': return 'text-purple-300 group-hover:text-white'
+    case 'dark':
+    default: return 'text-slate-500 group-hover:text-white'
+  }
+})
+
+const submenuBgClass = computed(() => {
+  switch (settingsStore.menuStyle) {
+    case 'white': return 'bg-slate-50'
+    case 'klein': return 'bg-black/10'
+    case 'fantasy': return 'bg-black/20'
+    case 'dark':
+    default: return 'bg-slate-900/50'
+  }
+})
+
+const floatingMenuClasses = computed(() => {
+  switch (settingsStore.menuStyle) {
+    case 'white': return 'bg-white border-gray-100 shadow-xl'
+    case 'klein': return 'bg-[#002FA7] border-blue-800/50 shadow-xl'
+    case 'fantasy': return 'bg-slate-900 border-purple-800/30 shadow-xl'
+    case 'dark':
+    default: return 'bg-slate-800 border-slate-700 shadow-xl'
+  }
+})
+
+const floatingTitleClasses = computed(() => {
+  switch (settingsStore.menuStyle) {
+    case 'white': return 'border-gray-100 text-slate-500'
+    case 'klein': return 'border-blue-800/50 text-blue-200'
+    case 'fantasy': return 'border-purple-800/30 text-purple-200'
+    case 'dark':
+    default: return 'border-slate-700 text-slate-400'
+  }
+})
+
 const resolvePath = (routePath: string) => {
   // If routePath is absolute (starts with /), use it directly
   if (routePath.startsWith('/')) {
@@ -140,16 +211,14 @@ const handleFloatingItemClick = (path: string) => {
         :to="resolvePath(item.path)"
         class="group relative flex items-center gap-3 px-4 py-3 text-sm font-medium transition-all duration-200"
         :class="[
-          isActive ? 'text-white' : 'text-slate-400 hover:text-white',
+          textClasses,
           settingsStore.sidebarCollapsed ? 'justify-center px-2' : '',
         ]"
       >
         <!-- Background Layer -->
         <div
           class="absolute inset-0 mx-2 rounded-lg transition-colors"
-          :class="
-            isActive ? 'bg-primary/80 shadow-md shadow-primary/20' : 'group-hover:bg-slate-800'
-          "
+          :class="hoverBgClasses"
         ></div>
 
         <!-- Content Layer -->
@@ -161,7 +230,7 @@ const handleFloatingItemClick = (path: string) => {
           <Icon
             :icon="(item.meta?.icon as string) || 'mdi:circle-outline'"
             class="h-5 w-5 shrink-0"
-            :class="isActive ? 'text-white' : 'text-slate-500 group-hover:text-white'"
+            :class="iconClasses"
           />
           <span v-if="!settingsStore.sidebarCollapsed" class="truncate">
             {{ item.meta?.title }}
@@ -181,14 +250,14 @@ const handleFloatingItemClick = (path: string) => {
         @click="toggleOpen"
         class="group relative flex cursor-pointer items-center justify-between px-4 py-3 text-sm font-medium transition-all duration-200"
         :class="[
-          isActive ? 'text-white' : 'text-slate-400 hover:text-white',
+          textClasses,
           settingsStore.sidebarCollapsed ? 'justify-center px-2' : '',
         ]"
       >
         <!-- Background Layer -->
         <div
           class="absolute inset-0 mx-2 rounded-lg transition-colors"
-          :class="'group-hover:bg-slate-800'"
+          :class="settingsStore.menuStyle === 'white' ? 'group-hover:bg-primary/5' : 'group-hover:bg-white/10'"
         ></div>
 
         <!-- Content Layer -->
@@ -203,7 +272,7 @@ const handleFloatingItemClick = (path: string) => {
             <Icon
               :icon="(item.meta?.icon as string) || 'mdi:folder-outline'"
               class="h-5 w-5 shrink-0"
-              :class="isActive ? 'text-white' : 'text-slate-500 group-hover:text-white'"
+              :class="iconClasses"
             />
             <span v-if="!settingsStore.sidebarCollapsed" class="truncate">
               {{ item.meta?.title }}
@@ -231,13 +300,15 @@ const handleFloatingItemClick = (path: string) => {
             x: 0,
             transition: { type: 'spring', stiffness: 300, damping: 25 },
           }"
-          class="fixed z-50 ml-2 w-48 rounded-lg bg-slate-800 py-2 shadow-xl border border-slate-700"
+          class="fixed z-50 ml-2 w-48 rounded-lg py-2 border"
+          :class="floatingMenuClasses"
           :style="{ left: '64px', marginTop: '-40px' }"
           @mouseenter.stop="handleMouseEnter"
           @mouseleave.stop="handleMouseLeave"
         >
         <div
-          class="mb-1 border-b border-slate-700 px-4 py-2 text-xs font-bold text-slate-400 uppercase tracking-wider"
+          class="mb-1 border-b px-4 py-2 text-xs font-bold uppercase tracking-wider"
+          :class="floatingTitleClasses"
         >
           {{ item.meta?.title }}
         </div>
@@ -246,19 +317,19 @@ const handleFloatingItemClick = (path: string) => {
           :key="child.path"
           @click="handleFloatingItemClick(child.path)"
           class="group relative flex items-center gap-3 px-4 py-2 text-sm transition-all duration-200 cursor-pointer"
-          :class="
+          :class="[
             route.path === resolvePath(child.path)
-              ? 'text-white'
-              : 'text-slate-300 hover:text-white'
-          "
+              ? (settingsStore.menuStyle === 'white' ? 'text-primary font-semibold' : 'text-white')
+              : (settingsStore.menuStyle === 'white' ? 'text-slate-600 hover:text-primary' : 'text-slate-300 hover:text-white')
+          ]"
         >
           <!-- Background Layer -->
           <div
             class="absolute inset-0 mx-2 rounded-lg transition-colors"
             :class="
               route.path === resolvePath(child.path)
-                ? 'bg-primary/80 shadow-md shadow-primary/20'
-                : 'group-hover:bg-slate-700'
+                ? (settingsStore.menuStyle === 'white' ? 'bg-primary/10 text-primary' : 'bg-primary/80 shadow-md shadow-primary/20')
+                : (settingsStore.menuStyle === 'white' ? 'group-hover:bg-primary/5' : 'group-hover:bg-white/10')
             "
           ></div>
 
@@ -274,7 +345,7 @@ const handleFloatingItemClick = (path: string) => {
         class="grid transition-all duration-300 ease-in-out"
         :style="{ gridTemplateRows: isOpen && !settingsStore.sidebarCollapsed ? '1fr' : '0fr' }"
       >
-        <div class="overflow-hidden bg-slate-900/50">
+        <div class="overflow-hidden" :class="submenuBgClass">
           <template v-for="child in item.children" :key="child.path">
             <sidebar-item
               :item="child"

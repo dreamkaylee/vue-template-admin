@@ -24,6 +24,50 @@ provide('accordion-context', {
 // Filter out routes that are not menu items
 const menuRoutes = computed(() => routes.filter((r) => !r.meta?.hidden))
 
+const sidebarStyleClasses = computed(() => {
+  switch (settingsStore.menuStyle) {
+    case 'white':
+      return 'bg-white border-r border-gray-100 text-slate-700'
+    case 'klein':
+      return 'bg-klein-texture text-white border-r border-blue-800/50'
+    case 'fantasy':
+      return 'bg-gradient-to-b from-indigo-900 via-purple-900 to-slate-900 text-white border-r border-purple-800/30'
+    case 'dark':
+    default:
+      return 'bg-slate-900 text-white border-r border-slate-800'
+  }
+})
+
+const primaryItemClasses = (isActive: boolean) => {
+  if (isActive) return 'bg-primary text-white shadow-md shadow-primary/50'
+
+  switch (settingsStore.menuStyle) {
+    case 'white':
+      return 'text-slate-500 hover:bg-primary/10 hover:text-primary'
+    case 'klein':
+      return 'text-blue-200 hover:bg-white/10 hover:text-white'
+    case 'fantasy':
+      return 'text-purple-200 hover:bg-white/10 hover:text-white'
+    case 'dark':
+    default:
+      return 'text-slate-400 hover:bg-slate-800 hover:text-slate-100'
+  }
+}
+
+const bottomActionClasses = computed(() => {
+  switch (settingsStore.menuStyle) {
+    case 'white':
+      return 'text-slate-500 hover:bg-gray-100 hover:text-primary border-gray-100'
+    case 'klein':
+      return 'text-blue-200 hover:bg-white/10 hover:text-white border-blue-800/50 bg-white/5'
+    case 'fantasy':
+      return 'text-purple-200 hover:bg-white/10 hover:text-white border-purple-800/30 bg-white/5'
+    case 'dark':
+    default:
+      return 'text-slate-400 hover:bg-slate-800 hover:text-white border-slate-800 bg-slate-800'
+  }
+})
+
 // Find the active primary menu based on current route
 watch(
   () => route.path,
@@ -82,8 +126,8 @@ function resolvePath(basePath: string, childPath: string) {
     <!-- Single Sidebar (Accordion Mode) -->
     <div
       v-if="settingsStore.layoutMode === 'single'"
-      class="flex flex-col border-r border-gray-100 bg-slate-900 text-white transition-all duration-300 shadow-xl z-20"
-      :class="settingsStore.sidebarCollapsed ? 'w-16' : 'w-56'"
+      class="flex flex-col transition-all duration-300 shadow-xl z-20"
+      :class="[settingsStore.sidebarCollapsed ? 'w-16' : 'w-56', sidebarStyleClasses]"
     >
       <!-- Logo -->
       <div
@@ -98,6 +142,7 @@ function resolvePath(basePath: string, childPath: string) {
         <span
           v-if="!settingsStore.sidebarCollapsed"
           class="text-lg font-bold tracking-tight truncate"
+          :class="settingsStore.menuStyle === 'white' ? 'text-slate-800' : 'text-white'"
         >
           Vue Admin
         </span>
@@ -115,21 +160,30 @@ function resolvePath(basePath: string, childPath: string) {
 
       <!-- Bottom Actions -->
       <div
-        class="border-t border-slate-800 p-4 flex"
-        :class="
+        class="border-t p-4 flex"
+        :class="[
           settingsStore.sidebarCollapsed
             ? 'flex-col gap-4 items-center'
-            : 'justify-between items-center'
-        "
+            : 'justify-between items-center',
+          settingsStore.menuStyle === 'white'
+            ? 'border-gray-100'
+            : settingsStore.menuStyle === 'klein'
+              ? 'border-blue-800/50'
+              : settingsStore.menuStyle === 'fantasy'
+                ? 'border-purple-800/30'
+                : 'border-slate-800',
+        ]"
       >
         <button
           @click="settingsStore.toggleSettingsDrawer"
-          class="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-800 hover:text-white transition-colors"
+          class="flex h-8 w-8 items-center justify-center rounded-lg transition-colors"
+          :class="bottomActionClasses"
         >
           <Icon icon="mdi:cog" class="h-5 w-5" />
         </button>
         <button
-          class="flex h-8 w-8 items-center justify-center rounded-full bg-slate-800 hover:bg-slate-700 transition-colors overflow-hidden border-2 border-slate-700"
+          class="flex h-8 w-8 items-center justify-center rounded-full transition-colors overflow-hidden border-2"
+          :class="bottomActionClasses"
         >
           <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Admin" alt="User" />
         </button>
@@ -139,7 +193,7 @@ function resolvePath(basePath: string, childPath: string) {
     <!-- Double Sidebar (Default Mode) -->
     <template v-else>
       <!-- Primary Sidebar -->
-      <div class="flex w-16 flex-col items-center bg-slate-900 py-4 text-white shadow-xl z-20">
+      <div class="flex w-16 flex-col items-center py-4 shadow-xl z-20" :class="sidebarStyleClasses">
         <!-- Logo -->
         <div
           class="mb-6 flex h-10 w-10 items-center justify-center rounded-xl bg-linear-to-br from-primary to-primary-600 shadow-lg"
@@ -154,10 +208,7 @@ function resolvePath(basePath: string, childPath: string) {
             :key="item.path"
             @click="handlePrimaryClick(item.path)"
             class="group relative flex flex-col items-center justify-center rounded-lg py-2 transition-all duration-200"
-            :class="{
-              'bg-primary text-white shadow-md shadow-primary/50': activePrimary === item.path,
-              'text-slate-400 hover:bg-slate-800 hover:text-slate-100': activePrimary !== item.path,
-            }"
+            :class="primaryItemClasses(activePrimary === item.path)"
           >
             <Icon
               :icon="(item.meta?.icon as string) || 'mdi:circle'"
@@ -177,12 +228,14 @@ function resolvePath(basePath: string, childPath: string) {
         <div class="mt-auto flex flex-col gap-3">
           <button
             @click="settingsStore.toggleSettingsDrawer"
-            class="flex h-8 w-8 items-center justify-center rounded-full bg-slate-800 text-slate-400 hover:bg-slate-700 hover:text-white transition-colors"
+            class="flex h-8 w-8 items-center justify-center rounded-full transition-colors"
+            :class="bottomActionClasses"
           >
             <Icon icon="mdi:cog" class="h-4 w-4" />
           </button>
           <button
-            class="flex h-8 w-8 items-center justify-center rounded-full bg-slate-800 hover:bg-slate-700 transition-colors overflow-hidden border-2 border-slate-700"
+            class="flex h-8 w-8 items-center justify-center rounded-full transition-colors overflow-hidden border-2"
+            :class="bottomActionClasses"
           >
             <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Admin" alt="User" />
           </button>
@@ -232,6 +285,18 @@ function resolvePath(basePath: string, childPath: string) {
 </template>
 
 <style scoped>
+.bg-klein-texture {
+  background-color: #002fa7;
+  background-image:
+    radial-gradient(at 0% 0%, hsla(222, 100%, 33%, 1) 0, transparent 50%),
+    radial-gradient(at 100% 100%, hsla(222, 100%, 15%, 1) 0, transparent 50%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='100%25'%3E%3Cdefs%3E%3Cpattern id='pattern' width='100' height='100' patternUnits='userSpaceOnUse'%3E%3Cpath d='M0 100 C 20 0 50 0 100 100 Z M0 100 C 20 0 50 0 100 100 Z M0 100 C 20 0 50 0 100 100 Z' fill='none' stroke='white' stroke-width='0.5' opacity='0.03'/%3E%3Cpath d='M0 50 Q 25 25 50 50 T 100 50' fill='none' stroke='white' stroke-width='0.5' opacity='0.03'/%3E%3Cpath d='M0 25 Q 25 0 50 25 T 100 25' fill='none' stroke='white' stroke-width='0.5' opacity='0.03'/%3E%3Cpath d='M0 75 Q 25 50 50 75 T 100 75' fill='none' stroke='white' stroke-width='0.5' opacity='0.03'/%3E%3C/pattern%3E%3C/defs%3E%3Crect width='100%25' height='100%25' fill='url(%23pattern)'/%3E%3C/svg%3E");
+  background-size:
+    100% 100%,
+    100% 100%,
+    200px 200px;
+}
+
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }

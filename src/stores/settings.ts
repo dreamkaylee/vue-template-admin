@@ -7,6 +7,7 @@ export const useSettingsStore = defineStore(
     // Theme Configuration
     const theme = ref<'light' | 'dark'>('light')
     const primaryColor = ref('#4f46e5') // Indigo (Default from Settings component)
+    const menuStyle = ref<'dark' | 'white' | 'klein' | 'fantasy'>('dark') // Navigation style
     const layoutMode = ref<'default' | 'top' | 'mix' | 'single'>('default') // 'default' for left double sidebar, 'single' for accordion
     const sidebarWidth = ref(260)
     const sidebarCollapsed = ref(false)
@@ -25,8 +26,10 @@ export const useSettingsStore = defineStore(
       (newTheme) => {
         if (newTheme === 'dark') {
           document.documentElement.classList.add('dark')
+          menuStyle.value = 'dark' // Force dark menu style in dark mode
         } else {
           document.documentElement.classList.remove('dark')
+          menuStyle.value = 'white' // Default to white menu style in light mode
         }
       },
       { immediate: true },
@@ -63,6 +66,10 @@ export const useSettingsStore = defineStore(
 
     function setPrimaryColor(color: string) {
       primaryColor.value = color
+    }
+
+    function setMenuStyle(style: 'dark' | 'white' | 'klein' | 'fantasy') {
+      menuStyle.value = style
     }
 
     function setLayoutMode(mode: 'default' | 'top' | 'mix' | 'single') {
@@ -110,6 +117,7 @@ export const useSettingsStore = defineStore(
     return {
       theme,
       primaryColor,
+      menuStyle,
       layoutMode,
       sidebarWidth,
       sidebarCollapsed,
@@ -124,6 +132,7 @@ export const useSettingsStore = defineStore(
       toggleTheme,
       setTheme,
       setPrimaryColor,
+      setMenuStyle,
       setLayoutMode,
       toggleSidebar,
       toggleSettingsDrawer,
@@ -143,6 +152,7 @@ export const useSettingsStore = defineStore(
       pick: [
         'theme',
         'primaryColor',
+        'menuStyle',
         'layoutMode',
         'sidebarWidth',
         'sidebarCollapsed',

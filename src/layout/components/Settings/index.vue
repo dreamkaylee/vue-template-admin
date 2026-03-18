@@ -186,6 +186,84 @@ const tabs = [
           </div>
         </section>
 
+        <!-- Navigation Style -->
+        <section>
+          <div class="flex items-center justify-between mb-4">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500">
+              导航风格
+            </h4>
+            <div 
+              v-if="settingsStore.layoutMode === 'top' || settingsStore.theme === 'dark'" 
+              class="flex items-center gap-1 text-xs text-amber-500 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/20 px-2 py-1 rounded-md"
+            >
+              <Icon icon="mdi:alert-circle-outline" class="h-3.5 w-3.5" />
+              <span>{{ settingsStore.theme === 'dark' ? '暗黑模式下不可用' : 'Top 模式下不生效' }}</span>
+            </div>
+          </div>
+          
+          <div 
+            class="grid grid-cols-2 gap-4 transition-opacity duration-300"
+            :class="settingsStore.layoutMode === 'top' || settingsStore.theme === 'dark' ? 'opacity-50 pointer-events-none grayscale' : ''"
+          >
+            <button
+              @click="settingsStore.setMenuStyle('dark')"
+              class="relative flex flex-col items-center gap-2 rounded-xl border-2 p-4 transition-all"
+              :class="
+                settingsStore.menuStyle === 'dark'
+                  ? 'border-primary text-primary'
+                  : 'border-gray-200 hover:border-gray-300 dark:border-gray-700 dark:hover:border-gray-600 text-slate-700 dark:text-slate-200'
+              "
+            >
+              <div
+                class="h-8 w-16 rounded bg-slate-900 shadow-sm border border-gray-200 dark:border-gray-700"
+              ></div>
+              <span class="text-sm font-medium">暗黑</span>
+            </button>
+            <button
+              @click="settingsStore.setMenuStyle('white')"
+              class="relative flex flex-col items-center gap-2 rounded-xl border-2 p-4 transition-all"
+              :class="
+                settingsStore.menuStyle === 'white'
+                  ? 'border-primary text-primary'
+                  : 'border-gray-200 hover:border-gray-300 dark:border-gray-700 dark:hover:border-gray-600 text-slate-700 dark:text-slate-200'
+              "
+            >
+              <div
+                class="h-8 w-16 rounded bg-white shadow-sm border border-gray-200 dark:border-gray-700"
+              ></div>
+              <span class="text-sm font-medium">皎洁白</span>
+            </button>
+            <button
+              @click="settingsStore.setMenuStyle('klein')"
+              class="relative flex flex-col items-center gap-2 rounded-xl border-2 p-4 transition-all"
+              :class="
+                settingsStore.menuStyle === 'klein'
+                  ? 'border-primary text-primary'
+                  : 'border-gray-200 hover:border-gray-300 dark:border-gray-700 dark:hover:border-gray-600 text-slate-700 dark:text-slate-200'
+              "
+            >
+              <div
+                class="h-8 w-16 rounded bg-klein-texture shadow-sm border border-gray-200 dark:border-gray-700"
+              ></div>
+              <span class="text-sm font-medium">克莱因蓝</span>
+            </button>
+            <button
+              @click="settingsStore.setMenuStyle('fantasy')"
+              class="relative flex flex-col items-center gap-2 rounded-xl border-2 p-4 transition-all"
+              :class="
+                settingsStore.menuStyle === 'fantasy'
+                  ? 'border-primary text-primary'
+                  : 'border-gray-200 hover:border-gray-300 dark:border-gray-700 dark:hover:border-gray-600 text-slate-700 dark:text-slate-200'
+              "
+            >
+              <div
+                class="h-8 w-16 rounded bg-gradient-to-br from-indigo-900 via-purple-900 to-slate-900 shadow-sm border border-gray-200 dark:border-gray-700"
+              ></div>
+              <span class="text-sm font-medium">幻想图</span>
+            </button>
+          </div>
+        </section>
+
         <!-- Gray Mode -->
         <section>
           <div
@@ -497,6 +575,20 @@ const tabs = [
     class="fixed inset-0 z-40 bg-black/20 backdrop-blur-sm transition-opacity"
   ></div>
 </template>
+
+<style scoped>
+.bg-klein-texture {
+  background-color: #002fa7;
+  background-image:
+    radial-gradient(at 0% 0%, hsla(222, 100%, 33%, 1) 0, transparent 50%),
+    radial-gradient(at 100% 100%, hsla(222, 100%, 15%, 1) 0, transparent 50%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='100%25'%3E%3Cdefs%3E%3Cpattern id='pattern' width='100' height='100' patternUnits='userSpaceOnUse'%3E%3Cpath d='M0 100 C 20 0 50 0 100 100 Z M0 100 C 20 0 50 0 100 100 Z M0 100 C 20 0 50 0 100 100 Z' fill='none' stroke='white' stroke-width='0.5' opacity='0.03'/%3E%3Cpath d='M0 50 Q 25 25 50 50 T 100 50' fill='none' stroke='white' stroke-width='0.5' opacity='0.03'/%3E%3Cpath d='M0 25 Q 25 0 50 25 T 100 25' fill='none' stroke='white' stroke-width='0.5' opacity='0.03'/%3E%3Cpath d='M0 75 Q 25 50 50 75 T 100 75' fill='none' stroke='white' stroke-width='0.5' opacity='0.03'/%3E%3C/pattern%3E%3C/defs%3E%3Crect width='100%25' height='100%25' fill='url(%23pattern)'/%3E%3C/svg%3E");
+  background-size:
+    100% 100%,
+    100% 100%,
+    200px 200px;
+}
+</style>
 
 <style scoped>
 /* Custom Scrollbar for the content area */
