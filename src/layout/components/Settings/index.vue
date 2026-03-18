@@ -407,9 +407,7 @@ const tabs = [
                       { value: 'centered', label: '居中' },
                     ]"
                     :key="mode.value"
-                    @click="
-                      settingsStore.updateFooterContentMode(mode.value as 'normal' | 'centered')
-                    "
+                    @click="settingsStore.setFooterContentMode(mode.value as 'normal' | 'centered')"
                     class="rounded-md px-3 py-1 text-xs font-medium transition-all"
                     :class="
                       settingsStore.footerContentMode === mode.value

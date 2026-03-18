@@ -13,7 +13,7 @@ export const useSettingsStore = defineStore(
     const sidebarCollapsed = ref(false)
     const settingsDrawerOpen = ref(false)
     const showTagsView = ref(true)
-    const showFooter = ref(true)
+    const showFooter = ref(false)
     const grayMode = ref(false)
     const pageTransition = ref('fade')
     const footerLayout = ref<'static' | 'fixed'>('static')
@@ -107,7 +107,7 @@ export const useSettingsStore = defineStore(
       footerLayout.value = layout
     }
 
-    function updateFooterContentMode(mode: 'normal' | 'centered') {
+    function setFooterContentMode(mode: 'normal' | 'centered') {
       footerContentMode.value = mode
     }
 
@@ -147,7 +147,7 @@ export const useSettingsStore = defineStore(
       setPageTransition,
       toggleFooter,
       setFooterLayout,
-      updateFooterContentMode,
+      setFooterContentMode,
       toggleSidebarAccordion,
       toggleBreadcrumb,
     }
