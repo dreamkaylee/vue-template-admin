@@ -75,9 +75,9 @@ const isActive = computed(() => {
 
 // Auto open if active
 watch(
-  isActive,
-  (val) => {
-    if (val && !settingsStore.sidebarCollapsed) {
+  () => [isActive.value, settingsStore.sidebarCollapsed],
+  ([active, collapsed]) => {
+    if (active && !collapsed) {
       isOpen.value = true
       if (settingsStore.sidebarAccordion && parentAccordion) {
         parentAccordion.setOpenChild(resolvePath(props.item.path))

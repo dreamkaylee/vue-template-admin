@@ -203,6 +203,11 @@ function closeRightTags() {
 function closeAllTags(view: TagView) {
   tagsViewStore.delAllViews().then(({ visitedViews }) => {
     if (affixTags.value.some((tag) => tag.path === view.path)) {
+      // If the clicked tag is affixed, we just closed everything else.
+      // We should navigate to this affixed tag if we are not already there.
+      if (route.path !== view.path) {
+        router.push(view.path as string)
+      }
       return
     }
     toLastView(visitedViews, view)
