@@ -202,25 +202,19 @@ function resolvePath(basePath: string, childPath: string) {
         </div>
 
         <!-- Menu Items -->
-        <div class="flex w-full flex-1 flex-col gap-3 px-2 overflow-y-auto no-scrollbar">
+        <div class="flex w-full flex-1 flex-col gap-2 px-2 overflow-y-auto no-scrollbar">
           <button
             v-for="item in menuRoutes"
             :key="item.path"
             @click="handlePrimaryClick(item.path)"
-            class="group relative flex flex-col items-center justify-center rounded-lg py-2 transition-all duration-200"
+            class="group relative flex flex-col items-center justify-center w-full aspect-square rounded-lg cursor-pointer transition-all duration-200"
             :class="primaryItemClasses(activePrimary === item.path)"
           >
             <Icon
               :icon="(item.meta?.icon as string) || 'mdi:circle'"
-              class="h-5 w-5 mb-1 transition-transform group-hover:scale-110"
+              class="h-6 w-6 transition-transform group-hover:scale-110"
             />
-            <span class="text-[9px] font-medium tracking-wide">{{ item.meta?.title }}</span>
-
-            <!-- Active Indicator -->
-            <div
-              v-if="activePrimary === item.path"
-              class="absolute -right-2 top-1/2 h-6 w-1 -translate-y-1/2 rounded-l-full bg-white opacity-0 transition-opacity"
-            ></div>
+            <span class="text-[10px] mt-1 font-medium">{{ item.meta?.title }}</span>
           </button>
         </div>
 
@@ -245,38 +239,36 @@ function resolvePath(basePath: string, childPath: string) {
       <!-- Secondary Sidebar -->
       <div
         v-if="activeSubMenu.length > 0"
-        class="flex w-56 flex-col border-r border-gray-100 bg-white dark:border-gray-800 dark:bg-slate-950 transition-all duration-300 shadow-[4px_0_24px_-12px_rgba(0,0,0,0.1)] z-10"
+        class="flex w-48 flex-col border-r border-slate-200 bg-white dark:border-gray-800 dark:bg-slate-950 transition-all duration-300 z-10"
       >
-        <div
-          class="flex h-14 items-center px-5 border-b border-dashed border-gray-100 dark:border-gray-800"
-        >
-          <h2 class="text-base font-bold text-slate-800 dark:text-slate-100 tracking-tight">
+        <div class="flex h-14 items-center px-4 border-b border-slate-100 dark:border-gray-800">
+          <h2 class="font-bold text-slate-800 dark:text-slate-100 truncate">
             {{ menuRoutes.find((r) => r.path === activePrimary)?.meta?.title }}
           </h2>
         </div>
 
-        <div class="flex-1 overflow-y-auto py-4 px-3 space-y-1">
+        <div class="flex-1 overflow-y-auto p-3 space-y-0.5">
           <router-link
             v-for="sub in activeSubMenu"
             :key="sub.path"
             :to="resolvePath(activePrimary, sub.path)"
-            class="group flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium transition-all duration-200"
+            class="group relative flex items-center px-3 py-2 text-sm rounded-lg transition-all duration-200 overflow-hidden"
             :class="{
-              'bg-primary/10 text-primary dark:bg-primary/10 dark:text-primary-400':
+              'bg-primary/10 text-primary font-semibold dark:bg-primary/10 dark:text-primary-400':
                 route.path.includes(sub.path),
-              'text-slate-600 hover:bg-gray-50 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-900 dark:hover:text-slate-200':
+              'text-slate-600 hover:bg-slate-50 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-900 dark:hover:text-slate-200':
                 !route.path.includes(sub.path),
             }"
           >
-            <span
-              class="h-1.5 w-1.5 rounded-full transition-colors"
-              :class="
-                route.path.includes(sub.path)
-                  ? 'bg-primary dark:bg-primary-400'
-                  : 'bg-slate-300 dark:bg-slate-700 group-hover:bg-slate-400'
-              "
-            ></span>
-            {{ sub.meta?.title }}
+            <!-- Active Indicator -->
+            <div
+              v-if="route.path.includes(sub.path)"
+              class="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-8 bg-primary rounded-r-full"
+            ></div>
+
+            <div class="relative z-10 flex items-center w-full">
+              <span class="truncate">{{ sub.meta?.title }}</span>
+            </div>
           </router-link>
         </div>
       </div>

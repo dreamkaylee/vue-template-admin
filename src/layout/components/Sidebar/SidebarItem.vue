@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { useSettingsStore } from '@/stores/settings'
-import { Icon } from '@iconify/vue'
-import { computed, inject, provide, ref, watch, type Ref } from 'vue'
-import { useRoute, useRouter, type RouteRecordRaw } from 'vue-router'
+import { useSettingsStore } from '@/stores/settings';
+import { Icon } from '@iconify/vue';
+import { computed, inject, provide, ref, watch, type Ref } from 'vue';
+import { useRoute, useRouter, type RouteRecordRaw } from 'vue-router';
 
 const props = defineProps<{
   item: RouteRecordRaw
@@ -45,26 +45,34 @@ const textClasses = computed(() => {
     return settingsStore.menuStyle === 'white' ? 'text-primary font-semibold' : 'text-white'
   }
   switch (settingsStore.menuStyle) {
-    case 'white': return 'text-slate-600 hover:text-primary'
-    case 'klein': return 'text-blue-200 hover:text-white'
-    case 'fantasy': return 'text-purple-200 hover:text-white'
+    case 'white':
+      return 'text-slate-600 hover:text-primary'
+    case 'klein':
+      return 'text-blue-200 hover:text-white'
+    case 'fantasy':
+      return 'text-purple-200 hover:text-white'
     case 'dark':
-    default: return 'text-slate-400 hover:text-white'
+    default:
+      return 'text-slate-400 hover:text-white'
   }
 })
 
 const hoverBgClasses = computed(() => {
   if (isActive.value) {
-    return settingsStore.menuStyle === 'white' 
-      ? 'bg-primary/10 text-primary' 
+    return settingsStore.menuStyle === 'white'
+      ? 'bg-primary/10 text-primary'
       : 'bg-primary/80 shadow-md shadow-primary/20'
   }
   switch (settingsStore.menuStyle) {
-    case 'white': return 'group-hover:bg-primary/5'
-    case 'klein': return 'group-hover:bg-white/10'
-    case 'fantasy': return 'group-hover:bg-white/10'
+    case 'white':
+      return 'group-hover:bg-primary/5'
+    case 'klein':
+      return 'group-hover:bg-white/10'
+    case 'fantasy':
+      return 'group-hover:bg-white/10'
     case 'dark':
-    default: return 'group-hover:bg-slate-800'
+    default:
+      return 'group-hover:bg-slate-800'
   }
 })
 
@@ -73,41 +81,43 @@ const iconClasses = computed(() => {
     return settingsStore.menuStyle === 'white' ? 'text-primary' : 'text-white'
   }
   switch (settingsStore.menuStyle) {
-    case 'white': return 'text-slate-400 group-hover:text-primary'
-    case 'klein': return 'text-blue-300 group-hover:text-white'
-    case 'fantasy': return 'text-purple-300 group-hover:text-white'
+    case 'white':
+      return 'text-slate-400 group-hover:text-primary'
+    case 'klein':
+      return 'text-blue-300 group-hover:text-white'
+    case 'fantasy':
+      return 'text-purple-300 group-hover:text-white'
     case 'dark':
-    default: return 'text-slate-500 group-hover:text-white'
-  }
-})
-
-const submenuBgClass = computed(() => {
-  switch (settingsStore.menuStyle) {
-    case 'white': return 'bg-slate-50'
-    case 'klein': return 'bg-black/10'
-    case 'fantasy': return 'bg-black/20'
-    case 'dark':
-    default: return 'bg-slate-900/50'
+    default:
+      return 'text-slate-500 group-hover:text-white'
   }
 })
 
 const floatingMenuClasses = computed(() => {
   switch (settingsStore.menuStyle) {
-    case 'white': return 'bg-white border-gray-100 shadow-xl'
-    case 'klein': return 'bg-[#002FA7] border-blue-800/50 shadow-xl'
-    case 'fantasy': return 'bg-slate-900 border-purple-800/30 shadow-xl'
+    case 'white':
+      return 'bg-white border-gray-100 shadow-xl'
+    case 'klein':
+      return 'bg-[#002FA7] border-blue-800/50 shadow-xl'
+    case 'fantasy':
+      return 'bg-slate-900 border-purple-800/30 shadow-xl'
     case 'dark':
-    default: return 'bg-slate-800 border-slate-700 shadow-xl'
+    default:
+      return 'bg-slate-800 border-slate-700 shadow-xl'
   }
 })
 
 const floatingTitleClasses = computed(() => {
   switch (settingsStore.menuStyle) {
-    case 'white': return 'border-gray-100 text-slate-500'
-    case 'klein': return 'border-blue-800/50 text-blue-200'
-    case 'fantasy': return 'border-purple-800/30 text-purple-200'
+    case 'white':
+      return 'border-gray-100 text-slate-500'
+    case 'klein':
+      return 'border-blue-800/50 text-blue-200'
+    case 'fantasy':
+      return 'border-purple-800/30 text-purple-200'
     case 'dark':
-    default: return 'border-slate-700 text-slate-400'
+    default:
+      return 'border-slate-700 text-slate-400'
   }
 })
 
@@ -210,10 +220,7 @@ const handleFloatingItemClick = (path: string) => {
       <router-link
         :to="resolvePath(item.path)"
         class="group relative flex items-center gap-3 px-4 py-3 text-sm font-medium transition-all duration-200"
-        :class="[
-          textClasses,
-          settingsStore.sidebarCollapsed ? 'justify-center px-2' : '',
-        ]"
+        :class="[textClasses, settingsStore.sidebarCollapsed ? 'justify-center px-2' : '']"
       >
         <!-- Background Layer -->
         <div
@@ -249,15 +256,16 @@ const handleFloatingItemClick = (path: string) => {
       <div
         @click="toggleOpen"
         class="group relative flex cursor-pointer items-center justify-between px-4 py-3 text-sm font-medium transition-all duration-200"
-        :class="[
-          textClasses,
-          settingsStore.sidebarCollapsed ? 'justify-center px-2' : '',
-        ]"
+        :class="[textClasses, settingsStore.sidebarCollapsed ? 'justify-center px-2' : '']"
       >
         <!-- Background Layer -->
         <div
           class="absolute inset-0 mx-2 rounded-lg transition-colors"
-          :class="settingsStore.menuStyle === 'white' ? 'group-hover:bg-primary/5' : 'group-hover:bg-white/10'"
+          :class="
+            settingsStore.menuStyle === 'white'
+              ? 'group-hover:bg-primary/5'
+              : 'group-hover:bg-white/10'
+          "
         ></div>
 
         <!-- Content Layer -->
@@ -291,21 +299,21 @@ const handleFloatingItemClick = (path: string) => {
       <!-- Floating Menu for Collapsed State -->
       <div
         v-if="settingsStore.sidebarCollapsed && showFloatingMenu"
-          ref="floatingMenuRef"
-          v-motion
-          :initial="{ opacity: 0, scale: 0.95, x: -10 }"
-          :enter="{
-            opacity: 1,
-            scale: 1,
-            x: 0,
-            transition: { type: 'spring', stiffness: 300, damping: 25 },
-          }"
-          class="fixed z-50 ml-2 w-48 rounded-lg py-2 border"
-          :class="floatingMenuClasses"
-          :style="{ left: '64px', marginTop: '-40px' }"
-          @mouseenter.stop="handleMouseEnter"
-          @mouseleave.stop="handleMouseLeave"
-        >
+        ref="floatingMenuRef"
+        v-motion
+        :initial="{ opacity: 0, scale: 0.95, x: -10 }"
+        :enter="{
+          opacity: 1,
+          scale: 1,
+          x: 0,
+          transition: { type: 'spring', stiffness: 300, damping: 25 },
+        }"
+        class="fixed z-50 ml-2 w-48 rounded-lg py-2 border"
+        :class="floatingMenuClasses"
+        :style="{ left: '64px', marginTop: '-40px' }"
+        @mouseenter.stop="handleMouseEnter"
+        @mouseleave.stop="handleMouseLeave"
+      >
         <div
           class="mb-1 border-b px-4 py-2 text-xs font-bold uppercase tracking-wider"
           :class="floatingTitleClasses"
@@ -319,8 +327,12 @@ const handleFloatingItemClick = (path: string) => {
           class="group relative flex items-center gap-3 px-4 py-2 text-sm transition-all duration-200 cursor-pointer"
           :class="[
             route.path === resolvePath(child.path)
-              ? (settingsStore.menuStyle === 'white' ? 'text-primary font-semibold' : 'text-white')
-              : (settingsStore.menuStyle === 'white' ? 'text-slate-600 hover:text-primary' : 'text-slate-300 hover:text-white')
+              ? settingsStore.menuStyle === 'white'
+                ? 'text-primary font-semibold'
+                : 'text-white'
+              : settingsStore.menuStyle === 'white'
+                ? 'text-slate-600 hover:text-primary'
+                : 'text-slate-300 hover:text-white',
           ]"
         >
           <!-- Background Layer -->
@@ -328,8 +340,12 @@ const handleFloatingItemClick = (path: string) => {
             class="absolute inset-0 mx-2 rounded-lg transition-colors"
             :class="
               route.path === resolvePath(child.path)
-                ? (settingsStore.menuStyle === 'white' ? 'bg-primary/10 text-primary' : 'bg-primary/80 shadow-md shadow-primary/20')
-                : (settingsStore.menuStyle === 'white' ? 'group-hover:bg-primary/5' : 'group-hover:bg-white/10')
+                ? settingsStore.menuStyle === 'white'
+                  ? 'bg-primary/10 text-primary'
+                  : 'bg-primary/80 shadow-md shadow-primary/20'
+                : settingsStore.menuStyle === 'white'
+                  ? 'group-hover:bg-primary/5'
+                  : 'group-hover:bg-white/10'
             "
           ></div>
 
@@ -345,7 +361,7 @@ const handleFloatingItemClick = (path: string) => {
         class="grid transition-all duration-300 ease-in-out"
         :style="{ gridTemplateRows: isOpen && !settingsStore.sidebarCollapsed ? '1fr' : '0fr' }"
       >
-        <div class="overflow-hidden" :class="submenuBgClass">
+        <div class="overflow-hidden">
           <template v-for="child in item.children" :key="child.path">
             <sidebar-item
               :item="child"
