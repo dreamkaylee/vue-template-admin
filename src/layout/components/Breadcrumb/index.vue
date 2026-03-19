@@ -68,21 +68,23 @@ watch(
 </script>
 
 <template>
-  <div class="flex items-center text-sm leading-none text-gray-500 dark:text-gray-400">
+  <div class="flex items-center text-sm leading-none text-neutral-500 dark:text-neutral-400">
     <transition-group name="breadcrumb">
       <div
         v-for="(item, index) in levelList"
         :key="item.path"
         class="flex items-center relative"
-        :class="{ group: settingsStore.showBreadcrumb && item.children && item.children.length > 0 }"
+        :class="{
+          group: settingsStore.showBreadcrumb && item.children && item.children.length > 0,
+        }"
       >
         <!-- Separator -->
-        <span v-if="index > 0" class="mx-2 text-gray-400">/</span>
+        <span v-if="index > 0" class="mx-2 text-neutral-400">/</span>
 
         <!-- Current Item (Last) -->
         <span
           v-if="index === levelList.length - 1"
-          class="font-medium text-gray-700 dark:text-gray-200 cursor-text"
+          class="font-medium text-neutral-700 dark:text-neutral-200 cursor-text"
         >
           {{ item.meta.title }}
         </span>
@@ -103,11 +105,16 @@ watch(
 
         <!-- Dropdown Menu -->
         <div
-          v-if="settingsStore.showBreadcrumb && index !== levelList.length - 1 && item.children && item.children.length > 0"
+          v-if="
+            settingsStore.showBreadcrumb &&
+            index !== levelList.length - 1 &&
+            item.children &&
+            item.children.length > 0
+          "
           class="absolute left-0 top-full hidden pt-2 group-hover:block z-50 min-w-[160px]"
         >
           <div
-            class="flex flex-col rounded-lg bg-white py-1 shadow-xl border border-gray-100 dark:bg-slate-900 dark:border-slate-800 animate-fade-in-up"
+            class="flex flex-col rounded-lg bg-white py-1 shadow-xl border border-neutral-100 dark:bg-neutral-900 dark:border-neutral-800 animate-fade-in-up"
           >
             <template v-for="child in item.children" :key="child.path">
               <router-link
@@ -117,7 +124,7 @@ watch(
                 :class="
                   route.path === resolvePath(item.path, child.path)
                     ? 'text-primary font-medium bg-primary/5 dark:bg-primary/10'
-                    : 'text-slate-600 dark:text-slate-300 hover:text-primary hover:bg-gray-50 dark:hover:bg-slate-800'
+                    : 'text-neutral-600 dark:text-neutral-300 hover:text-primary hover:bg-neutral-50 dark:hover:bg-neutral-800'
                 "
               >
                 <span>{{ child.meta?.title }}</span>

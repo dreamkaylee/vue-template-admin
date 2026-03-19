@@ -27,14 +27,14 @@ const menuRoutes = computed(() => routes.filter((r) => !r.meta?.hidden))
 const sidebarStyleClasses = computed(() => {
   switch (settingsStore.menuStyle) {
     case 'white':
-      return 'bg-white border-r border-gray-100 text-slate-700'
+      return 'bg-white border-r border-neutral-200 text-neutral-700'
     case 'klein':
       return 'bg-klein-texture text-white border-r border-blue-800/50'
     case 'fantasy':
       return 'bg-gradient-to-b from-indigo-900 via-purple-900 to-slate-900 text-white border-r border-purple-800/30'
     case 'dark':
     default:
-      return 'bg-slate-900 text-white border-r border-slate-800'
+      return 'bg-neutral-900 text-white border-r border-neutral-800'
   }
 })
 
@@ -43,28 +43,28 @@ const primaryItemClasses = (isActive: boolean) => {
 
   switch (settingsStore.menuStyle) {
     case 'white':
-      return 'text-slate-500 hover:bg-primary/10 hover:text-primary'
+      return 'text-neutral-500 hover:bg-primary/10 hover:text-primary'
     case 'klein':
       return 'text-blue-200 hover:bg-white/10 hover:text-white'
     case 'fantasy':
       return 'text-purple-200 hover:bg-white/10 hover:text-white'
     case 'dark':
     default:
-      return 'text-slate-400 hover:bg-slate-800 hover:text-slate-100'
+      return 'text-neutral-400 hover:bg-neutral-800 hover:text-neutral-100'
   }
 }
 
 const bottomActionClasses = computed(() => {
   switch (settingsStore.menuStyle) {
     case 'white':
-      return 'text-slate-500 hover:bg-gray-100 hover:text-primary border-gray-100'
+      return 'text-neutral-500 hover:bg-neutral-100 hover:text-primary border-neutral-200'
     case 'klein':
       return 'text-blue-200 hover:bg-white/10 hover:text-white border-blue-800/50 bg-white/5'
     case 'fantasy':
       return 'text-purple-200 hover:bg-white/10 hover:text-white border-purple-800/30 bg-white/5'
     case 'dark':
     default:
-      return 'text-slate-400 hover:bg-slate-800 hover:text-white border-slate-800 bg-slate-800'
+      return 'text-neutral-400 hover:bg-neutral-800 hover:text-white border-neutral-800 bg-neutral-800'
   }
 })
 
@@ -142,7 +142,7 @@ function resolvePath(basePath: string, childPath: string) {
         <span
           v-if="!settingsStore.sidebarCollapsed"
           class="text-lg font-bold tracking-tight truncate"
-          :class="settingsStore.menuStyle === 'white' ? 'text-slate-800' : 'text-white'"
+          :class="settingsStore.menuStyle === 'white' ? 'text-neutral-800' : 'text-white'"
         >
           Vue Admin
         </span>
@@ -171,7 +171,7 @@ function resolvePath(basePath: string, childPath: string) {
               ? 'border-blue-800/50'
               : settingsStore.menuStyle === 'fantasy'
                 ? 'border-purple-800/30'
-                : 'border-slate-800',
+                : 'border-neutral-800',
         ]"
       >
         <button
@@ -239,10 +239,12 @@ function resolvePath(basePath: string, childPath: string) {
       <!-- Secondary Sidebar -->
       <div
         v-if="activeSubMenu.length > 0"
-        class="flex w-48 flex-col border-r border-slate-200 bg-white dark:border-gray-800 dark:bg-slate-950 transition-all duration-300 z-10"
+        class="flex w-48 flex-col border-r border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900 transition-all duration-300 z-10"
       >
-        <div class="flex h-14 items-center px-4 border-b border-slate-100 dark:border-gray-800">
-          <h2 class="font-bold text-slate-800 dark:text-slate-100 truncate">
+        <div
+          class="flex h-14 items-center px-4 border-b border-neutral-100 dark:border-neutral-800"
+        >
+          <h2 class="font-bold text-neutral-800 dark:text-neutral-100 truncate">
             {{ menuRoutes.find((r) => r.path === activePrimary)?.meta?.title }}
           </h2>
         </div>
@@ -256,7 +258,7 @@ function resolvePath(basePath: string, childPath: string) {
             :class="{
               'bg-primary/10 text-primary font-semibold dark:bg-primary/10 dark:text-primary-400':
                 route.path.includes(sub.path),
-              'text-slate-600 hover:bg-slate-50 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-900 dark:hover:text-slate-200':
+              'text-neutral-600 hover:bg-neutral-50 hover:text-neutral-900 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-200':
                 !route.path.includes(sub.path),
             }"
           >

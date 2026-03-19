@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { useSettingsStore } from '@/stores/settings';
-import { Icon } from '@iconify/vue';
-import { computed, inject, provide, ref, watch, type Ref } from 'vue';
-import { useRoute, useRouter, type RouteRecordRaw } from 'vue-router';
+import { useSettingsStore } from '@/stores/settings'
+import { Icon } from '@iconify/vue'
+import { computed, inject, provide, ref, watch, type Ref } from 'vue'
+import { useRoute, useRouter, type RouteRecordRaw } from 'vue-router'
 
 const props = defineProps<{
   item: RouteRecordRaw
@@ -46,14 +46,14 @@ const textClasses = computed(() => {
   }
   switch (settingsStore.menuStyle) {
     case 'white':
-      return 'text-slate-600 hover:text-primary'
+      return 'text-neutral-600 hover:text-primary'
     case 'klein':
       return 'text-blue-200 hover:text-white'
     case 'fantasy':
       return 'text-purple-200 hover:text-white'
     case 'dark':
     default:
-      return 'text-slate-400 hover:text-white'
+      return 'text-neutral-400 hover:text-white'
   }
 })
 
@@ -72,7 +72,7 @@ const hoverBgClasses = computed(() => {
       return 'group-hover:bg-white/10'
     case 'dark':
     default:
-      return 'group-hover:bg-slate-800'
+      return 'group-hover:bg-neutral-800'
   }
 })
 
@@ -82,42 +82,42 @@ const iconClasses = computed(() => {
   }
   switch (settingsStore.menuStyle) {
     case 'white':
-      return 'text-slate-400 group-hover:text-primary'
+      return 'text-neutral-400 group-hover:text-primary'
     case 'klein':
       return 'text-blue-300 group-hover:text-white'
     case 'fantasy':
       return 'text-purple-300 group-hover:text-white'
     case 'dark':
     default:
-      return 'text-slate-500 group-hover:text-white'
+      return 'text-neutral-500 group-hover:text-white'
   }
 })
 
 const floatingMenuClasses = computed(() => {
   switch (settingsStore.menuStyle) {
     case 'white':
-      return 'bg-white border-gray-100 shadow-xl'
+      return 'bg-white border-neutral-100 shadow-xl'
     case 'klein':
       return 'bg-[#002FA7] border-blue-800/50 shadow-xl'
     case 'fantasy':
-      return 'bg-slate-900 border-purple-800/30 shadow-xl'
+      return 'bg-neutral-900 border-purple-800/30 shadow-xl'
     case 'dark':
     default:
-      return 'bg-slate-800 border-slate-700 shadow-xl'
+      return 'bg-neutral-800 border-neutral-700 shadow-xl'
   }
 })
 
 const floatingTitleClasses = computed(() => {
   switch (settingsStore.menuStyle) {
     case 'white':
-      return 'border-gray-100 text-slate-500'
+      return 'border-neutral-100 text-neutral-500'
     case 'klein':
       return 'border-blue-800/50 text-blue-200'
     case 'fantasy':
       return 'border-purple-800/30 text-purple-200'
     case 'dark':
     default:
-      return 'border-slate-700 text-slate-400'
+      return 'border-neutral-700 text-neutral-400'
   }
 })
 
@@ -331,8 +331,8 @@ const handleFloatingItemClick = (path: string) => {
                 ? 'text-primary font-semibold'
                 : 'text-white'
               : settingsStore.menuStyle === 'white'
-                ? 'text-slate-600 hover:text-primary'
-                : 'text-slate-300 hover:text-white',
+                ? 'text-neutral-600 hover:text-primary'
+                : 'text-neutral-300 hover:text-white',
           ]"
         >
           <!-- Background Layer -->

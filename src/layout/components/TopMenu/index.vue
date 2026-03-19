@@ -111,7 +111,7 @@ const handleItemClick = (item: RouteRecordRaw) => {
       :class="
         isActive(item)
           ? 'text-primary font-semibold bg-primary/10 dark:bg-primary/20 border-b-2 border-primary'
-          : 'text-slate-600 font-normal dark:text-slate-300 hover:text-primary hover:bg-primary/5 dark:hover:bg-primary/10 border-b-2 border-transparent'
+          : 'text-neutral-600 font-normal dark:text-neutral-300 hover:text-primary hover:bg-primary/5 dark:hover:bg-primary/10 border-b-2 border-transparent'
       "
       @click="handleItemClick(item)"
     >
@@ -128,8 +128,9 @@ const handleItemClick = (item: RouteRecordRaw) => {
       <!-- Level 2 Dropdown -->
       <div
         v-if="item.children?.length"
+        v-show="true"
         @click.stop
-        class="absolute left-0 top-full hidden w-56 flex-col rounded-b-lg bg-white py-2 shadow-xl border-t border-gray-100 dark:bg-slate-900 dark:border-slate-800 group-hover:flex z-50 animate-fade-in-up"
+        class="absolute left-0 top-full hidden w-56 flex-col rounded-b-lg bg-white py-2 shadow-xl border-t border-neutral-100 dark:bg-neutral-900 dark:border-neutral-800 group-hover:flex z-50 animate-fade-in-up"
       >
         <template v-for="child in item.children" :key="child.path">
           <div class="group/sub relative">
@@ -139,7 +140,7 @@ const handleItemClick = (item: RouteRecordRaw) => {
               :class="
                 route.path === resolvePath(item.path, child.path)
                   ? 'text-primary font-semibold bg-primary/10 dark:bg-primary/20'
-                  : 'text-slate-600 font-normal dark:text-slate-300 group-hover/sub:text-primary group-hover/sub:bg-primary/5 dark:group-hover/sub:bg-primary/10'
+                  : 'text-neutral-600 font-normal dark:text-neutral-300 group-hover/sub:text-primary group-hover/sub:bg-primary/5 dark:group-hover/sub:bg-primary/10'
               "
             >
               <span>{{ child.meta?.title }}</span>
@@ -153,7 +154,7 @@ const handleItemClick = (item: RouteRecordRaw) => {
             <!-- Level 3 Dropdown -->
             <div
               v-if="child.children?.length"
-              class="absolute left-full top-0 hidden w-56 flex-col rounded-lg bg-white py-2 shadow-xl border border-gray-100 dark:bg-slate-900 dark:border-slate-800 group-hover/sub:flex z-50 ml-1 animate-fade-in-left before:absolute before:-left-2 before:top-0 before:h-full before:w-2 before:content-['']"
+              class="absolute left-full top-0 hidden w-56 flex-col rounded-lg bg-white py-2 shadow-xl border border-neutral-100 dark:bg-neutral-900 dark:border-neutral-800 group-hover/sub:flex z-50 ml-1 animate-fade-in-left before:absolute before:-left-2 before:top-0 before:h-full before:w-2 before:content-['']"
             >
               <router-link
                 v-for="grandChild in child.children"
@@ -163,7 +164,7 @@ const handleItemClick = (item: RouteRecordRaw) => {
                 :class="
                   route.path === resolvePath(resolvePath(item.path, child.path), grandChild.path)
                     ? 'text-primary font-semibold bg-primary/10 dark:bg-primary/20'
-                    : 'text-slate-600 font-normal dark:text-slate-300 hover:text-primary hover:bg-primary/5 dark:hover:bg-primary/10'
+                    : 'text-neutral-600 font-normal dark:text-neutral-300 hover:text-primary hover:bg-primary/5 dark:hover:bg-primary/10'
                 "
               >
                 {{ grandChild.meta?.title }}
@@ -181,14 +182,14 @@ const handleItemClick = (item: RouteRecordRaw) => {
       :class="
         hiddenRoutes.some((item) => isActive(item))
           ? 'text-primary font-semibold bg-primary/10 dark:bg-primary/20 border-b-2 border-primary'
-          : 'text-slate-600 font-normal dark:text-slate-300 hover:text-primary hover:bg-primary/5 dark:hover:bg-primary/10 border-b-2 border-transparent'
+          : 'text-neutral-600 font-normal dark:text-neutral-300 hover:text-primary hover:bg-primary/5 dark:hover:bg-primary/10 border-b-2 border-transparent'
       "
     >
       <Icon icon="mdi:dots-horizontal" class="h-6 w-6" />
 
       <!-- Hidden Items Dropdown -->
       <div
-        class="absolute right-0 top-full hidden w-56 flex-col rounded-b-lg bg-white py-2 shadow-xl border-t border-gray-100 dark:bg-slate-900 dark:border-slate-800 group-hover:flex z-50 animate-fade-in-up"
+        class="absolute right-0 top-full hidden w-56 flex-col rounded-b-lg bg-white py-2 shadow-xl border-t border-neutral-100 dark:bg-neutral-900 dark:border-neutral-800 group-hover:flex z-50 animate-fade-in-up"
       >
         <template v-for="item in hiddenRoutes" :key="item.path">
           <div class="group/sub relative" @mouseenter="(e) => checkSubMenuPosition(item.path, e)">
@@ -197,7 +198,7 @@ const handleItemClick = (item: RouteRecordRaw) => {
               :class="
                 isActive(item)
                   ? 'text-primary font-semibold bg-primary/10 dark:bg-primary/20'
-                  : 'text-slate-600 font-normal dark:text-slate-300 group-hover/sub:text-primary group-hover/sub:bg-primary/5 dark:group-hover/sub:bg-primary/10'
+                  : 'text-neutral-600 font-normal dark:text-neutral-300 group-hover/sub:text-primary group-hover/sub:bg-primary/5 dark:group-hover/sub:bg-primary/10'
               "
               @click="handleItemClick(item)"
             >
@@ -215,7 +216,7 @@ const handleItemClick = (item: RouteRecordRaw) => {
             <!-- Level 2 Dropdown (for hidden items) -->
             <div
               v-if="item.children?.length"
-              class="absolute top-0 hidden w-56 flex-col rounded-lg bg-white py-2 shadow-xl border border-gray-100 dark:bg-slate-900 dark:border-slate-800 group-hover/sub:flex z-50 transition-all duration-200 before:absolute before:top-0 before:h-full before:w-2 before:content-['']"
+              class="absolute top-0 hidden w-56 flex-col rounded-lg bg-white py-2 shadow-xl border border-neutral-100 dark:bg-neutral-900 dark:border-neutral-800 group-hover/sub:flex z-50 transition-all duration-200 before:absolute before:top-0 before:h-full before:w-2 before:content-['']"
               :class="[
                 subMenuPositions[item.path] === 'right'
                   ? 'left-full ml-1 animate-fade-in-left before:-left-2'
@@ -233,7 +234,7 @@ const handleItemClick = (item: RouteRecordRaw) => {
                     :class="
                       route.path === resolvePath(item.path, child.path)
                         ? 'text-primary font-semibold bg-primary/10 dark:bg-primary/20'
-                        : 'text-slate-600 font-normal dark:text-slate-300 group-hover/deep:text-primary group-hover/deep:bg-primary/5 dark:group-hover/deep:bg-primary/10'
+                        : 'text-neutral-600 font-normal dark:text-neutral-300 group-hover/deep:text-primary group-hover/deep:bg-primary/5 dark:group-hover/deep:bg-primary/10'
                     "
                   >
                     <span>{{ child.meta?.title }}</span>
@@ -247,7 +248,7 @@ const handleItemClick = (item: RouteRecordRaw) => {
                   <!-- Level 3 Dropdown -->
                   <div
                     v-if="child.children?.length"
-                    class="absolute top-0 hidden w-56 flex-col rounded-lg bg-white py-2 shadow-xl border border-gray-100 dark:bg-slate-900 dark:border-slate-800 group-hover/deep:flex z-50 transition-all duration-200 before:absolute before:top-0 before:h-full before:w-2 before:content-['']"
+                    class="absolute top-0 hidden w-56 flex-col rounded-lg bg-white py-2 shadow-xl border border-neutral-100 dark:bg-neutral-900 dark:border-neutral-800 group-hover/deep:flex z-50 transition-all duration-200 before:absolute before:top-0 before:h-full before:w-2 before:content-['']"
                     :class="[
                       subMenuPositions[resolvePath(item.path, child.path)] === 'right'
                         ? 'left-full ml-1 animate-fade-in-left before:-left-2'
@@ -263,7 +264,7 @@ const handleItemClick = (item: RouteRecordRaw) => {
                         route.path ===
                         resolvePath(resolvePath(item.path, child.path), grandChild.path)
                           ? 'text-primary font-semibold bg-primary/10 dark:bg-primary/20'
-                          : 'text-slate-600 font-normal dark:text-slate-300 hover:text-primary hover:bg-primary/5 dark:hover:bg-primary/10'
+                          : 'text-neutral-600 font-normal dark:text-neutral-300 hover:text-primary hover:bg-primary/5 dark:hover:bg-primary/10'
                       "
                     >
                       {{ grandChild.meta?.title }}

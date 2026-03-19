@@ -6,14 +6,14 @@ const settingsStore = useSettingsStore()
 
 <template>
   <footer
-    class="flex h-12 w-full shrink-0 items-center border-t border-gray-100 bg-white/80 px-6 backdrop-blur-sm transition-all dark:border-gray-800 dark:bg-slate-900/80"
+    class="flex h-12 w-full shrink-0 items-center border-t border-neutral-100 bg-white/80 px-6 backdrop-blur-sm transition-all dark:border-neutral-800 dark:bg-neutral-900/80"
     :class="[
       settingsStore.footerLayout === 'fixed' ? 'shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)]' : '',
       settingsStore.footerContentMode === 'centered' ? 'justify-center' : 'justify-between',
     ]"
   >
     <div class="flex items-center gap-2">
-      <span class="text-xs text-gray-500 dark:text-gray-400">
+      <span class="text-xs text-neutral-500 dark:text-neutral-400">
         &copy; {{ new Date().getFullYear() }}
         <span class="font-semibold text-primary">Vue Admin</span>. All rights reserved.
       </span>
@@ -22,19 +22,19 @@ const settingsStore = useSettingsStore()
     <div v-if="settingsStore.footerContentMode === 'normal'" class="flex items-center gap-6">
       <a
         href="#"
-        class="text-xs font-medium text-gray-500 hover:text-primary transition-colors dark:text-gray-400 dark:hover:text-primary"
+        class="text-xs font-medium text-neutral-500 hover:text-primary transition-colors dark:text-neutral-400 dark:hover:text-primary"
       >
         Privacy
       </a>
       <a
         href="#"
-        class="text-xs font-medium text-gray-500 hover:text-primary transition-colors dark:text-gray-400 dark:hover:text-primary"
+        class="text-xs font-medium text-neutral-500 hover:text-primary transition-colors dark:text-neutral-400 dark:hover:text-primary"
       >
         Terms
       </a>
       <a
         href="#"
-        class="text-xs font-medium text-gray-500 hover:text-primary transition-colors dark:text-gray-400 dark:hover:text-primary"
+        class="text-xs font-medium text-neutral-500 hover:text-primary transition-colors dark:text-neutral-400 dark:hover:text-primary"
       >
         Help
       </a>

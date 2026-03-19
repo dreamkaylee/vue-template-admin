@@ -32,24 +32,24 @@ const tabs = [
 
 <template>
   <div
-    class="fixed inset-y-0 right-0 z-50 flex w-80 flex-col border-l border-gray-100 bg-white shadow-2xl transition-transform duration-300 dark:border-gray-800 dark:bg-slate-900"
+    class="fixed inset-y-0 right-0 z-50 flex w-80 flex-col border-l border-neutral-100 bg-white shadow-2xl transition-transform duration-300 dark:border-neutral-800 dark:bg-neutral-900"
     :class="!settingsStore.settingsDrawerOpen ? 'translate-x-full' : 'translate-x-0'"
   >
     <!-- Header -->
     <div
-      class="flex h-16 shrink-0 items-center justify-between border-b border-gray-100 px-6 dark:border-gray-800"
+      class="flex h-16 shrink-0 items-center justify-between border-b border-neutral-100 px-6 dark:border-neutral-800"
     >
-      <h3 class="text-lg font-bold text-slate-800 dark:text-slate-100">主题配置</h3>
+      <h3 class="text-lg font-bold text-neutral-800 dark:text-neutral-100">主题配置</h3>
       <button
         @click="settingsStore.toggleSettingsDrawer"
-        class="rounded-full p-2 transition-colors hover:bg-gray-100 dark:hover:bg-slate-800"
+        class="rounded-full p-2 transition-colors hover:bg-neutral-100 dark:hover:bg-neutral-800"
       >
-        <Icon icon="mdi:close" class="h-5 w-5 text-gray-500" />
+        <Icon icon="mdi:close" class="h-5 w-5 text-neutral-500" />
       </button>
     </div>
 
     <!-- Tabs -->
-    <div class="border-b border-gray-100 px-2 pt-2 dark:border-gray-800">
+    <div class="border-b border-neutral-100 px-2 pt-2 dark:border-neutral-800">
       <div class="flex space-x-1">
         <button
           v-for="tab in tabs"
@@ -59,7 +59,7 @@ const tabs = [
           :class="[
             activeTab === tab.id
               ? 'border-primary text-primary'
-              : 'border-transparent text-gray-500 hover:text-slate-700 dark:text-gray-400 dark:hover:text-slate-200',
+              : 'border-transparent text-neutral-500 hover:text-neutral-700 dark:text-neutral-400 dark:hover:text-neutral-200',
           ]"
         >
           <Icon :icon="tab.icon" class="h-4 w-4" />
@@ -75,7 +75,7 @@ const tabs = [
         <!-- Theme Mode -->
         <section>
           <h4
-            class="mb-4 text-xs font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500"
+            class="mb-4 text-xs font-bold uppercase tracking-wider text-neutral-400 dark:text-neutral-500"
           >
             主题模式
           </h4>
@@ -86,7 +86,7 @@ const tabs = [
               :class="
                 settingsStore.theme === 'light'
                   ? 'border-primary bg-primary/5 text-primary'
-                  : 'border-gray-200 hover:border-gray-300 dark:border-gray-700 dark:hover:border-gray-600'
+                  : 'border-neutral-200 hover:border-neutral-300 dark:border-neutral-700 dark:hover:border-neutral-600'
               "
             >
               <Icon icon="mdi:white-balance-sunny" class="h-6 w-6" />
@@ -97,8 +97,8 @@ const tabs = [
               class="flex flex-col items-center gap-2 rounded-xl border-2 p-4 transition-all"
               :class="
                 settingsStore.theme === 'dark'
-                  ? 'border-primary bg-slate-800 text-primary'
-                  : 'border-gray-200 hover:border-gray-300 dark:border-gray-700 dark:hover:border-gray-600'
+                  ? 'border-primary bg-neutral-800 text-primary'
+                  : 'border-neutral-200 hover:border-neutral-300 dark:border-neutral-700 dark:hover:border-neutral-600'
               "
             >
               <Icon icon="mdi:weather-night" class="h-6 w-6" />
@@ -110,7 +110,7 @@ const tabs = [
         <!-- Primary Color -->
         <section>
           <h4
-            class="mb-4 text-xs font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500"
+            class="mb-4 text-xs font-bold uppercase tracking-wider text-neutral-400 dark:text-neutral-500"
           >
             主题色
           </h4>
@@ -133,8 +133,10 @@ const tabs = [
 
             <!-- Custom Color Picker -->
             <div
-              class="relative flex h-10 w-full items-center justify-center overflow-hidden rounded-xl border border-gray-200 transition-all hover:shadow-md dark:border-gray-700"
-              :class="[isCustomColor ? 'border-2' : 'border border-gray-200 dark:border-gray-700']"
+              class="relative flex h-10 w-full items-center justify-center overflow-hidden rounded-xl border border-neutral-200 transition-all hover:shadow-md dark:border-neutral-700"
+              :class="[
+                isCustomColor ? 'border-2' : 'border border-neutral-200 dark:border-neutral-700',
+              ]"
               :style="{
                 borderColor: settingsStore.primaryColor,
               }"
@@ -173,7 +175,7 @@ const tabs = [
                   :style="{ color: settingsStore.primaryColor }"
                 />
 
-                <span class="text-sm font-medium uppercase text-slate-700 dark:text-slate-200">
+                <span class="text-sm font-medium uppercase text-neutral-700 dark:text-neutral-200">
                   {{ settingsStore.primaryColor }}
                 </span>
               </div>
@@ -189,7 +191,9 @@ const tabs = [
         <!-- Navigation Style -->
         <section>
           <div class="flex items-center justify-between mb-4">
-            <h4 class="text-xs font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500">
+            <h4
+              class="text-xs font-bold uppercase tracking-wider text-neutral-400 dark:text-neutral-500"
+            >
               导航风格
             </h4>
             <div
@@ -217,11 +221,11 @@ const tabs = [
               :class="
                 settingsStore.menuStyle === 'dark'
                   ? 'border-primary text-primary'
-                  : 'border-gray-200 hover:border-gray-300 dark:border-gray-700 dark:hover:border-gray-600 text-slate-700 dark:text-slate-200'
+                  : 'border-neutral-200 hover:border-neutral-300 dark:border-neutral-700 dark:hover:border-neutral-600 text-neutral-700 dark:text-neutral-200'
               "
             >
               <div
-                class="h-8 w-16 rounded bg-slate-900 shadow-sm border border-gray-200 dark:border-gray-700"
+                class="h-8 w-16 rounded bg-neutral-900 shadow-sm border border-neutral-200 dark:border-neutral-700"
               ></div>
               <span class="text-sm font-medium">暗黑</span>
             </button>
@@ -231,11 +235,11 @@ const tabs = [
               :class="
                 settingsStore.menuStyle === 'white'
                   ? 'border-primary text-primary'
-                  : 'border-gray-200 hover:border-gray-300 dark:border-gray-700 dark:hover:border-gray-600 text-slate-700 dark:text-slate-200'
+                  : 'border-neutral-200 hover:border-neutral-300 dark:border-neutral-700 dark:hover:border-neutral-600 text-neutral-700 dark:text-neutral-200'
               "
             >
               <div
-                class="h-8 w-16 rounded bg-white shadow-sm border border-gray-200 dark:border-gray-700"
+                class="h-8 w-16 rounded bg-white shadow-sm border border-neutral-200 dark:border-neutral-700"
               ></div>
               <span class="text-sm font-medium">皎洁白</span>
             </button>
@@ -245,11 +249,11 @@ const tabs = [
               :class="
                 settingsStore.menuStyle === 'klein'
                   ? 'border-primary text-primary'
-                  : 'border-gray-200 hover:border-gray-300 dark:border-gray-700 dark:hover:border-gray-600 text-slate-700 dark:text-slate-200'
+                  : 'border-neutral-200 hover:border-neutral-300 dark:border-neutral-700 dark:hover:border-neutral-600 text-neutral-700 dark:text-neutral-200'
               "
             >
               <div
-                class="h-8 w-16 rounded bg-klein-texture shadow-sm border border-gray-200 dark:border-gray-700"
+                class="h-8 w-16 rounded bg-klein-texture shadow-sm border border-neutral-200 dark:border-neutral-700"
               ></div>
               <span class="text-sm font-medium">克莱因蓝</span>
             </button>
@@ -259,11 +263,11 @@ const tabs = [
               :class="
                 settingsStore.menuStyle === 'fantasy'
                   ? 'border-primary text-primary'
-                  : 'border-gray-200 hover:border-gray-300 dark:border-gray-700 dark:hover:border-gray-600 text-slate-700 dark:text-slate-200'
+                  : 'border-neutral-200 hover:border-neutral-300 dark:border-neutral-700 dark:hover:border-neutral-600 text-neutral-700 dark:text-neutral-200'
               "
             >
               <div
-                class="h-8 w-16 rounded bg-linear-to-br from-indigo-900 via-purple-900 to-slate-900 shadow-sm border border-gray-200 dark:border-gray-700"
+                class="h-8 w-16 rounded bg-linear-to-br from-indigo-900 via-purple-900 to-neutral-900 shadow-sm border border-neutral-200 dark:border-neutral-700"
               ></div>
               <span class="text-sm font-medium">幻想图</span>
             </button>
@@ -273,16 +277,18 @@ const tabs = [
         <!-- Gray Mode -->
         <section>
           <div
-            class="flex items-center justify-between rounded-xl border border-gray-100 p-4 dark:border-gray-800"
+            class="flex items-center justify-between rounded-xl border border-neutral-100 p-4 dark:border-neutral-800"
           >
             <div class="flex flex-col">
-              <span class="text-sm font-medium text-slate-700 dark:text-slate-200">灰色模式</span>
-              <span class="text-xs text-gray-400">致哀或特殊时期使用</span>
+              <span class="text-sm font-medium text-neutral-700 dark:text-neutral-200"
+                >灰色模式</span
+              >
+              <span class="text-xs text-neutral-400">致哀或特殊时期使用</span>
             </div>
             <button
               @click="settingsStore.toggleGrayMode"
               class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
-              :class="settingsStore.grayMode ? 'bg-primary' : 'bg-gray-200 dark:bg-gray-700'"
+              :class="settingsStore.grayMode ? 'bg-primary' : 'bg-neutral-200 dark:bg-neutral-700'"
             >
               <span
                 class="inline-block h-4 w-4 transform rounded-full bg-white transition-transform"
@@ -298,7 +304,7 @@ const tabs = [
         <!-- Layout Mode -->
         <section>
           <h4
-            class="mb-4 text-xs font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500"
+            class="mb-4 text-xs font-bold uppercase tracking-wider text-neutral-400 dark:text-neutral-500"
           >
             布局模式
           </h4>
@@ -309,7 +315,7 @@ const tabs = [
               :class="
                 settingsStore.layoutMode === 'default'
                   ? 'border-primary bg-primary/5 text-primary'
-                  : 'border-gray-200 hover:border-gray-300 dark:border-gray-700 dark:hover:border-gray-600'
+                  : 'border-neutral-200 hover:border-neutral-300 dark:border-neutral-700 dark:hover:border-neutral-600'
               "
             >
               <Icon icon="mdi:view-column" class="h-5 w-5" />
@@ -321,7 +327,7 @@ const tabs = [
               :class="
                 settingsStore.layoutMode === 'single'
                   ? 'border-primary bg-primary/5 text-primary'
-                  : 'border-gray-200 hover:border-gray-300 dark:border-gray-700 dark:hover:border-gray-600'
+                  : 'border-neutral-200 hover:border-neutral-300 dark:border-neutral-700 dark:hover:border-neutral-600'
               "
             >
               <Icon icon="mdi:view-list" class="h-5 w-5" />
@@ -333,7 +339,7 @@ const tabs = [
               :class="
                 settingsStore.layoutMode === 'top'
                   ? 'border-primary bg-primary/5 text-primary'
-                  : 'border-gray-200 hover:border-gray-300 dark:border-gray-700 dark:hover:border-gray-600'
+                  : 'border-neutral-200 hover:border-neutral-300 dark:border-neutral-700 dark:hover:border-neutral-600'
               "
             >
               <Icon icon="mdi:border-top-variant" class="h-5 w-5" />
@@ -345,19 +351,23 @@ const tabs = [
         <!-- Footer Settings -->
         <section>
           <h4
-            class="mb-4 text-xs font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500"
+            class="mb-4 text-xs font-bold uppercase tracking-wider text-neutral-400 dark:text-neutral-500"
           >
             页脚设置
           </h4>
           <div class="space-y-4">
             <div
-              class="flex items-center justify-between rounded-xl border border-gray-100 p-4 dark:border-gray-800"
+              class="flex items-center justify-between rounded-xl border border-neutral-100 p-4 dark:border-neutral-800"
             >
-              <span class="text-sm font-medium text-slate-700 dark:text-slate-200">显示页脚</span>
+              <span class="text-sm font-medium text-neutral-700 dark:text-neutral-200"
+                >显示页脚</span
+              >
               <button
                 @click="settingsStore.toggleFooter"
                 class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
-                :class="settingsStore.showFooter ? 'bg-primary' : 'bg-gray-200 dark:bg-gray-700'"
+                :class="
+                  settingsStore.showFooter ? 'bg-primary' : 'bg-neutral-200 dark:bg-neutral-700'
+                "
               >
                 <span
                   class="inline-block h-4 w-4 transform rounded-full bg-white transition-transform"
@@ -369,12 +379,14 @@ const tabs = [
             <!-- Footer Sub-options -->
             <div
               v-if="settingsStore.showFooter"
-              class="space-y-3 rounded-xl border border-gray-100 bg-gray-50/50 p-4 dark:border-gray-800 dark:bg-slate-800/50"
+              class="space-y-3 rounded-xl border border-neutral-100 bg-neutral-50/50 p-4 dark:border-neutral-800 dark:bg-neutral-800/50"
             >
               <!-- Position Mode -->
               <div class="flex items-center justify-between">
-                <span class="text-xs font-medium text-slate-600 dark:text-slate-400">固定位置</span>
-                <div class="flex rounded-lg bg-gray-200/50 p-1 dark:bg-slate-700/50">
+                <span class="text-xs font-medium text-neutral-600 dark:text-neutral-400"
+                  >固定位置</span
+                >
+                <div class="flex rounded-lg bg-neutral-200/50 p-1 dark:bg-neutral-700/50">
                   <button
                     v-for="mode in [
                       { value: 'static', label: '静态' },
@@ -385,8 +397,8 @@ const tabs = [
                     class="rounded-md px-3 py-1 text-xs font-medium transition-all"
                     :class="
                       settingsStore.footerLayout === mode.value
-                        ? 'bg-white text-primary shadow-sm dark:bg-slate-600 dark:text-white'
-                        : 'text-gray-500 hover:text-slate-700 dark:text-gray-400 dark:hover:text-slate-200'
+                        ? 'bg-white text-primary shadow-sm dark:bg-neutral-600 dark:text-white'
+                        : 'text-neutral-500 hover:text-neutral-700 dark:text-neutral-400 dark:hover:text-neutral-200'
                     "
                   >
                     {{ mode.label }}
@@ -395,12 +407,14 @@ const tabs = [
               </div>
 
               <!-- Divider -->
-              <div class="h-px w-full bg-gray-200 dark:bg-gray-700"></div>
+              <div class="h-px w-full bg-neutral-200 dark:bg-neutral-700"></div>
 
               <!-- Content Alignment -->
               <div class="flex items-center justify-between">
-                <span class="text-xs font-medium text-slate-600 dark:text-slate-400">内容布局</span>
-                <div class="flex rounded-lg bg-gray-200/50 p-1 dark:bg-slate-700/50">
+                <span class="text-xs font-medium text-neutral-600 dark:text-neutral-400"
+                  >内容布局</span
+                >
+                <div class="flex rounded-lg bg-neutral-200/50 p-1 dark:bg-neutral-700/50">
                   <button
                     v-for="mode in [
                       { value: 'normal', label: '普通' },
@@ -411,8 +425,8 @@ const tabs = [
                     class="rounded-md px-3 py-1 text-xs font-medium transition-all"
                     :class="
                       settingsStore.footerContentMode === mode.value
-                        ? 'bg-white text-primary shadow-sm dark:bg-slate-600 dark:text-white'
-                        : 'text-gray-500 hover:text-slate-700 dark:text-gray-400 dark:hover:text-slate-200'
+                        ? 'bg-white text-primary shadow-sm dark:bg-neutral-600 dark:text-white'
+                        : 'text-neutral-500 hover:text-neutral-700 dark:text-neutral-400 dark:hover:text-neutral-200'
                     "
                   >
                     {{ mode.label }}
@@ -429,19 +443,21 @@ const tabs = [
         <!-- Components -->
         <section>
           <h4
-            class="mb-4 text-xs font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500"
+            class="mb-4 text-xs font-bold uppercase tracking-wider text-neutral-400 dark:text-neutral-500"
           >
             组件显示
           </h4>
           <div class="space-y-4">
             <div
-              class="flex items-center justify-between rounded-xl border border-gray-100 p-4 dark:border-gray-800"
+              class="flex items-center justify-between rounded-xl border border-neutral-100 p-4 dark:border-neutral-800"
             >
-              <span class="text-sm font-medium text-slate-700 dark:text-slate-200">多页签</span>
+              <span class="text-sm font-medium text-neutral-700 dark:text-neutral-200">多页签</span>
               <button
                 @click="settingsStore.toggleTagsView"
                 class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
-                :class="settingsStore.showTagsView ? 'bg-primary' : 'bg-gray-200 dark:bg-gray-700'"
+                :class="
+                  settingsStore.showTagsView ? 'bg-primary' : 'bg-neutral-200 dark:bg-neutral-700'
+                "
               >
                 <span
                   class="inline-block h-4 w-4 transform rounded-full bg-white transition-transform"
@@ -452,19 +468,19 @@ const tabs = [
 
             <div
               v-if="settingsStore.layoutMode !== 'top'"
-              class="flex items-center justify-between rounded-xl border border-gray-100 p-4 dark:border-gray-800"
+              class="flex items-center justify-between rounded-xl border border-neutral-100 p-4 dark:border-neutral-800"
             >
               <div class="flex flex-col">
-                <span class="text-sm font-medium text-slate-700 dark:text-slate-200"
+                <span class="text-sm font-medium text-neutral-700 dark:text-neutral-200"
                   >面包屑导航</span
                 >
-                <span class="text-xs text-gray-400">仅侧边栏模式有效</span>
+                <span class="text-xs text-neutral-400">仅侧边栏模式有效</span>
               </div>
               <button
                 @click="settingsStore.toggleBreadcrumb"
                 class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
                 :class="
-                  settingsStore.showBreadcrumb ? 'bg-primary' : 'bg-gray-200 dark:bg-gray-700'
+                  settingsStore.showBreadcrumb ? 'bg-primary' : 'bg-neutral-200 dark:bg-neutral-700'
                 "
               >
                 <span
@@ -476,19 +492,21 @@ const tabs = [
 
             <div
               v-if="settingsStore.layoutMode === 'single'"
-              class="flex items-center justify-between rounded-xl border border-gray-100 p-4 dark:border-gray-800"
+              class="flex items-center justify-between rounded-xl border border-neutral-100 p-4 dark:border-neutral-800"
             >
               <div class="flex flex-col">
-                <span class="text-sm font-medium text-slate-700 dark:text-slate-200"
+                <span class="text-sm font-medium text-neutral-700 dark:text-neutral-200"
                   >侧边栏手风琴</span
                 >
-                <span class="text-xs text-gray-400">仅单栏模式有效</span>
+                <span class="text-xs text-neutral-400">仅单栏模式有效</span>
               </div>
               <button
                 @click="settingsStore.toggleSidebarAccordion"
                 class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
                 :class="
-                  settingsStore.sidebarAccordion ? 'bg-primary' : 'bg-gray-200 dark:bg-gray-700'
+                  settingsStore.sidebarAccordion
+                    ? 'bg-primary'
+                    : 'bg-neutral-200 dark:bg-neutral-700'
                 "
               >
                 <span
@@ -503,7 +521,7 @@ const tabs = [
         <!-- Animation -->
         <section>
           <h4
-            class="mb-4 text-xs font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500"
+            class="mb-4 text-xs font-bold uppercase tracking-wider text-neutral-400 dark:text-neutral-500"
           >
             页面切换动画
           </h4>
@@ -514,7 +532,7 @@ const tabs = [
               :class="
                 settingsStore.pageTransition === 'fade'
                   ? 'border-primary bg-primary/5 text-primary'
-                  : 'border-gray-200 hover:border-gray-300 dark:border-gray-700 dark:hover:border-gray-600'
+                  : 'border-neutral-200 hover:border-neutral-300 dark:border-neutral-700 dark:hover:border-neutral-600'
               "
             >
               <Icon icon="mdi:transition-masked" class="h-5 w-5" />
@@ -526,7 +544,7 @@ const tabs = [
               :class="
                 settingsStore.pageTransition === 'slide-right'
                   ? 'border-primary bg-primary/5 text-primary'
-                  : 'border-gray-200 hover:border-gray-300 dark:border-gray-700 dark:hover:border-gray-600'
+                  : 'border-neutral-200 hover:border-neutral-300 dark:border-neutral-700 dark:hover:border-neutral-600'
               "
             >
               <Icon icon="mdi:arrow-right-thin" class="h-5 w-5" />
@@ -538,7 +556,7 @@ const tabs = [
               :class="
                 settingsStore.pageTransition === 'slide-up'
                   ? 'border-primary bg-primary/5 text-primary'
-                  : 'border-gray-200 hover:border-gray-300 dark:border-gray-700 dark:hover:border-gray-600'
+                  : 'border-neutral-200 hover:border-neutral-300 dark:border-neutral-700 dark:hover:border-neutral-600'
               "
             >
               <Icon icon="mdi:arrow-up-thin" class="h-5 w-5" />
@@ -550,7 +568,7 @@ const tabs = [
               :class="
                 settingsStore.pageTransition === 'zoom'
                   ? 'border-primary bg-primary/5 text-primary'
-                  : 'border-gray-200 hover:border-gray-300 dark:border-gray-700 dark:hover:border-gray-600'
+                  : 'border-neutral-200 hover:border-neutral-300 dark:border-neutral-700 dark:hover:border-neutral-600'
               "
             >
               <Icon icon="mdi:magnify-plus-outline" class="h-5 w-5" />
@@ -563,32 +581,32 @@ const tabs = [
 
     <!-- Footer Info -->
     <div
-      class="border-t border-gray-100 bg-gray-50/50 p-4 text-center backdrop-blur-sm dark:border-gray-800 dark:bg-slate-800/50"
+      class="border-t border-neutral-100 bg-neutral-50/50 p-4 text-center backdrop-blur-sm dark:border-neutral-800 dark:bg-neutral-800/50"
     >
       <div class="mb-3 flex justify-center gap-4">
         <a
           href="#"
-          class="flex h-8 w-8 items-center justify-center rounded-full bg-white text-gray-400 shadow-sm transition-all hover:-translate-y-0.5 hover:text-primary hover:shadow-md dark:bg-slate-800 dark:text-gray-500 dark:hover:text-primary"
+          class="flex h-8 w-8 items-center justify-center rounded-full bg-white text-neutral-400 shadow-sm transition-all hover:-translate-y-0.5 hover:text-primary hover:shadow-md dark:bg-neutral-800 dark:text-neutral-500 dark:hover:text-primary"
         >
           <Icon icon="mdi:github" class="h-5 w-5" />
         </a>
         <a
           href="#"
-          class="flex h-8 w-8 items-center justify-center rounded-full bg-white text-gray-400 shadow-sm transition-all hover:-translate-y-0.5 hover:text-primary hover:shadow-md dark:bg-slate-800 dark:text-gray-500 dark:hover:text-primary"
+          class="flex h-8 w-8 items-center justify-center rounded-full bg-white text-neutral-400 shadow-sm transition-all hover:-translate-y-0.5 hover:text-primary hover:shadow-md dark:bg-neutral-800 dark:text-neutral-500 dark:hover:text-primary"
         >
           <Icon icon="mdi:web" class="h-5 w-5" />
         </a>
         <a
           href="#"
-          class="flex h-8 w-8 items-center justify-center rounded-full bg-white text-gray-400 shadow-sm transition-all hover:-translate-y-0.5 hover:text-primary hover:shadow-md dark:bg-slate-800 dark:text-gray-500 dark:hover:text-primary"
+          class="flex h-8 w-8 items-center justify-center rounded-full bg-white text-neutral-400 shadow-sm transition-all hover:-translate-y-0.5 hover:text-primary hover:shadow-md dark:bg-neutral-800 dark:text-neutral-500 dark:hover:text-primary"
         >
           <Icon icon="mdi:email-outline" class="h-5 w-5" />
         </a>
       </div>
-      <p class="text-xs font-medium text-gray-400 dark:text-gray-500">
+      <p class="text-xs font-medium text-neutral-400 dark:text-neutral-500">
         Vue Template Admin
         <span
-          class="ml-1 rounded-full bg-gray-100 px-2 py-0.5 text-[10px] font-bold text-gray-600 dark:bg-slate-800 dark:text-gray-400"
+          class="ml-1 rounded-full bg-neutral-100 px-2 py-0.5 text-[10px] font-bold text-neutral-600 dark:bg-neutral-800 dark:text-neutral-400"
         >
           v1.0.0
         </span>

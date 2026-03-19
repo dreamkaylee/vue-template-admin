@@ -325,15 +325,15 @@ onMounted(() => {
 <template>
   <div
     v-if="settingsStore.showTagsView"
-    class="relative h-[34px] w-full bg-white border-b border-primary/5 shadow-md shadow-primary/10 dark:bg-slate-900 dark:border-primary/5 flex items-center"
+    class="relative h-[34px] w-full bg-white border-b border-primary/5 shadow-md shadow-primary/10 dark:bg-neutral-900 dark:border-primary/5 flex items-center"
   >
     <!-- Left Scroll Button -->
     <button
-      class="h-full w-10 flex items-center justify-center border-r border-gray-100 hover:bg-gray-50 dark:border-gray-800 dark:hover:bg-slate-800 cursor-pointer z-10 bg-white dark:bg-slate-900 transition-colors duration-200"
+      class="h-full w-10 flex items-center justify-center border-r border-neutral-100 hover:bg-neutral-50 dark:border-neutral-800 dark:hover:bg-neutral-800 cursor-pointer z-10 bg-white dark:bg-neutral-900 transition-colors duration-200"
       @click="handleScrollButton('left')"
     >
-      <div class="p-1 rounded-full hover:bg-gray-200 dark:hover:bg-gray-700 transition-all">
-        <Icon icon="mdi:chevron-left" class="h-5 w-5 text-gray-500" />
+      <div class="p-1 rounded-full hover:bg-neutral-200 dark:hover:bg-neutral-700 transition-all">
+        <Icon icon="mdi:chevron-left" class="h-5 w-5 text-neutral-500" />
       </div>
     </button>
 
@@ -358,7 +358,7 @@ onMounted(() => {
             'group relative inline-flex items-center px-3 pt-2 pb-1 mx-1 text-xs font-medium rounded-t-lg cursor-pointer transition-all duration-300 ease-out overflow-hidden select-none origin-bottom shrink-0',
             isActive(tag)
               ? 'bg-primary/5 text-primary border-b-2 border-primary z-10 active-tag'
-              : 'bg-slate-50 text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:bg-slate-800/50 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200 border-b-2 border-transparent hover:shadow-sm',
+              : 'bg-neutral-50 text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900 dark:bg-neutral-800/50 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-200 border-b-2 border-transparent hover:shadow-sm',
           ]"
         >
           {{ tag.title }}
@@ -379,11 +379,11 @@ onMounted(() => {
 
     <!-- Right Scroll Button -->
     <button
-      class="h-full w-10 flex items-center justify-center border-l border-gray-100 hover:bg-gray-50 dark:border-gray-800 dark:hover:bg-slate-800 cursor-pointer z-10 bg-white dark:bg-slate-900 transition-colors duration-200"
+      class="h-full w-10 flex items-center justify-center border-l border-neutral-100 hover:bg-neutral-50 dark:border-neutral-800 dark:hover:bg-neutral-800 cursor-pointer z-10 bg-white dark:bg-neutral-900 transition-colors duration-200"
       @click="handleScrollButton('right')"
     >
-      <div class="p-1 rounded-full hover:bg-gray-200 dark:hover:bg-gray-700 transition-all">
-        <Icon icon="mdi:chevron-right" class="h-5 w-5 text-gray-500" />
+      <div class="p-1 rounded-full hover:bg-neutral-200 dark:hover:bg-neutral-700 transition-all">
+        <Icon icon="mdi:chevron-right" class="h-5 w-5 text-neutral-500" />
       </div>
     </button>
 
@@ -391,24 +391,24 @@ onMounted(() => {
     <ul
       v-show="visible"
       :style="{ left: left + 'px', top: top + 'px' }"
-      class="fixed z-50 min-w-[140px] rounded-xl bg-white/80 p-1.5 shadow-xl shadow-slate-200/50 ring-1 ring-slate-900/5 backdrop-blur-lg focus:outline-none dark:bg-slate-800/80 dark:shadow-slate-900/50 dark:ring-slate-700/50 animate-fade-in-up border border-white/20 dark:border-slate-700"
+      class="fixed z-50 min-w-[140px] rounded-xl bg-white/80 p-1.5 shadow-xl shadow-neutral-200/50 ring-1 ring-neutral-900/5 backdrop-blur-lg focus:outline-none dark:bg-neutral-800/80 dark:shadow-neutral-900/50 dark:ring-neutral-700/50 animate-fade-in-up border border-white/20 dark:border-neutral-700"
     >
       <li
         v-if="selectedTag"
         @click="refreshSelectedTag(selectedTag)"
-        class="group flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-slate-600 transition-all hover:bg-primary/5 hover:text-primary dark:text-slate-300 dark:hover:bg-primary/10 dark:hover:text-primary-400 cursor-pointer"
+        class="group flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-neutral-600 transition-all hover:bg-primary/5 hover:text-primary dark:text-neutral-300 dark:hover:bg-primary/10 dark:hover:text-primary-400 cursor-pointer"
       >
         <Icon icon="mdi:refresh" class="h-4 w-4 opacity-70 group-hover:opacity-100" />
         <span>刷新页面</span>
       </li>
-      <div class="my-1 h-px w-full bg-slate-100 dark:bg-slate-700/50"></div>
+      <div class="my-1 h-px w-full bg-neutral-100 dark:bg-neutral-700/50"></div>
       <li
         @click="hasLeftTags && closeLeftTags()"
         class="group flex items-center gap-2 rounded-lg px-3 py-2 text-sm transition-all"
         :class="
           hasLeftTags
-            ? 'text-slate-600 hover:bg-primary/5 hover:text-primary dark:text-slate-300 dark:hover:bg-primary/10 dark:hover:text-primary-400 cursor-pointer'
-            : 'text-slate-400 dark:text-slate-600 cursor-not-allowed opacity-50'
+            ? 'text-neutral-600 hover:bg-primary/5 hover:text-primary dark:text-neutral-300 dark:hover:bg-primary/10 dark:hover:text-primary-400 cursor-pointer'
+            : 'text-neutral-400 dark:text-neutral-600 cursor-not-allowed opacity-50'
         "
       >
         <Icon
@@ -423,8 +423,8 @@ onMounted(() => {
         class="group flex items-center gap-2 rounded-lg px-3 py-2 text-sm transition-all"
         :class="
           hasRightTags
-            ? 'text-slate-600 hover:bg-primary/5 hover:text-primary dark:text-slate-300 dark:hover:bg-primary/10 dark:hover:text-primary-400 cursor-pointer'
-            : 'text-slate-400 dark:text-slate-600 cursor-not-allowed opacity-50'
+            ? 'text-neutral-600 hover:bg-primary/5 hover:text-primary dark:text-neutral-300 dark:hover:bg-primary/10 dark:hover:text-primary-400 cursor-pointer'
+            : 'text-neutral-400 dark:text-neutral-600 cursor-not-allowed opacity-50'
         "
       >
         <Icon
@@ -439,8 +439,8 @@ onMounted(() => {
         class="group flex items-center gap-2 rounded-lg px-3 py-2 text-sm transition-all"
         :class="
           hasOthersTags
-            ? 'text-slate-600 hover:bg-primary/5 hover:text-primary dark:text-slate-300 dark:hover:bg-primary/10 dark:hover:text-primary-400 cursor-pointer'
-            : 'text-slate-400 dark:text-slate-600 cursor-not-allowed opacity-50'
+            ? 'text-neutral-600 hover:bg-primary/5 hover:text-primary dark:text-neutral-300 dark:hover:bg-primary/10 dark:hover:text-primary-400 cursor-pointer'
+            : 'text-neutral-400 dark:text-neutral-600 cursor-not-allowed opacity-50'
         "
       >
         <Icon
@@ -450,7 +450,7 @@ onMounted(() => {
         />
         <span>关闭其他</span>
       </li>
-      <div class="my-1 h-px w-full bg-slate-100 dark:bg-slate-700/50"></div>
+      <div class="my-1 h-px w-full bg-neutral-100 dark:bg-neutral-700/50"></div>
       <li
         v-if="selectedTag"
         @click="closeAllTags(selectedTag)"

@@ -11,7 +11,7 @@ const settingsStore = useSettingsStore()
 
 <template>
   <div
-    class="flex h-screen overflow-hidden bg-gray-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans transition-colors duration-300"
+    class="flex h-screen overflow-hidden bg-neutral-50 dark:bg-neutral-950 text-neutral-900 dark:text-neutral-100 font-sans transition-colors duration-300"
   >
     <Sidebar v-if="settingsStore.layoutMode !== 'top'" />
     <div class="relative flex flex-1 flex-col overflow-hidden">
