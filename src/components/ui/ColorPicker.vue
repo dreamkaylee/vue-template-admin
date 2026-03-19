@@ -150,4 +150,36 @@ onUnmounted(() => {
   background: var(--pickr-theme-color) !important;
   color: white !important;
 }
+
+/* Dark mode support for Pickr */
+.dark .pcr-app {
+  background: #171717 !important; /* neutral-900 matches --bg-sidebar */
+  border: 1px solid #262626 !important; /* neutral-800 matches --border-base */
+  box-shadow:
+    0 4px 6px -1px rgba(0, 0, 0, 0.5),
+    0 2px 4px -1px rgba(0, 0, 0, 0.3) !important;
+}
+
+.dark .pcr-app .pcr-interaction input {
+  background-color: #262626 !important; /* neutral-800 */
+  color: #f5f5f5 !important; /* neutral-100 */
+  border: 1px solid #404040 !important; /* neutral-700 */
+  box-shadow: none !important;
+}
+
+.dark .pcr-app .pcr-interaction input:focus {
+  border-color: var(--pickr-theme-color) !important;
+}
+
+/* Adjust clear/save buttons if visible */
+.dark .pcr-app .pcr-interaction .pcr-save,
+.dark .pcr-app .pcr-interaction .pcr-clear {
+  background: #262626 !important;
+  color: #f5f5f5 !important;
+}
+
+.dark .pcr-app .pcr-interaction .pcr-save:hover,
+.dark .pcr-app .pcr-interaction .pcr-clear:hover {
+  background: #404040 !important;
+}
 </style>

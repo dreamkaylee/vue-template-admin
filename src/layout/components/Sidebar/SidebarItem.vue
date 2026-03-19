@@ -42,7 +42,9 @@ const hasChildren = computed(() => {
 
 const textClasses = computed(() => {
   if (isActive.value) {
-    return settingsStore.menuStyle === 'white' ? 'text-primary font-semibold' : 'text-white'
+    return settingsStore.menuStyle === 'white'
+      ? 'text-primary font-semibold'
+      : 'text-white font-semibold'
   }
   switch (settingsStore.menuStyle) {
     case 'white':
@@ -72,7 +74,7 @@ const hoverBgClasses = computed(() => {
       return 'group-hover:bg-white/10'
     case 'dark':
     default:
-      return 'group-hover:bg-neutral-800'
+      return 'group-hover:bg-primary/10' // Use primary theme color with opacity instead of hardcoded neutral-800
   }
 })
 
@@ -264,7 +266,9 @@ const handleFloatingItemClick = (path: string) => {
           :class="
             settingsStore.menuStyle === 'white'
               ? 'group-hover:bg-primary/5'
-              : 'group-hover:bg-white/10'
+              : settingsStore.menuStyle === 'dark'
+                ? 'group-hover:bg-primary/10'
+                : 'group-hover:bg-white/10'
           "
         ></div>
 
@@ -329,7 +333,7 @@ const handleFloatingItemClick = (path: string) => {
             route.path === resolvePath(child.path)
               ? settingsStore.menuStyle === 'white'
                 ? 'text-primary font-semibold'
-                : 'text-white'
+                : 'text-white font-semibold'
               : settingsStore.menuStyle === 'white'
                 ? 'text-neutral-600 hover:text-primary'
                 : 'text-neutral-300 hover:text-white',
@@ -345,7 +349,9 @@ const handleFloatingItemClick = (path: string) => {
                   : 'bg-primary/80 shadow-md shadow-primary/20'
                 : settingsStore.menuStyle === 'white'
                   ? 'group-hover:bg-primary/5'
-                  : 'group-hover:bg-white/10'
+                  : settingsStore.menuStyle === 'dark'
+                    ? 'group-hover:bg-primary/10'
+                    : 'group-hover:bg-white/10'
             "
           ></div>
 

@@ -258,7 +258,7 @@ function resolvePath(basePath: string, childPath: string) {
             :class="{
               'bg-primary/10 text-primary font-semibold dark:bg-primary/10 dark:text-primary-400':
                 route.path.includes(sub.path),
-              'text-neutral-600 hover:bg-neutral-50 hover:text-neutral-900 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-200':
+              'text-neutral-600 font-normal hover:bg-neutral-50 hover:text-neutral-900 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-200':
                 !route.path.includes(sub.path),
             }"
           >
