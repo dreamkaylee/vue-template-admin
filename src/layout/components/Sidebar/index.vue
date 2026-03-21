@@ -81,7 +81,9 @@ watch(
         // Special handling for root route which redirects to /dashboard
         return path === '/' || path.startsWith('/dashboard')
       }
-      return path.startsWith(r.path)
+      // Ensure exact match or path followed by '/' to avoid prefix collision
+      // e.g., '/users' should not match '/users-admin'
+      return path === r.path || path.startsWith(r.path + '/')
     })
 
     if (matched) {

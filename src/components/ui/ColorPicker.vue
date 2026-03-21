@@ -102,21 +102,16 @@ onUnmounted(() => {
   </div>
 </template>
 
-<style>
-/*
-  Inject CSS variable directly to :root so that pickr (which might be appended to body)
-  can access it anywhere in the DOM. We'll handle this in the parent component or via a watcher.
-*/
-
+<style scoped>
 /* Customize Pickr Button to match our design */
-.pickr {
+:deep(.pickr) {
   display: flex;
   align-items: center;
   width: 100%;
   height: 100%;
 }
 
-.pickr .pcr-button {
+:deep(.pickr .pcr-button) {
   width: 100% !important;
   height: 100% !important;
   border-radius: 0 !important;
@@ -131,21 +126,22 @@ onUnmounted(() => {
   cursor: pointer;
 }
 
-/* Hide the default preview background since we use opacity 0 */
-.pickr .pcr-button::after {
+:deep(.pickr .pcr-button::after) {
   display: none !important;
 }
 
-.pickr .pcr-button::before {
+:deep(.pickr .pcr-button::before) {
   display: none !important;
 }
+</style>
 
+<style>
+/* Global styles for Pickr popup (appended to body) */
 .pcr-app {
   z-index: 9999 !important;
   pointer-events: auto !important;
 }
 
-/* Custom styles for Pickr interaction buttons (HEXA/RGBA) */
 .pcr-app .pcr-interaction .pcr-type.active {
   background: var(--pickr-theme-color) !important;
   color: white !important;
@@ -153,17 +149,17 @@ onUnmounted(() => {
 
 /* Dark mode support for Pickr */
 .dark .pcr-app {
-  background: #171717 !important; /* neutral-900 matches --bg-sidebar */
-  border: 1px solid #262626 !important; /* neutral-800 matches --border-base */
+  background: #171717 !important;
+  border: 1px solid #262626 !important;
   box-shadow:
     0 4px 6px -1px rgba(0, 0, 0, 0.5),
     0 2px 4px -1px rgba(0, 0, 0, 0.3) !important;
 }
 
 .dark .pcr-app .pcr-interaction input {
-  background-color: #262626 !important; /* neutral-800 */
-  color: #f5f5f5 !important; /* neutral-100 */
-  border: 1px solid #404040 !important; /* neutral-700 */
+  background-color: #262626 !important;
+  color: #f5f5f5 !important;
+  border: 1px solid #404040 !important;
   box-shadow: none !important;
 }
 
@@ -171,7 +167,6 @@ onUnmounted(() => {
   border-color: var(--pickr-theme-color) !important;
 }
 
-/* Adjust clear/save buttons if visible */
 .dark .pcr-app .pcr-interaction .pcr-save,
 .dark .pcr-app .pcr-interaction .pcr-clear {
   background: #262626 !important;

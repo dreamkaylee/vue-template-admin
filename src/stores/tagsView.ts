@@ -99,9 +99,8 @@ export const useTagsViewStore = defineStore(
     }
 
     function delOthersCachedViews(view: TagView) {
-      const index = cachedViews.value.indexOf(view.name as string)
-      if (index > -1) {
-        cachedViews.value = cachedViews.value.slice(index, index + 1)
+      if (view.name && cachedViews.value.includes(view.name as string)) {
+        cachedViews.value = [view.name as string]
       } else {
         cachedViews.value = []
       }

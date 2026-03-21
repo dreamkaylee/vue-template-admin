@@ -2,6 +2,7 @@
 import { useSettingsStore } from '@/stores/settings'
 
 const settingsStore = useSettingsStore()
+const currentYear = new Date().getFullYear()
 </script>
 
 <template>
@@ -14,8 +15,8 @@ const settingsStore = useSettingsStore()
   >
     <div class="flex items-center gap-2">
       <span class="text-xs text-neutral-500 dark:text-neutral-400">
-        &copy; {{ new Date().getFullYear() }}
-        <span class="font-semibold text-primary">Vue Admin</span>. All rights reserved.
+        &copy; {{ currentYear }} <span class="font-semibold text-primary">Vue Admin</span>. All
+        rights reserved.
       </span>
     </div>
 

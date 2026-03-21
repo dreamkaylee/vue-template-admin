@@ -1,8 +1,8 @@
 @import 'tailwindcss';
 
 @theme {
-  --color-primary: var(--color-primary);
-  --color-primary-foreground: var(--color-primary-foreground);
+  --color-primary: #4f46e5;
+  --color-primary-foreground: #ffffff;
 
   --animate-fade-in: fade-in 0.5s ease-out;
   --animate-slide-in-right: slide-in-right 0.3s ease-out;

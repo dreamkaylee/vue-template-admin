@@ -618,7 +618,7 @@ const tabs = [
   <div
     v-if="settingsStore.settingsDrawerOpen"
     @click="settingsStore.toggleSettingsDrawer"
-    class="fixed inset-0 z-40 bg-black/20 backdrop-blur-sm transition-opacity"
+    class="fixed inset-0 z-40 overflow-hidden bg-black/20 backdrop-blur-sm transition-opacity"
   ></div>
 </template>
 

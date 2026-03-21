@@ -19,7 +19,7 @@ const settingsStore = useSettingsStore()
 const isOpen = ref(false)
 const showFloatingMenu = ref(false)
 const floatingMenuRef = ref<HTMLElement | null>(null)
-const floatingMenuTimeout = ref<number | null>(null)
+const floatingMenuTimeout = ref<ReturnType<typeof setTimeout> | null>(null)
 
 // Accordion Context
 const parentAccordion = inject<{

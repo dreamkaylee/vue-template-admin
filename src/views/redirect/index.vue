@@ -9,7 +9,11 @@ const { path } = params
 
 const _path = Array.isArray(path) ? path.join('/') : path
 
-router.replace({ path: '/' + _path, query })
+if (_path) {
+  router.replace({ path: '/' + _path, query })
+} else {
+  router.replace({ path: '/', query })
+}
 </script>
 
 <template>
