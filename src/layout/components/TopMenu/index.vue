@@ -281,48 +281,5 @@ const handleItemClick = (item: RouteRecordRaw) => {
 </template>
 
 <style scoped>
-@keyframes fadeInUp {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes fadeInLeft {
-  from {
-    opacity: 0;
-    transform: translateX(-10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
-@keyframes fadeInRight {
-  from {
-    opacity: 0;
-    transform: translateX(10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
-.animate-fade-in-up {
-  animation: fadeInUp 0.2s ease-out forwards;
-}
-
-.animate-fade-in-left {
-  animation: fadeInLeft 0.2s ease-out forwards;
-}
-
-.animate-fade-in-right {
-  animation: fadeInRight 0.2s ease-out forwards;
-}
+/* TopMenu-specific scoped styles only */
 </style>

@@ -304,15 +304,7 @@ const handleFloatingItemClick = (path: string) => {
       <div
         v-if="settingsStore.sidebarCollapsed && showFloatingMenu"
         ref="floatingMenuRef"
-        v-motion
-        :initial="{ opacity: 0, scale: 0.95, x: -10 }"
-        :enter="{
-          opacity: 1,
-          scale: 1,
-          x: 0,
-          transition: { type: 'spring', stiffness: 300, damping: 25 },
-        }"
-        class="fixed z-50 ml-2 w-48 rounded-lg py-2 border"
+        class="fixed z-50 ml-2 w-48 rounded-lg py-2 border animate-float-in"
         :class="floatingMenuClasses"
         :style="{ left: '64px', marginTop: '-40px' }"
         @mouseenter.stop="handleMouseEnter"
@@ -380,3 +372,20 @@ const handleFloatingItemClick = (path: string) => {
     </div>
   </div>
 </template>
+
+<style scoped>
+@keyframes floatIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translateX(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateX(0);
+  }
+}
+
+.animate-float-in {
+  animation: floatIn 0.2s ease-out forwards;
+}
+</style>

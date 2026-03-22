@@ -195,51 +195,44 @@ function refreshSelectedTag(view: TagView) {
 }
 
 function closeSelectedTag(view: TagView) {
-  tagsViewStore.delView(view).then(({ visitedViews }) => {
-    if (isActive(view)) {
-      toLastView(visitedViews, view)
-    }
-  })
+  const { visitedViews } = tagsViewStore.delView(view)
+  if (isActive(view)) {
+    toLastView(visitedViews, view)
+  }
 }
 
 function closeOthersTags() {
   if (!selectedTag.value) return
   router.push(selectedTag.value)
-  tagsViewStore.delOthersViews(selectedTag.value).then(() => {
-    moveToCurrentTag()
-  })
+  tagsViewStore.delOthersViews(selectedTag.value)
+  moveToCurrentTag()
 }
 
 function closeLeftTags() {
   if (!selectedTag.value) return
-  tagsViewStore.delLeftViews(selectedTag.value).then(({ visitedViews }) => {
-    if (visitedViews.every((v) => v.path !== route.path)) {
-      toLastView(visitedViews, selectedTag.value!)
-    }
-  })
+  const { visitedViews } = tagsViewStore.delLeftViews(selectedTag.value)
+  if (visitedViews.every((v) => v.path !== route.path)) {
+    toLastView(visitedViews, selectedTag.value)
+  }
 }
 
 function closeRightTags() {
   if (!selectedTag.value) return
-  tagsViewStore.delRightViews(selectedTag.value).then(({ visitedViews }) => {
-    if (visitedViews.every((v) => v.path !== route.path)) {
-      toLastView(visitedViews, selectedTag.value!)
-    }
-  })
+  const { visitedViews } = tagsViewStore.delRightViews(selectedTag.value)
+  if (visitedViews.every((v) => v.path !== route.path)) {
+    toLastView(visitedViews, selectedTag.value)
+  }
 }
 
 function closeAllTags(view: TagView) {
-  tagsViewStore.delAllViews().then(({ visitedViews }) => {
-    if (affixTags.value.some((tag) => tag.path === view.path)) {
-      // If the clicked tag is affixed, we just closed everything else.
-      // We should navigate to this affixed tag if we are not already there.
-      if (route.path !== view.path) {
-        router.push(view.path as string)
-      }
-      return
+  const { visitedViews } = tagsViewStore.delAllViews()
+  if (affixTags.value.some((tag) => tag.path === view.path)) {
+    if (route.path !== view.path) {
+      router.push(view.path as string)
     }
-    toLastView(visitedViews, view)
-  })
+    return
+  }
+  toLastView(visitedViews, view)
 }
 
 function toLastView(visitedViews: TagView[], view: TagView) {
@@ -467,7 +460,7 @@ onMounted(() => {
 </template>
 
 <style scoped>
-@keyframes fadeInUp {
+@keyframes contextMenuFadeInUp {
   from {
     opacity: 0;
     transform: translateY(10px) scale(0.95);
@@ -479,15 +472,7 @@ onMounted(() => {
 }
 
 .animate-fade-in-up {
-  animation: fadeInUp 0.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: contextMenuFadeInUp 0.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
   transform-origin: top left;
-}
-
-.scrollbar-hide::-webkit-scrollbar {
-  display: none;
-}
-.scrollbar-hide {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
 }
 </style>

@@ -2,7 +2,7 @@
 import ColorPicker from '@/components/ui/ColorPicker.vue'
 import { useSettingsStore } from '@/stores/settings'
 import { Icon } from '@iconify/vue'
-import { computed, ref } from 'vue'
+import { computed, onUnmounted, ref, watch } from 'vue'
 
 const settingsStore = useSettingsStore()
 
@@ -28,6 +28,17 @@ const tabs = [
   { id: 'layout', label: '布局', icon: 'mdi:view-dashboard-outline' },
   { id: 'interface', label: '界面', icon: 'mdi:tune-vertical' },
 ] as const
+
+watch(
+  () => settingsStore.settingsDrawerOpen,
+  (open) => {
+    document.body.style.overflow = open ? 'hidden' : ''
+  },
+)
+
+onUnmounted(() => {
+  document.body.style.overflow = ''
+})
 </script>
 
 <template>
@@ -633,16 +644,5 @@ const tabs = [
     100% 100%,
     100% 100%,
     200px 200px;
-}
-</style>
-
-<style scoped>
-/* Custom Scrollbar for the content area */
-.scrollbar-hide::-webkit-scrollbar {
-  display: none;
-}
-.scrollbar-hide {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
 }
 </style>

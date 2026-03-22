@@ -156,19 +156,4 @@ watch(
 .breadcrumb-leave-active {
   position: absolute;
 }
-
-@keyframes fadeInUp {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.animate-fade-in-up {
-  animation: fadeInUp 0.2s ease-out forwards;
-}
 </style>

@@ -81,15 +81,13 @@ export const useTagsViewStore = defineStore(
       }
     }
 
-    function delView(view: TagView): Promise<TagsViewResult> {
-      return new Promise((resolve) => {
-        delVisitedView(view)
-        delCachedView(view)
-        resolve({
-          visitedViews: visitedViews.value,
-          cachedViews: cachedViews.value,
-        })
-      })
+    function delView(view: TagView): TagsViewResult {
+      delVisitedView(view)
+      delCachedView(view)
+      return {
+        visitedViews: visitedViews.value,
+        cachedViews: cachedViews.value,
+      }
     }
 
     function delOthersVisitedViews(view: TagView) {
@@ -106,15 +104,13 @@ export const useTagsViewStore = defineStore(
       }
     }
 
-    function delOthersViews(view: TagView): Promise<TagsViewResult> {
-      return new Promise((resolve) => {
-        delOthersVisitedViews(view)
-        delOthersCachedViews(view)
-        resolve({
-          visitedViews: visitedViews.value,
-          cachedViews: cachedViews.value,
-        })
-      })
+    function delOthersViews(view: TagView): TagsViewResult {
+      delOthersVisitedViews(view)
+      delOthersCachedViews(view)
+      return {
+        visitedViews: visitedViews.value,
+        cachedViews: cachedViews.value,
+      }
     }
 
     function delLeftVisitedViews(view: TagView) {
@@ -135,28 +131,20 @@ export const useTagsViewStore = defineStore(
       }
     }
 
-    function delLeftViews(view: TagView): Promise<TagsViewResult> {
-      return new Promise((resolve) => {
-        delLeftVisitedViews(view)
-        // Ideally we should also remove from cachedViews but complex logic needed to sync
-        // For simplicity, let's keep cachedViews as is or clear irrelevant ones if needed
-        // But usually delLeft only affects visited list.
-        resolve({
-          visitedViews: visitedViews.value,
-          cachedViews: cachedViews.value,
-        })
-      })
+    function delLeftViews(view: TagView): TagsViewResult {
+      delLeftVisitedViews(view)
+      return {
+        visitedViews: visitedViews.value,
+        cachedViews: cachedViews.value,
+      }
     }
 
-    function delRightViews(view: TagView): Promise<TagsViewResult> {
-      return new Promise((resolve) => {
-        delRightVisitedViews(view)
-        // Same as above
-        resolve({
-          visitedViews: visitedViews.value,
-          cachedViews: cachedViews.value,
-        })
-      })
+    function delRightViews(view: TagView): TagsViewResult {
+      delRightVisitedViews(view)
+      return {
+        visitedViews: visitedViews.value,
+        cachedViews: cachedViews.value,
+      }
     }
 
     function delAllVisitedViews() {
@@ -168,15 +156,13 @@ export const useTagsViewStore = defineStore(
       cachedViews.value = []
     }
 
-    function delAllViews(): Promise<TagsViewResult> {
-      return new Promise((resolve) => {
-        delAllVisitedViews()
-        delAllCachedViews()
-        resolve({
-          visitedViews: visitedViews.value,
-          cachedViews: cachedViews.value,
-        })
-      })
+    function delAllViews(): TagsViewResult {
+      delAllVisitedViews()
+      delAllCachedViews()
+      return {
+        visitedViews: visitedViews.value,
+        cachedViews: cachedViews.value,
+      }
     }
 
     function updateVisitedView(view: TagView) {
