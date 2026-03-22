@@ -264,11 +264,15 @@ const handleFloatingItemClick = (path: string) => {
         <div
           class="absolute inset-0 mx-2 rounded-lg transition-colors"
           :class="
-            settingsStore.menuStyle === 'white'
-              ? 'group-hover:bg-primary/5'
-              : settingsStore.menuStyle === 'dark'
-                ? 'group-hover:bg-primary/10'
-                : 'group-hover:bg-white/10'
+            isActive && settingsStore.sidebarCollapsed
+              ? settingsStore.menuStyle === 'white'
+                ? 'bg-primary/10'
+                : 'bg-primary/80 shadow-md shadow-primary/20'
+              : settingsStore.menuStyle === 'white'
+                ? 'group-hover:bg-primary/5'
+                : settingsStore.menuStyle === 'dark'
+                  ? 'group-hover:bg-primary/10'
+                  : 'group-hover:bg-white/10'
           "
         ></div>
 
