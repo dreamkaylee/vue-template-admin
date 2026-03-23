@@ -1,0 +1,355 @@
+/* Login Page Variables - Light Mode */
+:root {
+  --bg-primary: #ffffff;
+  --bg-secondary: #fafafa;
+  --bg-card: #ffffff;
+  --bg-input: #f5f5f5;
+  --bg-hover: #e5e5e5;
+  --text-primary: #171717;
+  --text-secondary: #525252;
+  --border-color: #e5e5e5;
+  --border-focus: #4f46e5;
+  --shadow-color: rgba(79, 70, 229, 0.15);
+  --glow-color: rgba(79, 70, 229, 0.4);
+  --particle-color: rgba(79, 70, 229, 0.12);
+  --gradient-start: #f5f5f5;
+  --gradient-end: #fafafa;
+  --glass-bg: rgba(255, 255, 255, 0.7);
+  --glass-border: rgba(255, 255, 255, 0.3);
+}
+
+/* Login Page Variables - Dark Mode */
+.dark {
+  --bg-primary: #0a0a0a;
+  --bg-secondary: #171717;
+  --bg-card: #171717;
+  --bg-input: #262626;
+  --bg-hover: #404040;
+  --text-primary: #e5e5e5;
+  --text-secondary: #a3a3a3;
+  --border-color: #262626;
+  --border-focus: #818cf8;
+  --shadow-color: rgba(79, 70, 229, 0.25);
+  --glow-color: rgba(79, 70, 229, 0.6);
+  --particle-color: rgba(79, 70, 229, 0.08);
+  --gradient-start: #0a0a0a;
+  --gradient-end: #1a0a1a;
+  --glass-bg: rgba(23, 23, 23, 0.8);
+  --glass-border: rgba(255, 255, 255, 0.08);
+}
+
+/* ==========================================================================
+   Login Page Animations & Utilities
+   ========================================================================== */
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  33% {
+    transform: translateY(-10px) rotate(1deg);
+  }
+  66% {
+    transform: translateY(5px) rotate(-1deg);
+  }
+}
+
+@keyframes pulse-glow {
+  0%,
+  100% {
+    box-shadow:
+      0 0 20px var(--glow-color),
+      0 0 40px transparent;
+  }
+  50% {
+    box-shadow:
+      0 0 30px var(--glow-color),
+      0 0 60px var(--glow-color);
+  }
+}
+
+@keyframes slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slide-right {
+  from {
+    opacity: 0;
+    transform: translateX(-30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes spin-slow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes gradient-shift {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+@keyframes shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  10%,
+  30%,
+  50%,
+  70%,
+  90% {
+    transform: translateX(-4px);
+  }
+  20%,
+  40%,
+  60%,
+  80% {
+    transform: translateX(4px);
+  }
+}
+
+@keyframes scan-line {
+  0% {
+    top: 0;
+  }
+  50% {
+    top: calc(100% - 2px);
+  }
+  100% {
+    top: 0;
+  }
+}
+
+/* Login Page Animation Utilities */
+.animate-float {
+  animation: float 6s ease-in-out infinite;
+}
+.animate-pulse-glow {
+  animation: pulse-glow 3s ease-in-out infinite;
+}
+.animate-slide-up {
+  animation: slide-up 0.5s ease-out forwards;
+}
+.animate-slide-right {
+  animation: slide-right 0.4s ease-out forwards;
+}
+.animate-spin-slow {
+  animation: spin-slow 20s linear infinite;
+}
+.animate-gradient {
+  animation: gradient-shift 8s ease infinite;
+  background-size: 200% 200%;
+}
+.animate-shake {
+  animation: shake 0.5s ease-in-out;
+}
+.animate-scan-line {
+  animation: scan-line 2s ease-in-out infinite;
+}
+
+/* Particle field */
+.particle {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--particle-color);
+  pointer-events: none;
+}
+
+/* Grid lines background */
+.grid-bg {
+  background-image:
+    linear-gradient(var(--particle-color) 1px, transparent 1px),
+    linear-gradient(90deg, var(--particle-color) 1px, transparent 1px);
+  background-size: 60px 60px;
+}
+
+/* Glass morphism */
+.glass {
+  background: var(--glass-bg);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--glass-border);
+}
+
+/* Glow button */
+.glow-btn {
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s ease;
+}
+.glow-btn::before {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  background: linear-gradient(
+    135deg,
+    var(--color-primary),
+    var(--color-accent),
+    var(--color-primary)
+  );
+  background-size: 200% 200%;
+  animation: gradient-shift 3s ease infinite;
+  z-index: -1;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+.glow-btn:hover::before {
+  opacity: 1;
+}
+.glow-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 40px var(--shadow-color);
+}
+
+/* Input glow on focus */
+.input-glow:focus {
+  border-color: var(--border-focus);
+  box-shadow:
+    0 0 0 3px var(--shadow-color),
+    0 0 20px var(--shadow-color);
+}
+
+/* OTP input */
+.otp-input {
+  width: 52px;
+  height: 60px;
+  text-align: center;
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  caret-color: var(--color-primary);
+}
+
+/* Tab underline */
+.tab-active {
+  position: relative;
+}
+.tab-active::after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--color-primary), var(--color-accent));
+  border-radius: 2px;
+  animation: slide-right 0.3s ease-out;
+}
+
+/* Shared field styles */
+.field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  padding-left: 4px;
+  color: var(--text-primary);
+  opacity: 0.75;
+  transition: opacity 0.2s;
+}
+
+.field-group:focus-within .field-label {
+  opacity: 1;
+  color: var(--color-primary);
+}
+
+.field-label svg {
+  opacity: 0.6;
+  transition:
+    opacity 0.2s,
+    color 0.2s;
+}
+
+.field-group:focus-within .field-label svg {
+  opacity: 1;
+  color: var(--color-primary);
+}
+
+.field-input {
+  width: 100%;
+  padding: 10px 16px;
+  border-radius: 12px;
+  font-size: 14px;
+  outline: none;
+  transition: all 0.2s;
+  background: var(--bg-input);
+  color: var(--text-primary);
+  border: 1.5px solid var(--border-color);
+}
+
+.field-input::placeholder {
+  color: var(--text-muted);
+  opacity: 0.6;
+}
+
+.field-input:focus {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--shadow-color);
+}
+
+.field-input.field-error {
+  border-color: var(--color-danger);
+}
+
+.field-error-text {
+  font-size: 12px;
+  padding-left: 4px;
+  color: var(--color-danger);
+}
+
+.field-code-btn {
+  padding: 10px 16px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: all 0.2s;
+  background: rgba(79, 70, 229, 0.1);
+  color: var(--color-primary);
+  border: 1.5px solid transparent;
+}
+
+.field-code-btn:hover {
+  background: rgba(79, 70, 229, 0.15);
+}
+
+.field-code-btn-disabled {
+  background: var(--bg-input) !important;
+  color: var(--text-muted) !important;
+  cursor: not-allowed !important;
+}
