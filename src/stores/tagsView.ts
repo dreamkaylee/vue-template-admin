@@ -28,10 +28,10 @@ export const useTagsViewStore = defineStore(
               params: view.params,
               fullPath: view.fullPath,
               name: view.name,
-              meta: view.meta,
+              meta: view.meta
             }
           : {}),
-        title: view.meta?.title || 'no-name',
+        title: view.meta?.title || 'no-name'
       } as TagView
 
       // If it's an affix tag, find the last affix tag's position and insert after it.
@@ -86,7 +86,7 @@ export const useTagsViewStore = defineStore(
       delCachedView(view)
       return {
         visitedViews: visitedViews.value,
-        cachedViews: cachedViews.value,
+        cachedViews: cachedViews.value
       }
     }
 
@@ -109,7 +109,7 @@ export const useTagsViewStore = defineStore(
       delOthersCachedViews(view)
       return {
         visitedViews: visitedViews.value,
-        cachedViews: cachedViews.value,
+        cachedViews: cachedViews.value
       }
     }
 
@@ -135,7 +135,7 @@ export const useTagsViewStore = defineStore(
       delLeftVisitedViews(view)
       return {
         visitedViews: visitedViews.value,
-        cachedViews: cachedViews.value,
+        cachedViews: cachedViews.value
       }
     }
 
@@ -143,7 +143,7 @@ export const useTagsViewStore = defineStore(
       delRightVisitedViews(view)
       return {
         visitedViews: visitedViews.value,
-        cachedViews: cachedViews.value,
+        cachedViews: cachedViews.value
       }
     }
 
@@ -161,7 +161,7 @@ export const useTagsViewStore = defineStore(
       delAllCachedViews()
       return {
         visitedViews: visitedViews.value,
-        cachedViews: cachedViews.value,
+        cachedViews: cachedViews.value
       }
     }
 
@@ -174,7 +174,7 @@ export const useTagsViewStore = defineStore(
             params: view.params,
             fullPath: view.fullPath,
             name: view.name,
-            meta: view.meta,
+            meta: view.meta
           })
           break
         }
@@ -200,13 +200,13 @@ export const useTagsViewStore = defineStore(
       delAllVisitedViews,
       delAllCachedViews,
       delAllViews,
-      updateVisitedView,
+      updateVisitedView
     }
   },
   {
     persist: {
       key: 'tagsView',
-      storage: sessionStorage,
-    },
-  },
+      storage: sessionStorage
+    }
+  }
 )

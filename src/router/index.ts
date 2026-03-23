@@ -10,9 +10,18 @@ const router = createRouter({
   routes: routes,
 })
 
-router.beforeEach(() => {
+router.beforeEach((to) => {
   NProgress.start()
-  return true
+
+  const token = localStorage.getItem('token')
+
+  if (to.path === '/login') {
+    if (token) {
+      return { path: '/' }
+    }
+  } else if (!token && to.meta.requiresAuth !== false) {
+    return { path: '/login' }
+  }
 })
 
 router.afterEach(() => {

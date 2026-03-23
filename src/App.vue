@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Global setup if needed
+  // Global setup if needed
 </script>
 
 <template>

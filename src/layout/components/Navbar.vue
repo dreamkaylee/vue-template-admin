@@ -1,14 +1,14 @@
 <script setup lang="ts">
-import { useSettingsStore } from '@/stores/settings'
-import { Icon } from '@iconify/vue'
-import Breadcrumb from './Breadcrumb/index.vue'
-import TopMenu from './TopMenu/index.vue'
+  import { useSettingsStore } from '@/stores/settings'
+  import { Icon } from '@iconify/vue'
+  import Breadcrumb from './Breadcrumb/index.vue'
+  import TopMenu from './TopMenu/index.vue'
 
-const settingsStore = useSettingsStore()
+  const settingsStore = useSettingsStore()
 
-const toggleTheme = () => {
-  settingsStore.toggleTheme()
-}
+  const toggleTheme = () => {
+    settingsStore.toggleTheme()
+  }
 </script>
 
 <template>

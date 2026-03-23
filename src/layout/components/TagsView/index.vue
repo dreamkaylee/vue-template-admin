@@ -1,318 +1,318 @@
 <script setup lang="ts">
-import { useSettingsStore } from '@/stores/settings'
-import { useTagsViewStore, type TagView } from '@/stores/tagsView'
-import { Icon } from '@iconify/vue'
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { useRoute, useRouter, type RouteRecordRaw } from 'vue-router'
+  import { useSettingsStore } from '@/stores/settings'
+  import { useTagsViewStore, type TagView } from '@/stores/tagsView'
+  import { Icon } from '@iconify/vue'
+  import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+  import { useRoute, useRouter, type RouteRecordRaw } from 'vue-router'
 
-const route = useRoute()
-const router = useRouter()
-const tagsViewStore = useTagsViewStore()
-const settingsStore = useSettingsStore()
+  const route = useRoute()
+  const router = useRouter()
+  const tagsViewStore = useTagsViewStore()
+  const settingsStore = useSettingsStore()
 
-const visible = ref(false)
-const top = ref(0)
-const left = ref(0)
-const selectedTag = ref<TagView>()
-const scrollContainer = ref<HTMLElement | null>(null)
+  const visible = ref(false)
+  const top = ref(0)
+  const left = ref(0)
+  const selectedTag = ref<TagView>()
+  const scrollContainer = ref<HTMLElement | null>(null)
 
-const visitedViews = computed(() => tagsViewStore.visitedViews)
-const routes = computed(() => router.options.routes)
+  const visitedViews = computed(() => tagsViewStore.visitedViews)
+  const routes = computed(() => router.options.routes)
 
-const hasLeftTags = computed(() => {
-  if (!selectedTag.value || !visitedViews.value.length) return false
-  const index = visitedViews.value.findIndex((v) => v.path === selectedTag.value?.path)
-  if (index <= 0) return false
+  const hasLeftTags = computed(() => {
+    if (!selectedTag.value || !visitedViews.value.length) return false
+    const index = visitedViews.value.findIndex((v) => v.path === selectedTag.value?.path)
+    if (index <= 0) return false
 
-  // Check if there are any non-affix tags to the left
-  return visitedViews.value.slice(0, index).some((v) => !isAffix(v))
-})
+    // Check if there are any non-affix tags to the left
+    return visitedViews.value.slice(0, index).some((v) => !isAffix(v))
+  })
 
-const hasRightTags = computed(() => {
-  if (!selectedTag.value || !visitedViews.value.length) return false
-  const index = visitedViews.value.findIndex((v) => v.path === selectedTag.value?.path)
-  if (index === -1 || index >= visitedViews.value.length - 1) return false
+  const hasRightTags = computed(() => {
+    if (!selectedTag.value || !visitedViews.value.length) return false
+    const index = visitedViews.value.findIndex((v) => v.path === selectedTag.value?.path)
+    if (index === -1 || index >= visitedViews.value.length - 1) return false
 
-  // Check if there are any non-affix tags to the right
-  return visitedViews.value.slice(index + 1).some((v) => !isAffix(v))
-})
+    // Check if there are any non-affix tags to the right
+    return visitedViews.value.slice(index + 1).some((v) => !isAffix(v))
+  })
 
-const hasOthersTags = computed(() => {
-  if (!selectedTag.value || !visitedViews.value.length) return false
+  const hasOthersTags = computed(() => {
+    if (!selectedTag.value || !visitedViews.value.length) return false
 
-  // Check if there are any non-affix tags other than the selected one
-  return visitedViews.value.some((v) => v.path !== selectedTag.value?.path && !isAffix(v))
-})
+    // Check if there are any non-affix tags other than the selected one
+    return visitedViews.value.some((v) => v.path !== selectedTag.value?.path && !isAffix(v))
+  })
 
-// Scroll Logic
-const handleScroll = (e: WheelEvent) => {
-  const eventDelta = e.deltaY || -e.deltaX
-  if (scrollContainer.value) {
-    scrollContainer.value.scrollLeft = scrollContainer.value.scrollLeft + eventDelta / 4
-  }
-}
-
-const scrollLeftRight = (direction: 'left' | 'right') => {
-  if (scrollContainer.value) {
-    const scrollAmount = 300
-    if (direction === 'left') {
-      scrollContainer.value.scrollBy({ left: -scrollAmount, behavior: 'smooth' })
-    } else {
-      scrollContainer.value.scrollBy({ left: scrollAmount, behavior: 'smooth' })
+  // Scroll Logic
+  const handleScroll = (e: WheelEvent) => {
+    const eventDelta = e.deltaY || -e.deltaX
+    if (scrollContainer.value) {
+      scrollContainer.value.scrollLeft = scrollContainer.value.scrollLeft + eventDelta / 4
     }
   }
-}
 
-// Watch Route
-watch(
-  () => route.path,
-  () => {
-    if (settingsStore.showTagsView) {
-      addTags()
-      moveToCurrentTag()
+  const scrollLeftRight = (direction: 'left' | 'right') => {
+    if (scrollContainer.value) {
+      const scrollAmount = 300
+      if (direction === 'left') {
+        scrollContainer.value.scrollBy({ left: -scrollAmount, behavior: 'smooth' })
+      } else {
+        scrollContainer.value.scrollBy({ left: scrollAmount, behavior: 'smooth' })
+      }
     }
-  },
-  { immediate: true },
-)
-
-watch(visible, (value) => {
-  if (value) {
-    document.body.addEventListener('click', closeMenu)
-  } else {
-    document.body.removeEventListener('click', closeMenu)
   }
-})
 
-watch(
-  () => settingsStore.showTagsView,
-  (value) => {
+  // Watch Route
+  watch(
+    () => route.path,
+    () => {
+      if (settingsStore.showTagsView) {
+        addTags()
+        moveToCurrentTag()
+      }
+    },
+    { immediate: true }
+  )
+
+  watch(visible, (value) => {
     if (value) {
-      addTags()
-      moveToCurrentTag()
+      document.body.addEventListener('click', closeMenu)
     } else {
-      tagsViewStore.delAllVisitedViews()
+      document.body.removeEventListener('click', closeMenu)
     }
-  },
-)
+  })
 
-onBeforeUnmount(() => {
-  document.body.removeEventListener('click', closeMenu)
-})
-
-function isActive(tag: TagView) {
-  return tag.path === route.path
-}
-
-function isAffix(tag: TagView) {
-  return tag.meta && tag.meta.affix
-}
-
-function resolvePath(basePath: string, routePath: string) {
-  if (routePath.startsWith('/')) {
-    return routePath
-  }
-  if (basePath.endsWith('/')) {
-    return basePath + routePath
-  }
-  return routePath === '' ? basePath : basePath + '/' + routePath
-}
-
-function filterAffixTags(routes: readonly RouteRecordRaw[], basePath = '/') {
-  let tags: TagView[] = []
-  routes.forEach((route) => {
-    const tagPath = resolvePath(basePath, route.path)
-    if (route.meta && route.meta.affix) {
-      tags.push({
-        fullPath: tagPath,
-        path: tagPath,
-        name: route.name,
-        meta: { ...route.meta },
-      })
-    }
-    if (route.children) {
-      const tempTags = filterAffixTags(route.children, tagPath)
-      if (tempTags.length >= 1) {
-        tags = [...tags, ...tempTags]
+  watch(
+    () => settingsStore.showTagsView,
+    (value) => {
+      if (value) {
+        addTags()
+        moveToCurrentTag()
+      } else {
+        tagsViewStore.delAllVisitedViews()
       }
     }
+  )
+
+  onBeforeUnmount(() => {
+    document.body.removeEventListener('click', closeMenu)
   })
-  return tags
-}
 
-const affixTags = computed(() => filterAffixTags(routes.value))
+  function isActive(tag: TagView) {
+    return tag.path === route.path
+  }
 
-function initTags() {
-  const tags = affixTags.value
-  for (const tag of tags) {
-    if (tag.name) {
-      tagsViewStore.addVisitedView(tag)
+  function isAffix(tag: TagView) {
+    return tag.meta && tag.meta.affix
+  }
+
+  function resolvePath(basePath: string, routePath: string) {
+    if (routePath.startsWith('/')) {
+      return routePath
     }
-  }
-}
-
-function addTags() {
-  if (!settingsStore.showTagsView) return false
-  const { name } = route
-  if (name) {
-    tagsViewStore.addView(route)
-    // When a new tag is added (which is always pushed to the end now since it's not an affix tag)
-    // Or if it's an affix tag added during init, it's fine.
-    // The sorting logic is now handled in the store, keeping affixes at the front.
-  }
-  return false
-}
-
-function moveToCurrentTag() {
-  nextTick(() => {
-    const activeTag = scrollContainer.value?.querySelector('.active-tag') as HTMLElement
-    if (activeTag && scrollContainer.value) {
-      const container = scrollContainer.value
-      const { left: tagLeft, width: tagWidth } = activeTag.getBoundingClientRect()
-      const { left: containerLeft, width: containerWidth } = container.getBoundingClientRect()
-
-      // Calculate relative position
-      const relativeLeft = tagLeft - containerLeft
-
-      if (relativeLeft < 0) {
-        // Tag is to the left of visible area
-        container.scrollLeft += relativeLeft
-      } else if (relativeLeft + tagWidth > containerWidth) {
-        // Tag is to the right of visible area
-        container.scrollLeft += relativeLeft + tagWidth - containerWidth
-      }
+    if (basePath.endsWith('/')) {
+      return basePath + routePath
     }
-  })
-}
-
-function refreshSelectedTag(view: TagView) {
-  tagsViewStore.delCachedView(view)
-  const { fullPath } = view
-  nextTick(() => {
-    router.replace({
-      path: '/redirect' + fullPath,
-    })
-  })
-}
-
-function closeSelectedTag(view: TagView) {
-  const { visitedViews } = tagsViewStore.delView(view)
-  if (isActive(view)) {
-    toLastView(visitedViews, view)
-  }
-}
-
-function closeOthersTags() {
-  if (!selectedTag.value) return
-  router.push(selectedTag.value)
-  tagsViewStore.delOthersViews(selectedTag.value)
-  moveToCurrentTag()
-}
-
-function closeLeftTags() {
-  if (!selectedTag.value) return
-  const { visitedViews } = tagsViewStore.delLeftViews(selectedTag.value)
-  if (visitedViews.every((v) => v.path !== route.path)) {
-    toLastView(visitedViews, selectedTag.value)
-  }
-}
-
-function closeRightTags() {
-  if (!selectedTag.value) return
-  const { visitedViews } = tagsViewStore.delRightViews(selectedTag.value)
-  if (visitedViews.every((v) => v.path !== route.path)) {
-    toLastView(visitedViews, selectedTag.value)
-  }
-}
-
-function closeAllTags(view: TagView) {
-  const { visitedViews } = tagsViewStore.delAllViews()
-  if (affixTags.value.some((tag) => tag.path === view.path)) {
-    if (route.path !== view.path) {
-      router.push(view.path as string)
-    }
-    return
-  }
-  toLastView(visitedViews, view)
-}
-
-function toLastView(visitedViews: TagView[], view: TagView) {
-  const latestView = visitedViews.slice(-1)[0]
-  if (latestView) {
-    router.push(latestView.fullPath as string)
-  } else {
-    // now the default is to redirect to the home page if there is no tags-view,
-    // you can adjust it according to your needs.
-    if (view.name === 'Dashboard') {
-      // to reload home page
-      router.replace({ path: '/redirect' + view.fullPath })
-    } else {
-      router.push('/')
-    }
-  }
-}
-
-function openMenu(tag: TagView, e: MouseEvent) {
-  const menuMinWidth = 105
-  const maxLeft = window.innerWidth - menuMinWidth // Constraint by window width
-  const leftPos = e.clientX + 15 // Offset mouse a bit
-
-  if (leftPos > maxLeft) {
-    left.value = maxLeft
-  } else {
-    left.value = leftPos
+    return routePath === '' ? basePath : basePath + '/' + routePath
   }
 
-  top.value = e.clientY
-  visible.value = true
-  selectedTag.value = tag
-}
-
-function closeMenu() {
-  visible.value = false
-}
-
-function handleScrollButton(direction: 'left' | 'right') {
-  scrollLeftRight(direction)
-}
-
-function handleMouseEnter(tag: TagView, index: number) {
-  // Check if it's the last tag
-  if (index !== visitedViews.value.length - 1) return
-
-  // Check if scroll is needed
-  if (!scrollContainer.value) return
-  const container = scrollContainer.value
-  if (container.scrollWidth <= container.clientWidth) return
-
-  // Scroll to end to ensure the last tag (and its close button) is fully visible
-  // We add a small delay to allow the hover transition to start/finish
-  // Or we can just scroll immediately.
-  // Since the width transition is 300ms, if we scroll immediately, it might be smoother.
-  // But calculating the exact width might be tricky during transition.
-  // The simplest way is to scroll to the max scrollLeft.
-
-  // Calculate max scroll left
-  const maxScrollLeft = container.scrollWidth - container.clientWidth
-
-  // If we are close to the end, just snap to the end
-  if (maxScrollLeft - container.scrollLeft < 50) {
-    container.scrollTo({ left: maxScrollLeft + 30, behavior: 'smooth' })
-    // Ensure we scroll to the new end after transition
-    setTimeout(() => {
-      if (scrollContainer.value) {
-        scrollContainer.value.scrollTo({
-          left: scrollContainer.value.scrollWidth,
-          behavior: 'smooth',
+  function filterAffixTags(routes: readonly RouteRecordRaw[], basePath = '/') {
+    let tags: TagView[] = []
+    routes.forEach((route) => {
+      const tagPath = resolvePath(basePath, route.path)
+      if (route.meta && route.meta.affix) {
+        tags.push({
+          fullPath: tagPath,
+          path: tagPath,
+          name: route.name,
+          meta: { ...route.meta }
         })
       }
-    }, 300)
+      if (route.children) {
+        const tempTags = filterAffixTags(route.children, tagPath)
+        if (tempTags.length >= 1) {
+          tags = [...tags, ...tempTags]
+        }
+      }
+    })
+    return tags
   }
-}
 
-onMounted(() => {
-  initTags()
-  addTags()
-})
+  const affixTags = computed(() => filterAffixTags(routes.value))
+
+  function initTags() {
+    const tags = affixTags.value
+    for (const tag of tags) {
+      if (tag.name) {
+        tagsViewStore.addVisitedView(tag)
+      }
+    }
+  }
+
+  function addTags() {
+    if (!settingsStore.showTagsView) return false
+    const { name } = route
+    if (name) {
+      tagsViewStore.addView(route)
+      // When a new tag is added (which is always pushed to the end now since it's not an affix tag)
+      // Or if it's an affix tag added during init, it's fine.
+      // The sorting logic is now handled in the store, keeping affixes at the front.
+    }
+    return false
+  }
+
+  function moveToCurrentTag() {
+    nextTick(() => {
+      const activeTag = scrollContainer.value?.querySelector('.active-tag') as HTMLElement
+      if (activeTag && scrollContainer.value) {
+        const container = scrollContainer.value
+        const { left: tagLeft, width: tagWidth } = activeTag.getBoundingClientRect()
+        const { left: containerLeft, width: containerWidth } = container.getBoundingClientRect()
+
+        // Calculate relative position
+        const relativeLeft = tagLeft - containerLeft
+
+        if (relativeLeft < 0) {
+          // Tag is to the left of visible area
+          container.scrollLeft += relativeLeft
+        } else if (relativeLeft + tagWidth > containerWidth) {
+          // Tag is to the right of visible area
+          container.scrollLeft += relativeLeft + tagWidth - containerWidth
+        }
+      }
+    })
+  }
+
+  function refreshSelectedTag(view: TagView) {
+    tagsViewStore.delCachedView(view)
+    const { fullPath } = view
+    nextTick(() => {
+      router.replace({
+        path: '/redirect' + fullPath
+      })
+    })
+  }
+
+  function closeSelectedTag(view: TagView) {
+    const { visitedViews } = tagsViewStore.delView(view)
+    if (isActive(view)) {
+      toLastView(visitedViews, view)
+    }
+  }
+
+  function closeOthersTags() {
+    if (!selectedTag.value) return
+    router.push(selectedTag.value)
+    tagsViewStore.delOthersViews(selectedTag.value)
+    moveToCurrentTag()
+  }
+
+  function closeLeftTags() {
+    if (!selectedTag.value) return
+    const { visitedViews } = tagsViewStore.delLeftViews(selectedTag.value)
+    if (visitedViews.every((v) => v.path !== route.path)) {
+      toLastView(visitedViews, selectedTag.value)
+    }
+  }
+
+  function closeRightTags() {
+    if (!selectedTag.value) return
+    const { visitedViews } = tagsViewStore.delRightViews(selectedTag.value)
+    if (visitedViews.every((v) => v.path !== route.path)) {
+      toLastView(visitedViews, selectedTag.value)
+    }
+  }
+
+  function closeAllTags(view: TagView) {
+    const { visitedViews } = tagsViewStore.delAllViews()
+    if (affixTags.value.some((tag) => tag.path === view.path)) {
+      if (route.path !== view.path) {
+        router.push(view.path as string)
+      }
+      return
+    }
+    toLastView(visitedViews, view)
+  }
+
+  function toLastView(visitedViews: TagView[], view: TagView) {
+    const latestView = visitedViews.slice(-1)[0]
+    if (latestView) {
+      router.push(latestView.fullPath as string)
+    } else {
+      // now the default is to redirect to the home page if there is no tags-view,
+      // you can adjust it according to your needs.
+      if (view.name === 'Dashboard') {
+        // to reload home page
+        router.replace({ path: '/redirect' + view.fullPath })
+      } else {
+        router.push('/')
+      }
+    }
+  }
+
+  function openMenu(tag: TagView, e: MouseEvent) {
+    const menuMinWidth = 105
+    const maxLeft = window.innerWidth - menuMinWidth // Constraint by window width
+    const leftPos = e.clientX + 15 // Offset mouse a bit
+
+    if (leftPos > maxLeft) {
+      left.value = maxLeft
+    } else {
+      left.value = leftPos
+    }
+
+    top.value = e.clientY
+    visible.value = true
+    selectedTag.value = tag
+  }
+
+  function closeMenu() {
+    visible.value = false
+  }
+
+  function handleScrollButton(direction: 'left' | 'right') {
+    scrollLeftRight(direction)
+  }
+
+  function handleMouseEnter(tag: TagView, index: number) {
+    // Check if it's the last tag
+    if (index !== visitedViews.value.length - 1) return
+
+    // Check if scroll is needed
+    if (!scrollContainer.value) return
+    const container = scrollContainer.value
+    if (container.scrollWidth <= container.clientWidth) return
+
+    // Scroll to end to ensure the last tag (and its close button) is fully visible
+    // We add a small delay to allow the hover transition to start/finish
+    // Or we can just scroll immediately.
+    // Since the width transition is 300ms, if we scroll immediately, it might be smoother.
+    // But calculating the exact width might be tricky during transition.
+    // The simplest way is to scroll to the max scrollLeft.
+
+    // Calculate max scroll left
+    const maxScrollLeft = container.scrollWidth - container.clientWidth
+
+    // If we are close to the end, just snap to the end
+    if (maxScrollLeft - container.scrollLeft < 50) {
+      container.scrollTo({ left: maxScrollLeft + 30, behavior: 'smooth' })
+      // Ensure we scroll to the new end after transition
+      setTimeout(() => {
+        if (scrollContainer.value) {
+          scrollContainer.value.scrollTo({
+            left: scrollContainer.value.scrollWidth,
+            behavior: 'smooth'
+          })
+        }
+      }, 300)
+    }
+  }
+
+  onMounted(() => {
+    initTags()
+    addTags()
+  })
 </script>
 
 <template>
@@ -351,7 +351,7 @@ onMounted(() => {
             'group relative inline-flex items-center px-3 pt-2 pb-1 mx-1 text-xs font-medium rounded-t-lg cursor-pointer transition-all duration-300 ease-out overflow-hidden select-none origin-bottom shrink-0',
             isActive(tag)
               ? 'bg-primary/5 text-primary border-b-2 border-primary z-10 active-tag'
-              : 'bg-neutral-50 text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900 dark:bg-neutral-800/50 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-200 border-b-2 border-transparent hover:shadow-sm',
+              : 'bg-neutral-50 text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900 dark:bg-neutral-800/50 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-200 border-b-2 border-transparent hover:shadow-sm'
           ]"
         >
           {{ tag.title }}
@@ -460,19 +460,19 @@ onMounted(() => {
 </template>
 
 <style scoped>
-@keyframes contextMenuFadeInUp {
-  from {
-    opacity: 0;
-    transform: translateY(10px) scale(0.95);
+  @keyframes contextMenuFadeInUp {
+    from {
+      opacity: 0;
+      transform: translateY(10px) scale(0.95);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
   }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
 
-.animate-fade-in-up {
-  animation: contextMenuFadeInUp 0.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-  transform-origin: top left;
-}
+  .animate-fade-in-up {
+    animation: contextMenuFadeInUp 0.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    transform-origin: top left;
+  }
 </style>

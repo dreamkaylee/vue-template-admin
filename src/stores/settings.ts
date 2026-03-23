@@ -33,7 +33,7 @@ export const useSettingsStore = defineStore(
           menuStyle.value = 'white' // Default to white menu style in light mode
         }
       },
-      { immediate: true },
+      { immediate: true }
     )
 
     watch(
@@ -45,7 +45,7 @@ export const useSettingsStore = defineStore(
           document.documentElement.classList.remove('gray-mode')
         }
       },
-      { immediate: true },
+      { immediate: true }
     )
 
     watch(
@@ -53,7 +53,7 @@ export const useSettingsStore = defineStore(
       (newColor) => {
         document.documentElement.style.setProperty('--color-primary', newColor)
       },
-      { immediate: true },
+      { immediate: true }
     )
 
     // Actions
@@ -149,7 +149,7 @@ export const useSettingsStore = defineStore(
       setFooterLayout,
       setFooterContentMode,
       toggleSidebarAccordion,
-      toggleBreadcrumb,
+      toggleBreadcrumb
     }
   },
   {
@@ -170,8 +170,8 @@ export const useSettingsStore = defineStore(
         'footerLayout',
         'footerContentMode',
         'sidebarAccordion',
-        'showBreadcrumb',
-      ],
-    },
-  },
+        'showBreadcrumb'
+      ]
+    }
+  }
 )

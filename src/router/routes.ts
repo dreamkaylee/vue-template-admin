@@ -4,6 +4,12 @@ const Layout = () => import('@/layout/index.vue')
 
 export const routes: RouteRecordRaw[] = [
   {
+    path: '/login',
+    name: 'Login',
+    component: () => import('@/views/login/index.vue'),
+    meta: { title: 'Login', hidden: true },
+  },
+  {
     path: '/redirect',
     component: Layout,
     meta: { hidden: true },

@@ -1,44 +1,44 @@
 <script setup lang="ts">
-import ColorPicker from '@/components/ui/ColorPicker.vue'
-import { useSettingsStore } from '@/stores/settings'
-import { Icon } from '@iconify/vue'
-import { computed, onUnmounted, ref, watch } from 'vue'
+  import ColorPicker from '@/components/ui/ColorPicker.vue'
+  import { useSettingsStore } from '@/stores/settings'
+  import { Icon } from '@iconify/vue'
+  import { computed, onUnmounted, ref, watch } from 'vue'
 
-const settingsStore = useSettingsStore()
+  const settingsStore = useSettingsStore()
 
-const colors = [
-  '#4f46e5', // Indigo (Default)
-  '#2563eb', // Blue
-  '#0891b2', // Cyan
-  '#059669', // Emerald
-  '#d97706', // Amber
-  '#db2777', // Pink
-  '#dc2626', // Red
-  '#7c3aed', // Violet
-]
+  const colors = [
+    '#4f46e5', // Indigo (Default)
+    '#2563eb', // Blue
+    '#0891b2', // Cyan
+    '#059669', // Emerald
+    '#d97706', // Amber
+    '#db2777', // Pink
+    '#dc2626', // Red
+    '#7c3aed' // Violet
+  ]
 
-const isCustomColor = computed(
-  () => !colors.some((c) => c.toLowerCase() === settingsStore.primaryColor.toLowerCase()),
-)
+  const isCustomColor = computed(
+    () => !colors.some((c) => c.toLowerCase() === settingsStore.primaryColor.toLowerCase())
+  )
 
-const activeTab = ref<'appearance' | 'layout' | 'interface'>('appearance')
+  const activeTab = ref<'appearance' | 'layout' | 'interface'>('appearance')
 
-const tabs = [
-  { id: 'appearance', label: '外观', icon: 'mdi:palette-outline' },
-  { id: 'layout', label: '布局', icon: 'mdi:view-dashboard-outline' },
-  { id: 'interface', label: '界面', icon: 'mdi:tune-vertical' },
-] as const
+  const tabs = [
+    { id: 'appearance', label: '外观', icon: 'mdi:palette-outline' },
+    { id: 'layout', label: '布局', icon: 'mdi:view-dashboard-outline' },
+    { id: 'interface', label: '界面', icon: 'mdi:tune-vertical' }
+  ] as const
 
-watch(
-  () => settingsStore.settingsDrawerOpen,
-  (open) => {
-    document.body.style.overflow = open ? 'hidden' : ''
-  },
-)
+  watch(
+    () => settingsStore.settingsDrawerOpen,
+    (open) => {
+      document.body.style.overflow = open ? 'hidden' : ''
+    }
+  )
 
-onUnmounted(() => {
-  document.body.style.overflow = ''
-})
+  onUnmounted(() => {
+    document.body.style.overflow = ''
+  })
 </script>
 
 <template>
@@ -70,7 +70,7 @@ onUnmounted(() => {
           :class="[
             activeTab === tab.id
               ? 'border-primary text-primary'
-              : 'border-transparent text-neutral-500 hover:text-neutral-700 dark:text-neutral-400 dark:hover:text-neutral-200',
+              : 'border-transparent text-neutral-500 hover:text-neutral-700 dark:text-neutral-400 dark:hover:text-neutral-200'
           ]"
         >
           <Icon :icon="tab.icon" class="h-4 w-4" />
@@ -146,10 +146,10 @@ onUnmounted(() => {
             <div
               class="relative flex h-10 w-full items-center justify-center overflow-hidden rounded-xl border border-neutral-200 transition-all hover:shadow-md dark:border-neutral-700"
               :class="[
-                isCustomColor ? 'border-2' : 'border border-neutral-200 dark:border-neutral-700',
+                isCustomColor ? 'border-2' : 'border border-neutral-200 dark:border-neutral-700'
               ]"
               :style="{
-                borderColor: settingsStore.primaryColor,
+                borderColor: settingsStore.primaryColor
               }"
             >
               <!-- Background Gradient (only show when custom color is NOT selected) -->
@@ -401,7 +401,7 @@ onUnmounted(() => {
                   <button
                     v-for="mode in [
                       { value: 'static', label: '静态' },
-                      { value: 'fixed', label: '固定' },
+                      { value: 'fixed', label: '固定' }
                     ]"
                     :key="mode.value"
                     @click="settingsStore.setFooterLayout(mode.value as 'static' | 'fixed')"
@@ -429,7 +429,7 @@ onUnmounted(() => {
                   <button
                     v-for="mode in [
                       { value: 'normal', label: '普通' },
-                      { value: 'centered', label: '居中' },
+                      { value: 'centered', label: '居中' }
                     ]"
                     :key="mode.value"
                     @click="settingsStore.setFooterContentMode(mode.value as 'normal' | 'centered')"
@@ -634,15 +634,15 @@ onUnmounted(() => {
 </template>
 
 <style scoped>
-.bg-klein-texture {
-  background-color: #002fa7;
-  background-image:
-    radial-gradient(at 0% 0%, hsla(222, 100%, 33%, 1) 0, transparent 50%),
-    radial-gradient(at 100% 100%, hsla(222, 100%, 15%, 1) 0, transparent 50%),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='100%25'%3E%3Cdefs%3E%3Cpattern id='pattern' width='100' height='100' patternUnits='userSpaceOnUse'%3E%3Cpath d='M0 100 C 20 0 50 0 100 100 Z M0 100 C 20 0 50 0 100 100 Z M0 100 C 20 0 50 0 100 100 Z' fill='none' stroke='white' stroke-width='0.5' opacity='0.03'/%3E%3Cpath d='M0 50 Q 25 25 50 50 T 100 50' fill='none' stroke='white' stroke-width='0.5' opacity='0.03'/%3E%3Cpath d='M0 25 Q 25 0 50 25 T 100 25' fill='none' stroke='white' stroke-width='0.5' opacity='0.03'/%3E%3Cpath d='M0 75 Q 25 50 50 75 T 100 75' fill='none' stroke='white' stroke-width='0.5' opacity='0.03'/%3E%3C/pattern%3E%3C/defs%3E%3Crect width='100%25' height='100%25' fill='url(%23pattern)'/%3E%3C/svg%3E");
-  background-size:
-    100% 100%,
-    100% 100%,
-    200px 200px;
-}
+  .bg-klein-texture {
+    background-color: #002fa7;
+    background-image:
+      radial-gradient(at 0% 0%, hsla(222, 100%, 33%, 1) 0, transparent 50%),
+      radial-gradient(at 100% 100%, hsla(222, 100%, 15%, 1) 0, transparent 50%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='100%25'%3E%3Cdefs%3E%3Cpattern id='pattern' width='100' height='100' patternUnits='userSpaceOnUse'%3E%3Cpath d='M0 100 C 20 0 50 0 100 100 Z M0 100 C 20 0 50 0 100 100 Z M0 100 C 20 0 50 0 100 100 Z' fill='none' stroke='white' stroke-width='0.5' opacity='0.03'/%3E%3Cpath d='M0 50 Q 25 25 50 50 T 100 50' fill='none' stroke='white' stroke-width='0.5' opacity='0.03'/%3E%3Cpath d='M0 25 Q 25 0 50 25 T 100 25' fill='none' stroke='white' stroke-width='0.5' opacity='0.03'/%3E%3Cpath d='M0 75 Q 25 50 50 75 T 100 75' fill='none' stroke='white' stroke-width='0.5' opacity='0.03'/%3E%3C/pattern%3E%3C/defs%3E%3Crect width='100%25' height='100%25' fill='url(%23pattern)'/%3E%3C/svg%3E");
+    background-size:
+      100% 100%,
+      100% 100%,
+      200px 200px;
+  }
 </style>

@@ -1,218 +1,218 @@
 <script setup lang="ts">
-import { useSettingsStore } from '@/stores/settings'
-import { Icon } from '@iconify/vue'
-import { computed, inject, provide, ref, watch, type Ref } from 'vue'
-import { useRoute, useRouter, type RouteRecordRaw } from 'vue-router'
+  import { useSettingsStore } from '@/stores/settings'
+  import { Icon } from '@iconify/vue'
+  import { computed, inject, provide, ref, watch, type Ref } from 'vue'
+  import { useRoute, useRouter, type RouteRecordRaw } from 'vue-router'
 
-const props = defineProps<{
-  item: RouteRecordRaw
-  basePath: string
-  isCollapsed?: boolean
-  level?: number
-}>()
+  const props = defineProps<{
+    item: RouteRecordRaw
+    basePath: string
+    isCollapsed?: boolean
+    level?: number
+  }>()
 
-const currentLevel = computed(() => props.level || 0)
+  const currentLevel = computed(() => props.level || 0)
 
-const route = useRoute()
-const router = useRouter()
-const settingsStore = useSettingsStore()
-const isOpen = ref(false)
-const showFloatingMenu = ref(false)
-const floatingMenuRef = ref<HTMLElement | null>(null)
-const floatingMenuTimeout = ref<ReturnType<typeof setTimeout> | null>(null)
+  const route = useRoute()
+  const router = useRouter()
+  const settingsStore = useSettingsStore()
+  const isOpen = ref(false)
+  const showFloatingMenu = ref(false)
+  const floatingMenuRef = ref<HTMLElement | null>(null)
+  const floatingMenuTimeout = ref<ReturnType<typeof setTimeout> | null>(null)
 
-// Accordion Context
-const parentAccordion = inject<{
-  currentOpenChild: Ref<string>
-  setOpenChild: (path: string) => void
-} | null>('accordion-context', null)
+  // Accordion Context
+  const parentAccordion = inject<{
+    currentOpenChild: Ref<string>
+    setOpenChild: (path: string) => void
+  } | null>('accordion-context', null)
 
-const myOpenChild = ref<string>('')
-provide('accordion-context', {
-  currentOpenChild: myOpenChild,
-  setOpenChild: (path: string) => {
-    myOpenChild.value = path
-  },
-})
-
-const hasChildren = computed(() => {
-  const showingChildren = props.item.children?.filter((item) => !item.meta?.hidden)
-  return showingChildren && showingChildren.length > 0
-})
-
-const textClasses = computed(() => {
-  if (isActive.value) {
-    return settingsStore.menuStyle === 'white'
-      ? 'text-primary font-semibold'
-      : 'text-white font-semibold'
-  }
-  switch (settingsStore.menuStyle) {
-    case 'white':
-      return 'text-neutral-600 hover:text-primary'
-    case 'klein':
-      return 'text-blue-200 hover:text-white'
-    case 'fantasy':
-      return 'text-purple-200 hover:text-white'
-    case 'dark':
-    default:
-      return 'text-neutral-400 hover:text-white'
-  }
-})
-
-const hoverBgClasses = computed(() => {
-  if (isActive.value) {
-    return settingsStore.menuStyle === 'white'
-      ? 'bg-primary/10 text-primary'
-      : 'bg-primary/80 shadow-md shadow-primary/20'
-  }
-  switch (settingsStore.menuStyle) {
-    case 'white':
-      return 'group-hover:bg-primary/5'
-    case 'klein':
-      return 'group-hover:bg-white/10'
-    case 'fantasy':
-      return 'group-hover:bg-white/10'
-    case 'dark':
-    default:
-      return 'group-hover:bg-primary/10' // Use primary theme color with opacity instead of hardcoded neutral-800
-  }
-})
-
-const iconClasses = computed(() => {
-  if (isActive.value) {
-    return settingsStore.menuStyle === 'white' ? 'text-primary' : 'text-white'
-  }
-  switch (settingsStore.menuStyle) {
-    case 'white':
-      return 'text-neutral-400 group-hover:text-primary'
-    case 'klein':
-      return 'text-blue-300 group-hover:text-white'
-    case 'fantasy':
-      return 'text-purple-300 group-hover:text-white'
-    case 'dark':
-    default:
-      return 'text-neutral-500 group-hover:text-white'
-  }
-})
-
-const floatingMenuClasses = computed(() => {
-  switch (settingsStore.menuStyle) {
-    case 'white':
-      return 'bg-white border-neutral-100 shadow-xl'
-    case 'klein':
-      return 'bg-[#002FA7] border-blue-800/50 shadow-xl'
-    case 'fantasy':
-      return 'bg-neutral-900 border-purple-800/30 shadow-xl'
-    case 'dark':
-    default:
-      return 'bg-neutral-800 border-neutral-700 shadow-xl'
-  }
-})
-
-const floatingTitleClasses = computed(() => {
-  switch (settingsStore.menuStyle) {
-    case 'white':
-      return 'border-neutral-100 text-neutral-500'
-    case 'klein':
-      return 'border-blue-800/50 text-blue-200'
-    case 'fantasy':
-      return 'border-purple-800/30 text-purple-200'
-    case 'dark':
-    default:
-      return 'border-neutral-700 text-neutral-400'
-  }
-})
-
-const resolvePath = (routePath: string) => {
-  // If routePath is absolute (starts with /), use it directly
-  if (routePath.startsWith('/')) {
-    return routePath
-  }
-  // Otherwise append to basePath
-  if (props.basePath === '/') return `/${routePath}`
-  return `${props.basePath}/${routePath}`
-}
-
-const isActive = computed(() => {
-  const fullPath = resolvePath(props.item.path)
-
-  // 1. Exact match
-  if (route.path === fullPath) return true
-
-  // 2. Starts with path/ (but exclude root '/')
-  if (fullPath !== '/' && route.path.startsWith(fullPath + '/')) return true
-
-  // 3. Special handling for root path '/'
-  if (fullPath === '/') {
-    // Check if current route is a child of this root item
-    if (props.item.children) {
-      return props.item.children.some((child) => {
-        const childFullPath = resolvePath(child.path)
-        return route.path === childFullPath || route.path.startsWith(childFullPath + '/')
-      })
+  const myOpenChild = ref<string>('')
+  provide('accordion-context', {
+    currentOpenChild: myOpenChild,
+    setOpenChild: (path: string) => {
+      myOpenChild.value = path
     }
+  })
+
+  const hasChildren = computed(() => {
+    const showingChildren = props.item.children?.filter((item) => !item.meta?.hidden)
+    return showingChildren && showingChildren.length > 0
+  })
+
+  const textClasses = computed(() => {
+    if (isActive.value) {
+      return settingsStore.menuStyle === 'white'
+        ? 'text-primary font-semibold'
+        : 'text-white font-semibold'
+    }
+    switch (settingsStore.menuStyle) {
+      case 'white':
+        return 'text-neutral-600 hover:text-primary'
+      case 'klein':
+        return 'text-blue-200 hover:text-white'
+      case 'fantasy':
+        return 'text-purple-200 hover:text-white'
+      case 'dark':
+      default:
+        return 'text-neutral-400 hover:text-white'
+    }
+  })
+
+  const hoverBgClasses = computed(() => {
+    if (isActive.value) {
+      return settingsStore.menuStyle === 'white'
+        ? 'bg-primary/10 text-primary'
+        : 'bg-primary/80 shadow-md shadow-primary/20'
+    }
+    switch (settingsStore.menuStyle) {
+      case 'white':
+        return 'group-hover:bg-primary/5'
+      case 'klein':
+        return 'group-hover:bg-white/10'
+      case 'fantasy':
+        return 'group-hover:bg-white/10'
+      case 'dark':
+      default:
+        return 'group-hover:bg-primary/10' // Use primary theme color with opacity instead of hardcoded neutral-800
+    }
+  })
+
+  const iconClasses = computed(() => {
+    if (isActive.value) {
+      return settingsStore.menuStyle === 'white' ? 'text-primary' : 'text-white'
+    }
+    switch (settingsStore.menuStyle) {
+      case 'white':
+        return 'text-neutral-400 group-hover:text-primary'
+      case 'klein':
+        return 'text-blue-300 group-hover:text-white'
+      case 'fantasy':
+        return 'text-purple-300 group-hover:text-white'
+      case 'dark':
+      default:
+        return 'text-neutral-500 group-hover:text-white'
+    }
+  })
+
+  const floatingMenuClasses = computed(() => {
+    switch (settingsStore.menuStyle) {
+      case 'white':
+        return 'bg-white border-neutral-100 shadow-xl'
+      case 'klein':
+        return 'bg-[#002FA7] border-blue-800/50 shadow-xl'
+      case 'fantasy':
+        return 'bg-neutral-900 border-purple-800/30 shadow-xl'
+      case 'dark':
+      default:
+        return 'bg-neutral-800 border-neutral-700 shadow-xl'
+    }
+  })
+
+  const floatingTitleClasses = computed(() => {
+    switch (settingsStore.menuStyle) {
+      case 'white':
+        return 'border-neutral-100 text-neutral-500'
+      case 'klein':
+        return 'border-blue-800/50 text-blue-200'
+      case 'fantasy':
+        return 'border-purple-800/30 text-purple-200'
+      case 'dark':
+      default:
+        return 'border-neutral-700 text-neutral-400'
+    }
+  })
+
+  const resolvePath = (routePath: string) => {
+    // If routePath is absolute (starts with /), use it directly
+    if (routePath.startsWith('/')) {
+      return routePath
+    }
+    // Otherwise append to basePath
+    if (props.basePath === '/') return `/${routePath}`
+    return `${props.basePath}/${routePath}`
   }
 
-  return false
-})
+  const isActive = computed(() => {
+    const fullPath = resolvePath(props.item.path)
 
-// Auto open if active
-watch(
-  () => [isActive.value, settingsStore.sidebarCollapsed],
-  ([active, collapsed]) => {
-    if (active && !collapsed) {
-      isOpen.value = true
-      if (settingsStore.sidebarAccordion && parentAccordion) {
-        parentAccordion.setOpenChild(resolvePath(props.item.path))
+    // 1. Exact match
+    if (route.path === fullPath) return true
+
+    // 2. Starts with path/ (but exclude root '/')
+    if (fullPath !== '/' && route.path.startsWith(fullPath + '/')) return true
+
+    // 3. Special handling for root path '/'
+    if (fullPath === '/') {
+      // Check if current route is a child of this root item
+      if (props.item.children) {
+        return props.item.children.some((child) => {
+          const childFullPath = resolvePath(child.path)
+          return route.path === childFullPath || route.path.startsWith(childFullPath + '/')
+        })
       }
     }
-  },
-  { immediate: true },
-)
 
-// Watch parent accordion state to close siblings
-if (parentAccordion) {
+    return false
+  })
+
+  // Auto open if active
   watch(
-    () => parentAccordion.currentOpenChild.value,
-    (newPath) => {
-      const myPath = resolvePath(props.item.path)
-      if (settingsStore.sidebarAccordion && newPath !== myPath && isOpen.value) {
-        isOpen.value = false
+    () => [isActive.value, settingsStore.sidebarCollapsed],
+    ([active, collapsed]) => {
+      if (active && !collapsed) {
+        isOpen.value = true
+        if (settingsStore.sidebarAccordion && parentAccordion) {
+          parentAccordion.setOpenChild(resolvePath(props.item.path))
+        }
       }
     },
+    { immediate: true }
   )
-}
 
-const toggleOpen = () => {
-  if (settingsStore.sidebarCollapsed) return
-  isOpen.value = !isOpen.value
-
-  if (isOpen.value && settingsStore.sidebarAccordion && parentAccordion) {
-    parentAccordion.setOpenChild(resolvePath(props.item.path))
+  // Watch parent accordion state to close siblings
+  if (parentAccordion) {
+    watch(
+      () => parentAccordion.currentOpenChild.value,
+      (newPath) => {
+        const myPath = resolvePath(props.item.path)
+        if (settingsStore.sidebarAccordion && newPath !== myPath && isOpen.value) {
+          isOpen.value = false
+        }
+      }
+    )
   }
-}
 
-const handleMouseEnter = () => {
-  if (!settingsStore.sidebarCollapsed || !hasChildren.value) return
-  if (floatingMenuTimeout.value) {
-    clearTimeout(floatingMenuTimeout.value)
-    floatingMenuTimeout.value = null
+  const toggleOpen = () => {
+    if (settingsStore.sidebarCollapsed) return
+    isOpen.value = !isOpen.value
+
+    if (isOpen.value && settingsStore.sidebarAccordion && parentAccordion) {
+      parentAccordion.setOpenChild(resolvePath(props.item.path))
+    }
   }
-  showFloatingMenu.value = true
-}
 
-const handleMouseLeave = () => {
-  if (!settingsStore.sidebarCollapsed || !hasChildren.value) return
-  floatingMenuTimeout.value = window.setTimeout(() => {
+  const handleMouseEnter = () => {
+    if (!settingsStore.sidebarCollapsed || !hasChildren.value) return
+    if (floatingMenuTimeout.value) {
+      clearTimeout(floatingMenuTimeout.value)
+      floatingMenuTimeout.value = null
+    }
+    showFloatingMenu.value = true
+  }
+
+  const handleMouseLeave = () => {
+    if (!settingsStore.sidebarCollapsed || !hasChildren.value) return
+    floatingMenuTimeout.value = window.setTimeout(() => {
+      showFloatingMenu.value = false
+    }, 100)
+  }
+
+  const handleFloatingItemClick = (path: string) => {
     showFloatingMenu.value = false
-  }, 100)
-}
-
-const handleFloatingItemClick = (path: string) => {
-  showFloatingMenu.value = false
-  const fullPath = resolvePath(path)
-  router.push(fullPath)
-}
+    const fullPath = resolvePath(path)
+    router.push(fullPath)
+  }
 </script>
 
 <template>
@@ -332,7 +332,7 @@ const handleFloatingItemClick = (path: string) => {
                 : 'text-white font-semibold'
               : settingsStore.menuStyle === 'white'
                 ? 'text-neutral-600 hover:text-primary'
-                : 'text-neutral-300 hover:text-white',
+                : 'text-neutral-300 hover:text-white'
           ]"
         >
           <!-- Background Layer -->
@@ -378,18 +378,18 @@ const handleFloatingItemClick = (path: string) => {
 </template>
 
 <style scoped>
-@keyframes floatIn {
-  from {
-    opacity: 0;
-    transform: scale(0.95) translateX(-10px);
+  @keyframes floatIn {
+    from {
+      opacity: 0;
+      transform: scale(0.95) translateX(-10px);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1) translateX(0);
+    }
   }
-  to {
-    opacity: 1;
-    transform: scale(1) translateX(0);
-  }
-}
 
-.animate-float-in {
-  animation: floatIn 0.2s ease-out forwards;
-}
+  .animate-float-in {
+    animation: floatIn 0.2s ease-out forwards;
+  }
 </style>

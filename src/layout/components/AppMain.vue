@@ -1,18 +1,18 @@
 <script setup lang="ts">
-import { useSettingsStore } from '@/stores/settings'
-import { useTagsViewStore } from '@/stores/tagsView'
-import { computed } from 'vue'
-import { useRoute } from 'vue-router'
-import Footer from './Footer/index.vue'
+  import { useSettingsStore } from '@/stores/settings'
+  import { useTagsViewStore } from '@/stores/tagsView'
+  import { computed } from 'vue'
+  import { useRoute } from 'vue-router'
+  import Footer from './Footer/index.vue'
 
-const route = useRoute()
-const tagsViewStore = useTagsViewStore()
-const settingsStore = useSettingsStore()
+  const route = useRoute()
+  const tagsViewStore = useTagsViewStore()
+  const settingsStore = useSettingsStore()
 
-const cachedViews = computed(() => tagsViewStore.cachedViews)
-const key = computed(() => route.path)
+  const cachedViews = computed(() => tagsViewStore.cachedViews)
+  const key = computed(() => route.path)
 
-const transitionName = computed(() => settingsStore.pageTransition || 'fade')
+  const transitionName = computed(() => settingsStore.pageTransition || 'fade')
 </script>
 
 <template>
@@ -45,52 +45,52 @@ const transitionName = computed(() => settingsStore.pageTransition || 'fade')
 </template>
 
 <style scoped>
-/* Page transition animations */
-.fade-enter-active,
-.fade-leave-active {
-  transition: opacity 0.3s ease;
-}
-.fade-enter-from,
-.fade-leave-to {
-  opacity: 0;
-}
+  /* Page transition animations */
+  .fade-enter-active,
+  .fade-leave-active {
+    transition: opacity 0.3s ease;
+  }
+  .fade-enter-from,
+  .fade-leave-to {
+    opacity: 0;
+  }
 
-.slide-right-enter-active,
-.slide-right-leave-active {
-  transition: all 0.3s ease;
-}
-.slide-right-enter-from {
-  opacity: 0;
-  transform: translateX(-20px);
-}
-.slide-right-leave-to {
-  opacity: 0;
-  transform: translateX(20px);
-}
+  .slide-right-enter-active,
+  .slide-right-leave-active {
+    transition: all 0.3s ease;
+  }
+  .slide-right-enter-from {
+    opacity: 0;
+    transform: translateX(-20px);
+  }
+  .slide-right-leave-to {
+    opacity: 0;
+    transform: translateX(20px);
+  }
 
-.slide-up-enter-active,
-.slide-up-leave-active {
-  transition: all 0.3s ease;
-}
-.slide-up-enter-from {
-  opacity: 0;
-  transform: translateY(20px);
-}
-.slide-up-leave-to {
-  opacity: 0;
-  transform: translateY(-20px);
-}
+  .slide-up-enter-active,
+  .slide-up-leave-active {
+    transition: all 0.3s ease;
+  }
+  .slide-up-enter-from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  .slide-up-leave-to {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
 
-.zoom-enter-active,
-.zoom-leave-active {
-  transition: all 0.3s ease;
-}
-.zoom-enter-from {
-  opacity: 0;
-  transform: scale(0.95);
-}
-.zoom-leave-to {
-  opacity: 0;
-  transform: scale(0.95);
-}
+  .zoom-enter-active,
+  .zoom-leave-active {
+    transition: all 0.3s ease;
+  }
+  .zoom-enter-from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  .zoom-leave-to {
+    opacity: 0;
+    transform: scale(0.95);
+  }
 </style>

@@ -1,104 +1,104 @@
 <script setup lang="ts">
-import { routes } from '@/router/routes'
-import { Icon } from '@iconify/vue'
-import { computed, onMounted, onUnmounted, ref } from 'vue'
-import { useRoute, useRouter, type RouteRecordRaw } from 'vue-router'
+  import { routes } from '@/router/routes'
+  import { Icon } from '@iconify/vue'
+  import { computed, onMounted, onUnmounted, ref } from 'vue'
+  import { useRoute, useRouter, type RouteRecordRaw } from 'vue-router'
 
-const route = useRoute()
-const router = useRouter()
+  const route = useRoute()
+  const router = useRouter()
 
-const menuRoutes = computed(() => routes.filter((r) => !r.meta?.hidden))
-const visibleRoutes = ref<RouteRecordRaw[]>([])
-const hiddenRoutes = ref<RouteRecordRaw[]>([])
-const containerRef = ref<HTMLElement | null>(null)
-// Store submenu position for hidden items: 'left' or 'right'
-const subMenuPositions = ref<Record<string, 'left' | 'right'>>({})
+  const menuRoutes = computed(() => routes.filter((r) => !r.meta?.hidden))
+  const visibleRoutes = ref<RouteRecordRaw[]>([])
+  const hiddenRoutes = ref<RouteRecordRaw[]>([])
+  const containerRef = ref<HTMLElement | null>(null)
+  // Store submenu position for hidden items: 'left' or 'right'
+  const subMenuPositions = ref<Record<string, 'left' | 'right'>>({})
 
-// Check available space for submenu
-const checkSubMenuPosition = (path: string, event: MouseEvent) => {
-  const target = event.currentTarget as HTMLElement
-  if (!target) return
+  // Check available space for submenu
+  const checkSubMenuPosition = (path: string, event: MouseEvent) => {
+    const target = event.currentTarget as HTMLElement
+    if (!target) return
 
-  const rect = target.getBoundingClientRect()
-  const submenuWidth = 224 // w-56 = 14rem = 224px
-  const windowWidth = window.innerWidth
+    const rect = target.getBoundingClientRect()
+    const submenuWidth = 224 // w-56 = 14rem = 224px
+    const windowWidth = window.innerWidth
 
-  // Default to right side
-  // Check if there is enough space on the right: rect.right + submenuWidth < windowWidth
-  if (rect.right + submenuWidth < windowWidth) {
-    subMenuPositions.value[path] = 'right'
-  } else {
-    subMenuPositions.value[path] = 'left'
-  }
-}
-
-// Calculate visible items based on container width
-const calculateVisibleItems = () => {
-  if (!containerRef.value) return
-
-  const containerWidth = containerRef.value.offsetWidth
-  // Approximate width per item (icon + text + padding) + extra buffer
-  // This is a simplified estimation. For pixel-perfect results, we'd need to measure rendered items.
-  // Assuming average item width ~120px and ellipsis menu ~60px
-  const itemWidth = 140
-  const ellipsisWidth = 60
-
-  const maxItems = Math.floor((containerWidth - ellipsisWidth) / itemWidth)
-
-  if (menuRoutes.value.length > maxItems) {
-    visibleRoutes.value = menuRoutes.value.slice(0, maxItems)
-    hiddenRoutes.value = menuRoutes.value.slice(maxItems)
-  } else {
-    visibleRoutes.value = menuRoutes.value
-    hiddenRoutes.value = []
-  }
-}
-
-// Re-calculate on resize
-let resizeObserver: ResizeObserver | null = null
-
-onMounted(() => {
-  calculateVisibleItems()
-  if (containerRef.value) {
-    resizeObserver = new ResizeObserver(() => {
-      calculateVisibleItems()
-    })
-    resizeObserver.observe(containerRef.value)
-  }
-})
-
-onUnmounted(() => {
-  if (resizeObserver) {
-    resizeObserver.disconnect()
-  }
-})
-
-const resolvePath = (basePath: string, routePath: string) => {
-  if (routePath.startsWith('/')) return routePath
-  if (basePath === '/') return `/${routePath}`
-  return `${basePath}/${routePath}`
-}
-
-const isActive = (item: RouteRecordRaw) => {
-  const path = item.path
-  if (path === '/') {
-    return route.path === '/' || route.path.startsWith('/dashboard')
-  }
-  return route.path.startsWith(path)
-}
-
-const handleItemClick = (item: RouteRecordRaw) => {
-  if (item.redirect) {
-    router.push(item.redirect as string)
-  } else if (item.children && item.children.length > 0) {
-    const child = item.children[0]
-    if (child) {
-      router.push(resolvePath(item.path, child.path))
+    // Default to right side
+    // Check if there is enough space on the right: rect.right + submenuWidth < windowWidth
+    if (rect.right + submenuWidth < windowWidth) {
+      subMenuPositions.value[path] = 'right'
+    } else {
+      subMenuPositions.value[path] = 'left'
     }
-  } else {
-    router.push(item.path)
   }
-}
+
+  // Calculate visible items based on container width
+  const calculateVisibleItems = () => {
+    if (!containerRef.value) return
+
+    const containerWidth = containerRef.value.offsetWidth
+    // Approximate width per item (icon + text + padding) + extra buffer
+    // This is a simplified estimation. For pixel-perfect results, we'd need to measure rendered items.
+    // Assuming average item width ~120px and ellipsis menu ~60px
+    const itemWidth = 140
+    const ellipsisWidth = 60
+
+    const maxItems = Math.floor((containerWidth - ellipsisWidth) / itemWidth)
+
+    if (menuRoutes.value.length > maxItems) {
+      visibleRoutes.value = menuRoutes.value.slice(0, maxItems)
+      hiddenRoutes.value = menuRoutes.value.slice(maxItems)
+    } else {
+      visibleRoutes.value = menuRoutes.value
+      hiddenRoutes.value = []
+    }
+  }
+
+  // Re-calculate on resize
+  let resizeObserver: ResizeObserver | null = null
+
+  onMounted(() => {
+    calculateVisibleItems()
+    if (containerRef.value) {
+      resizeObserver = new ResizeObserver(() => {
+        calculateVisibleItems()
+      })
+      resizeObserver.observe(containerRef.value)
+    }
+  })
+
+  onUnmounted(() => {
+    if (resizeObserver) {
+      resizeObserver.disconnect()
+    }
+  })
+
+  const resolvePath = (basePath: string, routePath: string) => {
+    if (routePath.startsWith('/')) return routePath
+    if (basePath === '/') return `/${routePath}`
+    return `${basePath}/${routePath}`
+  }
+
+  const isActive = (item: RouteRecordRaw) => {
+    const path = item.path
+    if (path === '/') {
+      return route.path === '/' || route.path.startsWith('/dashboard')
+    }
+    return route.path.startsWith(path)
+  }
+
+  const handleItemClick = (item: RouteRecordRaw) => {
+    if (item.redirect) {
+      router.push(item.redirect as string)
+    } else if (item.children && item.children.length > 0) {
+      const child = item.children[0]
+      if (child) {
+        router.push(resolvePath(item.path, child.path))
+      }
+    } else {
+      router.push(item.path)
+    }
+  }
 </script>
 
 <template>
@@ -220,7 +220,7 @@ const handleItemClick = (item: RouteRecordRaw) => {
               :class="[
                 subMenuPositions[item.path] === 'right'
                   ? 'left-full ml-1 animate-fade-in-left before:-left-2'
-                  : 'right-full mr-1 animate-fade-in-right before:-right-2',
+                  : 'right-full mr-1 animate-fade-in-right before:-right-2'
               ]"
             >
               <template v-for="child in item.children" :key="child.path">
@@ -252,7 +252,7 @@ const handleItemClick = (item: RouteRecordRaw) => {
                     :class="[
                       subMenuPositions[resolvePath(item.path, child.path)] === 'right'
                         ? 'left-full ml-1 animate-fade-in-left before:-left-2'
-                        : 'right-full mr-1 animate-fade-in-right before:-right-2',
+                        : 'right-full mr-1 animate-fade-in-right before:-right-2'
                     ]"
                   >
                     <router-link
@@ -281,5 +281,5 @@ const handleItemClick = (item: RouteRecordRaw) => {
 </template>
 
 <style scoped>
-/* TopMenu-specific scoped styles only */
+  /* TopMenu-specific scoped styles only */
 </style>

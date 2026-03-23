@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import { useSettingsStore } from '@/stores/settings'
-import AppMain from './components/AppMain.vue'
-import Navbar from './components/Navbar.vue'
-import Settings from './components/Settings/index.vue'
-import Sidebar from './components/Sidebar/index.vue'
-import TagsView from './components/TagsView/index.vue'
+  import { useSettingsStore } from '@/stores/settings'
+  import AppMain from './components/AppMain.vue'
+  import Navbar from './components/Navbar.vue'
+  import Settings from './components/Settings/index.vue'
+  import Sidebar from './components/Sidebar/index.vue'
+  import TagsView from './components/TagsView/index.vue'
 
-const settingsStore = useSettingsStore()
+  const settingsStore = useSettingsStore()
 </script>
 
 <template>

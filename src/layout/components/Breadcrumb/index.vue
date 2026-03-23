@@ -1,70 +1,70 @@
 <script setup lang="ts">
-import { useSettingsStore } from '@/stores/settings'
-import { Icon } from '@iconify/vue'
-import { ref, watch } from 'vue'
-import { useRoute, useRouter, type RouteLocationMatched } from 'vue-router'
+  import { useSettingsStore } from '@/stores/settings'
+  import { Icon } from '@iconify/vue'
+  import { ref, watch } from 'vue'
+  import { useRoute, useRouter, type RouteLocationMatched } from 'vue-router'
 
-const route = useRoute()
-const router = useRouter()
-const settingsStore = useSettingsStore()
+  const route = useRoute()
+  const router = useRouter()
+  const settingsStore = useSettingsStore()
 
-const levelList = ref<RouteLocationMatched[]>([])
+  const levelList = ref<RouteLocationMatched[]>([])
 
-function getBreadcrumb() {
-  // only show routes with meta.title
-  const matched = route.matched.filter((item) => item.meta && item.meta.title)
-  const first = matched[0]
+  function getBreadcrumb() {
+    // only show routes with meta.title
+    const matched = route.matched.filter((item) => item.meta && item.meta.title)
+    const first = matched[0]
 
-  if (first && !isDashboard(first)) {
-    // Check if the current route is actually under a layout
-    // We don't want to show Dashboard if it's a completely independent route
-    // But for normal nested routes under Layout, it's common practice to have Home/Dashboard as root
-    // matched = [
-    //   { path: '/dashboard', meta: { title: 'Dashboard' } } as unknown as RouteLocationMatched,
-    // ].concat(matched)
+    if (first && !isDashboard(first)) {
+      // Check if the current route is actually under a layout
+      // We don't want to show Dashboard if it's a completely independent route
+      // But for normal nested routes under Layout, it's common practice to have Home/Dashboard as root
+      // matched = [
+      //   { path: '/dashboard', meta: { title: 'Dashboard' } } as unknown as RouteLocationMatched,
+      // ].concat(matched)
+    }
+
+    levelList.value = matched.filter(
+      (item) => item.meta && item.meta.title && item.meta.breadcrumb !== false
+    )
   }
 
-  levelList.value = matched.filter(
-    (item) => item.meta && item.meta.title && item.meta.breadcrumb !== false,
+  function isDashboard(route: RouteLocationMatched) {
+    const name = route && route.name
+    if (!name) {
+      return false
+    }
+    return name.toString().trim().toLocaleLowerCase() === 'dashboard'.toLocaleLowerCase()
+  }
+
+  function resolvePath(basePath: string, routePath: string) {
+    if (routePath.startsWith('/')) return routePath
+    if (basePath === '/') return `/${routePath}`
+    // remove trailing slash from basePath if exists
+    const cleanBasePath = basePath.endsWith('/') ? basePath.slice(0, -1) : basePath
+    // remove leading slash from routePath if exists
+    const cleanRoutePath = routePath.startsWith('/') ? routePath.slice(1) : routePath
+    return `${cleanBasePath}/${cleanRoutePath}`
+  }
+
+  function handleLink(item: RouteLocationMatched | { path: string; redirect?: string }) {
+    const { redirect, path } = item
+    if (redirect) {
+      router.push(redirect as string)
+      return
+    }
+    router.push(path)
+  }
+
+  watch(
+    () => route.path,
+    () => {
+      getBreadcrumb()
+    },
+    {
+      immediate: true
+    }
   )
-}
-
-function isDashboard(route: RouteLocationMatched) {
-  const name = route && route.name
-  if (!name) {
-    return false
-  }
-  return name.toString().trim().toLocaleLowerCase() === 'dashboard'.toLocaleLowerCase()
-}
-
-function resolvePath(basePath: string, routePath: string) {
-  if (routePath.startsWith('/')) return routePath
-  if (basePath === '/') return `/${routePath}`
-  // remove trailing slash from basePath if exists
-  const cleanBasePath = basePath.endsWith('/') ? basePath.slice(0, -1) : basePath
-  // remove leading slash from routePath if exists
-  const cleanRoutePath = routePath.startsWith('/') ? routePath.slice(1) : routePath
-  return `${cleanBasePath}/${cleanRoutePath}`
-}
-
-function handleLink(item: RouteLocationMatched | { path: string; redirect?: string }) {
-  const { redirect, path } = item
-  if (redirect) {
-    router.push(redirect as string)
-    return
-  }
-  router.push(path)
-}
-
-watch(
-  () => route.path,
-  () => {
-    getBreadcrumb()
-  },
-  {
-    immediate: true,
-  },
-)
 </script>
 
 <template>
@@ -75,7 +75,7 @@ watch(
         :key="item.path"
         class="flex items-center relative"
         :class="{
-          group: settingsStore.showBreadcrumb && item.children && item.children.length > 0,
+          group: settingsStore.showBreadcrumb && item.children && item.children.length > 0
         }"
       >
         <!-- Separator -->
@@ -138,22 +138,22 @@ watch(
 </template>
 
 <style scoped>
-.breadcrumb-enter-active,
-.breadcrumb-leave-active {
-  transition: all 0.3s;
-}
+  .breadcrumb-enter-active,
+  .breadcrumb-leave-active {
+    transition: all 0.3s;
+  }
 
-.breadcrumb-enter-from,
-.breadcrumb-leave-active {
-  opacity: 0;
-  transform: translateX(10px);
-}
+  .breadcrumb-enter-from,
+  .breadcrumb-leave-active {
+    opacity: 0;
+    transform: translateX(10px);
+  }
 
-.breadcrumb-move {
-  transition: all 0.3s;
-}
+  .breadcrumb-move {
+    transition: all 0.3s;
+  }
 
-.breadcrumb-leave-active {
-  position: absolute;
-}
+  .breadcrumb-leave-active {
+    position: absolute;
+  }
 </style>

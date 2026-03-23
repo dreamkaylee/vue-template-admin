@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { useSettingsStore } from '@/stores/settings'
+  import { useSettingsStore } from '@/stores/settings'
 
-const settingsStore = useSettingsStore()
-const currentYear = new Date().getFullYear()
+  const settingsStore = useSettingsStore()
+  const currentYear = new Date().getFullYear()
 </script>
 
 <template>
@@ -10,7 +10,7 @@ const currentYear = new Date().getFullYear()
     class="flex h-12 w-full shrink-0 items-center border-t border-neutral-100 bg-white/80 px-6 backdrop-blur-sm transition-all dark:border-neutral-800 dark:bg-neutral-900/80"
     :class="[
       settingsStore.footerLayout === 'fixed' ? 'shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)]' : '',
-      settingsStore.footerContentMode === 'centered' ? 'justify-center' : 'justify-between',
+      settingsStore.footerContentMode === 'centered' ? 'justify-center' : 'justify-between'
     ]"
   >
     <div class="flex items-center gap-2">
