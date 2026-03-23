@@ -172,36 +172,36 @@
 <template>
   <div
     class="min-h-screen relative overflow-hidden transition-colors duration-500"
-    :style="{ background: 'var(--bg-primary)' }"
+    style="background: var(--login-bg)"
   >
     <!-- Animated background -->
-    <div class="absolute inset-0 grid-bg opacity-30"></div>
+    <div class="absolute inset-0 login-grid-bg opacity-30"></div>
     <ParticleField />
 
     <!-- Floating orbs -->
     <div
-      class="absolute top-20 left-10 w-72 h-72 rounded-full blur-3xl opacity-20 animate-float"
-      :style="{ background: 'var(--color-primary)' }"
+      class="absolute top-20 left-10 w-72 h-72 rounded-full blur-3xl opacity-20 animate-login-float"
+      style="background: var(--color-primary)"
     ></div>
     <div
-      class="absolute bottom-20 right-10 w-96 h-96 rounded-full blur-3xl opacity-15 animate-float"
+      class="absolute bottom-20 right-10 w-96 h-96 rounded-full blur-3xl opacity-15 animate-login-float"
       :style="{ background: 'var(--color-accent)', animationDelay: '-3s' }"
     ></div>
     <div
-      class="absolute top-1/2 left-1/3 w-48 h-48 rounded-full blur-2xl opacity-10 animate-float"
+      class="absolute top-1/2 left-1/3 w-48 h-48 rounded-full blur-2xl opacity-10 animate-login-float"
       :style="{ background: 'var(--color-primary-light)', animationDelay: '-1.5s' }"
     ></div>
 
     <!-- Theme toggle -->
     <button
       @click="settingsStore.toggleTheme()"
-      class="fixed top-6 right-6 z-50 w-12 h-12 rounded-xl glass flex items-center justify-center cursor-pointer transition-all duration-300 hover:scale-110 hover:shadow-lg group"
+      class="fixed top-6 right-6 z-50 w-12 h-12 rounded-xl login-glass flex items-center justify-center cursor-pointer transition-all duration-300 hover:scale-110 hover:shadow-lg group"
       :title="settingsStore.theme === 'dark' ? '切换到亮色模式' : '切换到暗色模式'"
     >
       <svg
         v-if="settingsStore.theme === 'dark'"
         class="w-5 h-5 transition-transform duration-300 group-hover:rotate-90"
-        :style="{ color: 'var(--color-warning)' }"
+        style="color: var(--color-warning)"
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"
@@ -222,7 +222,7 @@
       <svg
         v-else
         class="w-5 h-5 transition-transform duration-300 group-hover:-rotate-12"
-        :style="{ color: 'var(--color-primary)' }"
+        style="color: var(--color-primary)"
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"
@@ -236,17 +236,15 @@
 
     <!-- Main content -->
     <div class="relative z-10 h-screen flex items-center justify-center px-4 overflow-hidden">
-      <div class="w-full max-w-md animate-slide-up">
+      <div class="w-full max-w-md animate-login-slide-up">
         <!-- Logo -->
-        <div class="text-center mb-4">
+        <div class="text-center mb-5">
           <div
-            class="inline-flex items-center justify-center w-12 h-12 rounded-2xl mb-3 animate-pulse-glow"
-            :style="{
-              background: 'linear-gradient(135deg, var(--color-primary), var(--color-accent))'
-            }"
+            class="inline-flex items-center justify-center w-14 h-14 rounded-2xl mb-3 animate-login-pulse-glow"
+            style="background: linear-gradient(135deg, var(--color-primary), var(--color-accent))"
           >
             <svg
-              class="w-6 h-6 text-white"
+              class="w-7 h-7 text-white"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
@@ -259,90 +257,65 @@
               <path d="M2 12l10 5 10-5" />
             </svg>
           </div>
-          <h1 class="text-xl font-bold tracking-tight" :style="{ color: 'var(--text-primary)' }">
+          <h1 class="text-xl font-bold tracking-tight" style="color: var(--login-text)">
             Welcome to NexAuth
           </h1>
-          <p class="text-sm mt-1" :style="{ color: 'var(--text-muted)' }">
+          <p class="text-sm mt-1.5" style="color: var(--login-text-muted)">
             {{ formMode === 'forgot' ? '重置您的密码' : isLogin ? '登录以继续' : '创建您的账号' }}
           </p>
         </div>
 
         <!-- Login / Register Toggle -->
-        <div
-          v-if="formMode !== 'forgot'"
-          class="flex gap-1 p-1 rounded-xl mb-3"
-          :style="{ background: 'var(--bg-input)' }"
-        >
+        <div v-if="formMode !== 'forgot'" class="login-tabs mb-4">
           <button
             @click="switchMode('login')"
-            class="flex-1 py-2.5 rounded-lg text-sm font-semibold transition-all duration-300 cursor-pointer"
-            :style="
-              isLogin
-                ? {
-                    background: 'var(--bg-card)',
-                    color: 'var(--color-primary)',
-                    boxShadow: '0 2px 12px var(--shadow-color)'
-                  }
-                : { color: 'var(--text-muted)' }
-            "
+            class="login-tabs__btn"
+            :class="{ 'login-tabs__btn--active': isLogin }"
           >
             登 录
           </button>
           <button
             @click="switchMode('register')"
-            class="flex-1 py-2.5 rounded-lg text-sm font-semibold transition-all duration-300 cursor-pointer"
-            :style="
-              !isLogin
-                ? {
-                    background: 'var(--bg-card)',
-                    color: 'var(--color-primary)',
-                    boxShadow: '0 2px 12px var(--shadow-color)'
-                  }
-                : { color: 'var(--text-muted)' }
-            "
+            class="login-tabs__btn"
+            :class="{ 'login-tabs__btn--active': !isLogin }"
           >
             注 册
           </button>
         </div>
 
         <!-- Card -->
-        <div class="rounded-2xl p-5 glass" style="box-shadow: 0 20px 60px var(--shadow-color)">
+        <div
+          class="login-glass rounded-2xl p-6"
+          style="box-shadow: 0 20px 60px color-mix(in srgb, var(--color-primary) 15%, transparent)"
+        >
           <!-- LOGIN MODE -->
           <template v-if="isLogin">
             <!-- Login Method Tabs -->
-            <div class="flex items-center gap-4 mb-4">
+            <div class="login-methods mb-5">
               <button
                 @click="loginMethod = 'password'"
-                class="relative pb-2 text-sm font-medium transition-colors duration-200 cursor-pointer"
-                :class="loginMethod === 'password' ? 'tab-active' : ''"
-                :style="{
-                  color: loginMethod === 'password' ? 'var(--color-primary)' : 'var(--text-muted)'
-                }"
+                class="login-methods__tab"
+                :class="{ 'login-methods__tab--active': loginMethod === 'password' }"
               >
                 密码登录
               </button>
+              <span class="login-methods__divider"></span>
               <button
                 @click="loginMethod = 'sms'"
-                class="relative pb-2 text-sm font-medium transition-colors duration-200 cursor-pointer"
-                :class="loginMethod === 'sms' ? 'tab-active' : ''"
-                :style="{
-                  color: loginMethod === 'sms' ? 'var(--color-primary)' : 'var(--text-muted)'
-                }"
+                class="login-methods__tab"
+                :class="{ 'login-methods__tab--active': loginMethod === 'sms' }"
               >
                 短信登录
               </button>
               <div class="flex-1"></div>
               <button
                 @click="loginMethod = 'qrcode'"
-                class="p-1.5 rounded-lg transition-all duration-200 cursor-pointer"
-                :title="'扫码登录'"
-                :style="{
-                  color: loginMethod === 'qrcode' ? 'var(--color-primary)' : 'var(--text-muted)',
-                  background: loginMethod === 'qrcode' ? 'var(--shadow-color)' : 'transparent'
-                }"
+                class="login-methods__icon-btn"
+                :class="{ 'login-methods__icon-btn--active': loginMethod === 'qrcode' }"
+                title="扫码登录"
               >
                 <svg
-                  class="w-5 h-5"
+                  class="w-[18px] h-[18px]"
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
@@ -360,15 +333,12 @@
               </button>
               <button
                 @click="loginMethod = 'otp'"
-                class="p-1.5 rounded-lg transition-all duration-200 cursor-pointer"
-                :title="'动态口令'"
-                :style="{
-                  color: loginMethod === 'otp' ? 'var(--color-primary)' : 'var(--text-muted)',
-                  background: loginMethod === 'otp' ? 'var(--shadow-color)' : 'transparent'
-                }"
+                class="login-methods__icon-btn"
+                :class="{ 'login-methods__icon-btn--active': loginMethod === 'otp' }"
+                title="动态口令"
               >
                 <svg
-                  class="w-5 h-5"
+                  class="w-[18px] h-[18px]"
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
@@ -416,29 +386,16 @@
             </Transition>
 
             <!-- Divider -->
-            <div class="flex items-center gap-3 my-3">
-              <div class="flex-1 h-px" :style="{ background: 'var(--border-color)' }"></div>
-              <span class="text-xs" :style="{ color: 'var(--text-muted)' }">其他方式登录</span>
-              <div class="flex-1 h-px" :style="{ background: 'var(--border-color)' }"></div>
+            <div class="login-divider">
+              <div class="login-divider__line"></div>
+              <span class="login-divider__text">其他方式登录</span>
+              <div class="login-divider__line"></div>
             </div>
 
             <!-- Social Icons -->
-            <div class="flex justify-center gap-3">
-              <button
-                v-for="s in socials"
-                :key="s.name"
-                class="w-10 h-10 rounded-full flex items-center justify-center cursor-pointer transition-all duration-300 hover:scale-110 hover:-translate-y-0.5"
-                :style="{
-                  background: 'var(--bg-input)',
-                  border: '1.5px solid var(--border-color)'
-                }"
-              >
-                <svg
-                  class="w-4 h-4"
-                  :style="{ color: s.color }"
-                  viewBox="0 0 24 24"
-                  fill="currentColor"
-                >
+            <div class="login-socials">
+              <button v-for="s in socials" :key="s.name" class="login-social-btn">
+                <svg :style="{ color: s.color }" viewBox="0 0 24 24" fill="currentColor">
                   <path :d="s.path" />
                 </svg>
               </button>
@@ -465,15 +422,15 @@
         <!-- Bottom link -->
         <p
           v-if="formMode !== 'forgot'"
-          class="text-center text-xs mt-3"
-          :style="{ color: 'var(--text-muted)' }"
+          class="text-center text-xs mt-4"
+          style="color: var(--login-text-muted)"
         >
           <template v-if="isLogin">
             还没有账号？
             <button
               @click="switchMode('register')"
               class="font-semibold cursor-pointer hover:underline"
-              :style="{ color: 'var(--color-primary)' }"
+              style="color: var(--color-primary)"
             >
               立即注册
             </button>
@@ -483,7 +440,7 @@
             <button
               @click="switchMode('login')"
               class="font-semibold cursor-pointer hover:underline"
-              :style="{ color: 'var(--color-primary)' }"
+              style="color: var(--color-primary)"
             >
               返回登录
             </button>
@@ -495,10 +452,15 @@
     <!-- Bottom decoration -->
     <div
       class="fixed bottom-0 left-0 right-0 h-px"
-      :style="{
-        background:
-          'linear-gradient(90deg, transparent, var(--color-primary), var(--color-accent), transparent)'
-      }"
+      style="
+        background: linear-gradient(
+          90deg,
+          transparent,
+          var(--color-primary),
+          var(--color-accent),
+          transparent
+        );
+      "
     ></div>
   </div>
 </template>

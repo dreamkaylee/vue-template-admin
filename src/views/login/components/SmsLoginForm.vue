@@ -42,84 +42,89 @@
 </script>
 
 <template>
-  <form @submit.prevent="handleSubmit" class="space-y-3">
+  <form @submit.prevent="handleSubmit" class="space-y-4">
     <!-- Phone -->
-    <div class="space-y-1">
+    <div class="login-field">
+      <label class="login-field__label">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <rect x="5" y="2" width="14" height="20" rx="2" ry="2" />
+          <line x1="12" y1="18" x2="12.01" y2="18" />
+        </svg>
+        手机号
+      </label>
       <input
         v-model="form.phone"
         type="tel"
-        placeholder="手机号"
+        placeholder="请输入手机号"
         maxlength="11"
-        class="w-full px-4 py-3 rounded-xl text-sm outline-none transition-all duration-300 input-glow"
-        :style="{
-          background: 'var(--bg-input)',
-          color: 'var(--text-primary)',
-          border: '1.5px solid',
-          borderColor: errors.phone ? 'var(--color-danger)' : 'var(--border-color)'
-        }"
+        class="login-input"
+        :class="{ 'login-input--error': errors.phone }"
       />
       <Transition name="error">
-        <p v-if="errors.phone" class="text-xs pl-1" :style="{ color: 'var(--color-danger)' }">
-          {{ errors.phone }}
-        </p>
+        <p v-if="errors.phone" class="login-field__error">{{ errors.phone }}</p>
       </Transition>
     </div>
-    <!-- SMS Code -->
-    <div class="space-y-1">
-      <div class="flex gap-3">
+
+    <!-- SMS Code — compound input+button -->
+    <div class="login-field">
+      <label class="login-field__label">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+          <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+        </svg>
+        验证码
+      </label>
+      <div class="login-input-group" :class="{ 'login-input-group--error': errors.code }">
         <input
           v-model="form.code"
           type="text"
-          placeholder="验证码"
+          placeholder="请输入6位验证码"
           maxlength="6"
-          class="flex-1 px-4 py-3 rounded-xl text-sm outline-none transition-all duration-300 input-glow"
-          :style="{
-            background: 'var(--bg-input)',
-            color: 'var(--text-primary)',
-            border: '1.5px solid',
-            borderColor: errors.code ? 'var(--color-danger)' : 'var(--border-color)'
-          }"
+          inputmode="numeric"
+          class="login-input"
         />
         <button
           type="button"
           @click="handleSendCode"
           :disabled="countdown > 0"
-          class="px-4 py-3 rounded-xl text-xs font-medium whitespace-nowrap cursor-pointer transition-all duration-300"
-          :style="{
-            background: countdown > 0 ? 'var(--bg-input)' : 'var(--shadow-color)',
-            color: countdown > 0 ? 'var(--text-muted)' : 'var(--color-primary)',
-            border: '1.5px solid',
-            borderColor: countdown > 0 ? 'var(--border-color)' : 'var(--color-primary)'
-          }"
+          class="login-input-group__btn"
         >
           <Transition name="fade" mode="out-in">
-            <span v-if="countdown > 0" key="c">{{ countdown }}s</span>
+            <span v-if="countdown > 0" key="c" class="tabular-nums">{{ countdown }}s</span>
             <span v-else key="send">获取验证码</span>
           </Transition>
         </button>
       </div>
       <Transition name="error">
-        <p v-if="errors.code" class="text-xs pl-1" :style="{ color: 'var(--color-danger)' }">
-          {{ errors.code }}
-        </p>
+        <p v-if="errors.code" class="login-field__error">{{ errors.code }}</p>
       </Transition>
     </div>
+
     <!-- Submit -->
     <button
       type="submit"
       :disabled="isLoading"
-      class="w-full py-3 rounded-xl text-sm font-semibold text-white cursor-pointer transition-all duration-300 glow-btn"
-      :style="{
-        background: isSuccess
-          ? 'var(--color-success)'
-          : 'linear-gradient(135deg, var(--color-primary), var(--color-primary-dark))',
-        opacity: isLoading ? 0.8 : 1
-      }"
+      class="login-btn"
+      :class="{ 'login-btn--success': isSuccess }"
     >
       <Transition name="fade" mode="out-in">
         <span v-if="isLoading" key="l" class="flex items-center justify-center gap-2">
           <svg
-            class="w-4 h-4 animate-spin"
+            class="w-4 h-4 animate-login-spin"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"

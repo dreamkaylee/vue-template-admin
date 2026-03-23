@@ -1,51 +1,599 @@
-/* Login Page Variables - Light Mode */
+/* ==========================================================================
+   Login Page Design Tokens
+   ========================================================================== */
+
 :root {
-  --bg-primary: #ffffff;
-  --bg-secondary: #fafafa;
-  --bg-card: #ffffff;
-  --bg-input: #f5f5f5;
-  --bg-hover: #e5e5e5;
-  --text-primary: #171717;
-  --text-secondary: #525252;
-  --border-color: #e5e5e5;
-  --border-focus: #4f46e5;
-  --shadow-color: rgba(79, 70, 229, 0.15);
-  --glow-color: rgba(79, 70, 229, 0.4);
-  --particle-color: rgba(79, 70, 229, 0.12);
-  --gradient-start: #f5f5f5;
-  --gradient-end: #fafafa;
-  --glass-bg: rgba(255, 255, 255, 0.7);
-  --glass-border: rgba(255, 255, 255, 0.3);
+  /* Surfaces */
+  --login-bg: #ffffff;
+  --login-surface: #fafafa;
+  --login-card: #ffffff;
+  --login-input-bg: #f5f5f5;
+  --login-hover: #e5e5e5;
+
+  /* Text */
+  --login-text: #171717;
+  --login-text-secondary: #525252;
+  --login-text-muted: #a3a3a3;
+
+  /* Borders */
+  --login-border: #e5e5e5;
+
+  /* Glass */
+  --login-glass-bg: rgba(255, 255, 255, 0.72);
+  --login-glass-border: rgba(255, 255, 255, 0.3);
 }
 
-/* Login Page Variables - Dark Mode */
 .dark {
-  --bg-primary: #0a0a0a;
-  --bg-secondary: #171717;
-  --bg-card: #171717;
-  --bg-input: #262626;
-  --bg-hover: #404040;
-  --text-primary: #e5e5e5;
-  --text-secondary: #a3a3a3;
-  --border-color: #262626;
-  --border-focus: #818cf8;
-  --shadow-color: rgba(79, 70, 229, 0.25);
-  --glow-color: rgba(79, 70, 229, 0.6);
-  --particle-color: rgba(79, 70, 229, 0.08);
-  --gradient-start: #0a0a0a;
-  --gradient-end: #1a0a1a;
-  --glass-bg: rgba(23, 23, 23, 0.8);
-  --glass-border: rgba(255, 255, 255, 0.08);
+  --login-bg: #0a0a0a;
+  --login-surface: #171717;
+  --login-card: #171717;
+  --login-input-bg: #1e1e1e;
+  --login-hover: #404040;
+
+  --login-text: #e5e5e5;
+  --login-text-secondary: #a3a3a3;
+  --login-text-muted: #737373;
+
+  --login-border: #2a2a2a;
+
+  --login-glass-bg: rgba(23, 23, 23, 0.82);
+  --login-glass-border: rgba(255, 255, 255, 0.06);
 }
 
 /* ==========================================================================
-   Login Page Animations & Utilities
+   Field System — unified input, compound input+button, labels, errors
    ========================================================================== */
 
-@keyframes float {
+/* Wrapper for label + input + error */
+.login-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* Label */
+.login-field__label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  padding-left: 4px;
+  color: var(--login-text);
+  opacity: 0.72;
+  transition:
+    opacity 0.2s,
+    color 0.2s;
+}
+
+.login-field__label svg {
+  opacity: 0.55;
+  width: 14px;
+  height: 14px;
+  transition:
+    opacity 0.2s,
+    color 0.2s;
+}
+
+.login-field:focus-within .login-field__label {
+  opacity: 1;
+  color: var(--color-primary);
+}
+
+.login-field:focus-within .login-field__label svg {
+  opacity: 1;
+  color: var(--color-primary);
+}
+
+/* Base input */
+.login-input {
+  width: 100%;
+  padding: 11px 16px;
+  border-radius: 12px;
+  font-size: 14px;
+  line-height: 1.4;
+  outline: none;
+  background: var(--login-input-bg);
+  color: var(--login-text);
+  border: 1.5px solid var(--login-border);
+  transition:
+    border-color 0.25s ease,
+    box-shadow 0.25s ease,
+    background 0.2s ease;
+}
+
+.login-input::placeholder {
+  color: var(--login-text-muted);
+  opacity: 0.55;
+}
+
+.login-input:hover {
+  border-color: color-mix(in srgb, var(--color-primary) 40%, var(--login-border));
+}
+
+.login-input:focus {
+  border-color: var(--color-primary);
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--color-primary) 15%, transparent),
+    0 0 16px color-mix(in srgb, var(--color-primary) 15%, transparent);
+}
+
+/* Error state */
+.login-input--error {
+  border-color: var(--color-danger) !important;
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1) !important;
+}
+
+.login-field__error {
+  font-size: 12px;
+  padding-left: 4px;
+  color: var(--color-danger);
+  line-height: 1.4;
+}
+
+/* ==========================================================================
+   Compound Input Group — input + button merged into one cohesive unit
+   ========================================================================== */
+
+.login-input-group {
+  display: flex;
+  border-radius: 12px;
+  border: 1.5px solid var(--login-border);
+  background: var(--login-input-bg);
+  overflow: hidden;
+  transition:
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.login-input-group:hover {
+  border-color: color-mix(in srgb, var(--color-primary) 40%, var(--login-border));
+}
+
+.login-input-group:focus-within {
+  border-color: var(--color-primary);
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--color-primary) 15%, transparent),
+    0 0 16px color-mix(in srgb, var(--color-primary) 15%, transparent);
+}
+
+.login-input-group--error {
+  border-color: var(--color-danger) !important;
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1) !important;
+}
+
+/* The input inside the group — no border, no radius on right */
+.login-input-group .login-input {
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+  flex: 1;
+  min-width: 0;
+}
+
+.login-input-group .login-input:focus {
+  box-shadow: none;
+}
+
+/* Action button inside the group — flush with input */
+.login-input-group__btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 16px;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  border: none;
+  border-left: 1.5px solid var(--login-border);
+  background: transparent;
+  color: var(--color-primary);
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+}
+
+.login-input-group__btn:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--color-primary) 15%, transparent);
+}
+
+.login-input-group__btn:disabled {
+  color: var(--login-text-muted);
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+/* ==========================================================================
+   Password toggle — eye icon inside input
+   ========================================================================== */
+
+.login-input--with-toggle {
+  padding-right: 44px;
+}
+
+.login-input__toggle {
+  position: absolute;
+  right: 3px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  border: none;
+  background: transparent;
+  color: var(--login-text-muted);
+  cursor: pointer;
+  transition:
+    color 0.2s,
+    background 0.2s;
+}
+
+.login-input__toggle:hover {
+  color: var(--login-text);
+  background: var(--login-hover);
+}
+
+.login-input__toggle svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* ==========================================================================
+   Submit Button
+   ========================================================================== */
+
+.login-btn {
+  position: relative;
+  width: 100%;
+  padding: 12px 0;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: #ffffff;
+  border: none;
+  cursor: pointer;
+  overflow: hidden;
+  background: linear-gradient(135deg, var(--color-primary), var(--color-primary-dark));
+  box-shadow: 0 4px 16px color-mix(in srgb, var(--color-primary) 15%, transparent);
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.3s ease,
+    opacity 0.2s ease;
+}
+
+.login-btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, transparent, rgba(255, 255, 255, 0.12), transparent);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.login-btn:hover:not(:disabled)::before {
+  opacity: 1;
+}
+
+.login-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 28px color-mix(in srgb, var(--color-primary) 40%, transparent);
+}
+
+.login-btn:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.login-btn:disabled {
+  opacity: 0.72;
+  cursor: not-allowed;
+}
+
+.login-btn--success {
+  background: linear-gradient(135deg, var(--color-success), #059669) !important;
+  box-shadow: 0 4px 16px rgba(16, 185, 129, 0.25) !important;
+}
+
+.login-btn--secondary {
+  background: linear-gradient(135deg, var(--color-primary), var(--color-accent));
+}
+
+/* ==========================================================================
+   OTP Inputs
+   ========================================================================== */
+
+.login-otp {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
+.login-otp__input {
+  width: 48px;
+  height: 56px;
+  text-align: center;
+  font-size: 1.25rem;
+  font-weight: 700;
+  font-family: 'JetBrains Mono', 'Fira Code', monospace;
+  letter-spacing: 0;
+  caret-color: var(--color-primary);
+  outline: none;
+  background: var(--login-input-bg);
+  color: var(--login-text);
+  border: 1.5px solid var(--login-border);
+  border-radius: 12px;
+  transition:
+    border-color 0.25s ease,
+    box-shadow 0.25s ease,
+    transform 0.15s ease;
+}
+
+.login-otp__input::placeholder {
+  color: transparent;
+}
+
+.login-otp__input:hover {
+  border-color: color-mix(in srgb, var(--color-primary) 40%, var(--login-border));
+}
+
+.login-otp__input:focus {
+  border-color: var(--color-primary);
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--color-primary) 15%, transparent),
+    0 0 20px color-mix(in srgb, var(--color-primary) 15%, transparent);
+  transform: scale(1.04);
+}
+
+.login-otp__input--filled {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 16px color-mix(in srgb, var(--color-primary) 15%, transparent);
+}
+
+.login-otp__input--error {
+  border-color: var(--color-danger) !important;
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1) !important;
+}
+
+/* ==========================================================================
+   Tabs & Toggle
+   ========================================================================== */
+
+.login-tabs {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--login-input-bg);
+}
+
+.login-tabs__btn {
+  flex: 1;
+  padding: 10px 0;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  background: transparent;
+  color: var(--login-text-muted);
+}
+
+.login-tabs__btn--active {
+  background: var(--login-card);
+  color: var(--color-primary);
+  box-shadow: 0 2px 12px color-mix(in srgb, var(--color-primary) 15%, transparent);
+}
+
+/* Method sub-tabs */
+.login-methods {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.login-methods__tab {
+  position: relative;
+  padding: 8px 4px;
+  font-size: 13px;
+  font-weight: 500;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  transition: color 0.2s ease;
+  color: var(--login-text-muted);
+  letter-spacing: 0.02em;
+}
+
+.login-methods__tab:hover {
+  color: var(--login-text-secondary);
+}
+
+.login-methods__tab--active {
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+.login-methods__tab--active::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 4px;
+  right: 4px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--color-primary), var(--color-accent));
+  animation: login-slide-right 0.3s ease-out;
+}
+
+.login-methods__divider {
+  width: 1px;
+  height: 14px;
+  border-radius: 1px;
+  background: var(--login-border);
+  opacity: 0.6;
+  flex-shrink: 0;
+}
+
+.login-methods__icon-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  border-radius: 10px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  color: var(--login-text-muted);
+}
+
+.login-methods__icon-btn:hover {
+  background: color-mix(in srgb, var(--color-primary) 15%, transparent);
+  color: var(--color-primary);
+}
+
+.login-methods__icon-btn--active {
+  background: color-mix(in srgb, var(--color-primary) 15%, transparent);
+  color: var(--color-primary);
+}
+
+/* ==========================================================================
+   Divider
+   ========================================================================== */
+
+.login-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 16px 0;
+}
+
+.login-divider__line {
+  flex: 1;
+  height: 1px;
+  background: var(--login-border);
+}
+
+.login-divider__text {
+  font-size: 12px;
+  color: var(--login-text-muted);
+  white-space: nowrap;
+}
+
+/* ==========================================================================
+   Social Buttons
+   ========================================================================== */
+
+.login-socials {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+
+.login-social-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  border: 1.5px solid var(--login-border);
+  background: var(--login-input-bg);
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.login-social-btn:hover {
+  border-color: color-mix(in srgb, var(--color-primary) 40%, var(--login-border));
+  background: color-mix(in srgb, var(--color-primary) 15%, transparent);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--color-primary) 15%, transparent);
+}
+
+.login-social-btn svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* ==========================================================================
+   Checkbox
+   ========================================================================== */
+
+.login-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.login-checkbox__box {
+  position: relative;
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  border: 2px solid var(--login-border);
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+}
+
+.login-checkbox__box--checked {
+  border-color: transparent;
+  background: var(--color-primary);
+}
+
+.login-checkbox__text {
+  font-size: 13px;
+  color: var(--login-text-muted);
+}
+
+/* ==========================================================================
+   Password Strength
+   ========================================================================== */
+
+.login-strength {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.login-strength__bars {
+  display: flex;
+  gap: 3px;
+  flex: 1;
+}
+
+.login-strength__bar {
+  height: 3px;
+  flex: 1;
+  border-radius: 2px;
+  background: var(--login-hover);
+  transition: background 0.3s ease;
+}
+
+.login-strength__label {
+  font-size: 11px;
+  font-weight: 500;
+}
+
+/* ==========================================================================
+   Animations
+   ========================================================================== */
+
+@keyframes login-float {
   0%,
   100% {
-    transform: translateY(0px) rotate(0deg);
+    transform: translateY(0) rotate(0deg);
   }
   33% {
     transform: translateY(-10px) rotate(1deg);
@@ -55,24 +603,24 @@
   }
 }
 
-@keyframes pulse-glow {
+@keyframes login-pulse-glow {
   0%,
   100% {
     box-shadow:
-      0 0 20px var(--glow-color),
+      0 0 20px color-mix(in srgb, var(--color-primary) 40%, transparent),
       0 0 40px transparent;
   }
   50% {
     box-shadow:
-      0 0 30px var(--glow-color),
-      0 0 60px var(--glow-color);
+      0 0 30px color-mix(in srgb, var(--color-primary) 40%, transparent),
+      0 0 60px color-mix(in srgb, var(--color-primary) 40%, transparent);
   }
 }
 
-@keyframes slide-up {
+@keyframes login-slide-up {
   from {
     opacity: 0;
-    transform: translateY(30px);
+    transform: translateY(24px);
   }
   to {
     opacity: 1;
@@ -80,10 +628,10 @@
   }
 }
 
-@keyframes slide-right {
+@keyframes login-slide-right {
   from {
     opacity: 0;
-    transform: translateX(-30px);
+    transform: translateX(-20px);
   }
   to {
     opacity: 1;
@@ -91,28 +639,7 @@
   }
 }
 
-@keyframes spin-slow {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-@keyframes gradient-shift {
-  0% {
-    background-position: 0% 50%;
-  }
-  50% {
-    background-position: 100% 50%;
-  }
-  100% {
-    background-position: 0% 50%;
-  }
-}
-
-@keyframes shake {
+@keyframes login-shake {
   0%,
   100% {
     transform: translateX(0);
@@ -132,7 +659,28 @@
   }
 }
 
-@keyframes scan-line {
+@keyframes login-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes login-gradient-shift {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+@keyframes login-scan-line {
   0% {
     top: 0;
   }
@@ -144,212 +692,92 @@
   }
 }
 
-/* Login Page Animation Utilities */
-.animate-float {
-  animation: float 6s ease-in-out infinite;
+.animate-login-float {
+  animation: login-float 6s ease-in-out infinite;
 }
-.animate-pulse-glow {
-  animation: pulse-glow 3s ease-in-out infinite;
+.animate-login-pulse-glow {
+  animation: login-pulse-glow 3s ease-in-out infinite;
 }
-.animate-slide-up {
-  animation: slide-up 0.5s ease-out forwards;
+.animate-login-slide-up {
+  animation: login-slide-up 0.5s ease-out forwards;
 }
-.animate-slide-right {
-  animation: slide-right 0.4s ease-out forwards;
+.animate-login-shake {
+  animation: login-shake 0.5s ease-in-out;
 }
-.animate-spin-slow {
-  animation: spin-slow 20s linear infinite;
+.animate-login-spin {
+  animation: login-spin 1s linear infinite;
 }
-.animate-gradient {
-  animation: gradient-shift 8s ease infinite;
+.animate-login-gradient {
+  animation: login-gradient-shift 8s ease infinite;
   background-size: 200% 200%;
 }
-.animate-shake {
-  animation: shake 0.5s ease-in-out;
-}
-.animate-scan-line {
-  animation: scan-line 2s ease-in-out infinite;
+
+/* ==========================================================================
+   Layout Utilities
+   ========================================================================== */
+
+/* Glass morphism */
+.login-glass {
+  background: var(--login-glass-bg);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--login-glass-border);
 }
 
-/* Particle field */
-.particle {
+/* Grid background */
+.login-grid-bg {
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--color-primary) 10%, transparent) 1px, transparent 1px),
+    linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--color-primary) 10%, transparent) 1px,
+      transparent 1px
+    );
+  background-size: 60px 60px;
+}
+
+/* Particle */
+.login-particle {
   position: absolute;
   width: 4px;
   height: 4px;
   border-radius: 50%;
-  background: var(--particle-color);
+  background: color-mix(in srgb, var(--color-primary) 10%, transparent);
   pointer-events: none;
 }
 
-/* Grid lines background */
-.grid-bg {
-  background-image:
-    linear-gradient(var(--particle-color) 1px, transparent 1px),
-    linear-gradient(90deg, var(--particle-color) 1px, transparent 1px);
-  background-size: 60px 60px;
+/* ==========================================================================
+   Responsive
+   ========================================================================== */
+
+@media (max-width: 480px) {
+  .login-otp__input {
+    width: 42px;
+    height: 50px;
+    font-size: 1.1rem;
+  }
+
+  .login-input {
+    padding: 10px 14px;
+    font-size: 15px;
+  }
+
+  .login-btn {
+    padding: 11px 0;
+  }
 }
 
-/* Glass morphism */
-.glass {
-  background: var(--glass-bg);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid var(--glass-border);
-}
+/* ==========================================================================
+   Reduced Motion
+   ========================================================================== */
 
-/* Glow button */
-.glow-btn {
-  position: relative;
-  overflow: hidden;
-  transition: all 0.3s ease;
-}
-.glow-btn::before {
-  content: '';
-  position: absolute;
-  inset: -2px;
-  border-radius: inherit;
-  background: linear-gradient(
-    135deg,
-    var(--color-primary),
-    var(--color-accent),
-    var(--color-primary)
-  );
-  background-size: 200% 200%;
-  animation: gradient-shift 3s ease infinite;
-  z-index: -1;
-  opacity: 0;
-  transition: opacity 0.3s ease;
-}
-.glow-btn:hover::before {
-  opacity: 1;
-}
-.glow-btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 10px 40px var(--shadow-color);
-}
-
-/* Input glow on focus */
-.input-glow:focus {
-  border-color: var(--border-focus);
-  box-shadow:
-    0 0 0 3px var(--shadow-color),
-    0 0 20px var(--shadow-color);
-}
-
-/* OTP input */
-.otp-input {
-  width: 52px;
-  height: 60px;
-  text-align: center;
-  font-size: 1.5rem;
-  font-weight: 700;
-  letter-spacing: 0;
-  caret-color: var(--color-primary);
-}
-
-/* Tab underline */
-.tab-active {
-  position: relative;
-}
-.tab-active::after {
-  content: '';
-  position: absolute;
-  bottom: -2px;
-  left: 0;
-  right: 0;
-  height: 2px;
-  background: linear-gradient(90deg, var(--color-primary), var(--color-accent));
-  border-radius: 2px;
-  animation: slide-right 0.3s ease-out;
-}
-
-/* Shared field styles */
-.field-group {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.field-label {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 13px;
-  font-weight: 600;
-  padding-left: 4px;
-  color: var(--text-primary);
-  opacity: 0.75;
-  transition: opacity 0.2s;
-}
-
-.field-group:focus-within .field-label {
-  opacity: 1;
-  color: var(--color-primary);
-}
-
-.field-label svg {
-  opacity: 0.6;
-  transition:
-    opacity 0.2s,
-    color 0.2s;
-}
-
-.field-group:focus-within .field-label svg {
-  opacity: 1;
-  color: var(--color-primary);
-}
-
-.field-input {
-  width: 100%;
-  padding: 10px 16px;
-  border-radius: 12px;
-  font-size: 14px;
-  outline: none;
-  transition: all 0.2s;
-  background: var(--bg-input);
-  color: var(--text-primary);
-  border: 1.5px solid var(--border-color);
-}
-
-.field-input::placeholder {
-  color: var(--text-muted);
-  opacity: 0.6;
-}
-
-.field-input:focus {
-  border-color: var(--color-primary);
-  box-shadow: 0 0 0 3px var(--shadow-color);
-}
-
-.field-input.field-error {
-  border-color: var(--color-danger);
-}
-
-.field-error-text {
-  font-size: 12px;
-  padding-left: 4px;
-  color: var(--color-danger);
-}
-
-.field-code-btn {
-  padding: 10px 16px;
-  border-radius: 12px;
-  font-size: 13px;
-  font-weight: 500;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: all 0.2s;
-  background: rgba(79, 70, 229, 0.1);
-  color: var(--color-primary);
-  border: 1.5px solid transparent;
-}
-
-.field-code-btn:hover {
-  background: rgba(79, 70, 229, 0.15);
-}
-
-.field-code-btn-disabled {
-  background: var(--bg-input) !important;
-  color: var(--text-muted) !important;
-  cursor: not-allowed !important;
+@media (prefers-reduced-motion: reduce) {
+  .animate-login-float,
+  .animate-login-pulse-glow,
+  .animate-login-slide-up,
+  .animate-login-shake,
+  .animate-login-spin,
+  .animate-login-gradient {
+    animation: none;
+  }
 }

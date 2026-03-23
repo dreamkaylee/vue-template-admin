@@ -51,8 +51,8 @@
       <Transition name="fade">
         <div v-if="qrStatus === 'loading'" class="state-overlay loading-overlay">
           <svg
-            class="w-8 h-8 animate-spin"
-            :style="{ color: 'var(--color-primary)' }"
+            class="w-8 h-8 animate-login-spin"
+            style="color: var(--color-primary)"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
@@ -67,11 +67,11 @@
         <div v-if="qrStatus === 'expired'" class="state-overlay expired-overlay">
           <div
             class="w-10 h-10 rounded-full flex items-center justify-center"
-            :style="{ background: 'var(--bg-hover)' }"
+            style="background: var(--login-hover)"
           >
             <svg
               class="w-5 h-5"
-              :style="{ color: 'var(--text-muted)' }"
+              style="color: var(--login-text-muted)"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
@@ -88,11 +88,11 @@
         <div v-if="qrStatus === 'scanned'" class="state-overlay scanned-overlay">
           <div
             class="w-12 h-12 rounded-full flex items-center justify-center"
-            :style="{ background: 'rgba(16,185,129,0.15)' }"
+            style="background: rgba(16, 185, 129, 0.15)"
           >
             <svg
               class="w-6 h-6"
-              :style="{ color: 'var(--color-success)' }"
+              style="color: var(--color-success)"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
@@ -107,11 +107,11 @@
 
     <!-- Status text -->
     <div class="text-center w-full max-w-[240px]">
-      <p class="text-sm mb-3" :style="{ color: 'var(--text-secondary)' }">
+      <p class="text-sm mb-3" style="color: var(--login-text-secondary)">
         <span v-if="qrStatus === 'loading'">正在生成二维码...</span>
         <span v-else-if="qrStatus === 'ready'"
           >使用
-          <span class="font-bold" :style="{ color: 'var(--text-primary)' }">Nexus App</span>
+          <span class="font-bold" style="color: var(--login-text)">Nexus App</span>
           扫码登录</span
         >
         <span v-else-if="qrStatus === 'scanned'">等待手机确认...</span>
@@ -124,7 +124,7 @@
             <div class="flex-1 flex items-center gap-2">
               <div
                 class="progress-track flex-1 h-[3px] rounded-full overflow-hidden"
-                :style="{ background: 'var(--bg-input)' }"
+                style="background: var(--login-input-bg)"
               >
                 <div
                   class="progress-bar h-full rounded-full"
@@ -133,14 +133,14 @@
               </div>
               <span
                 class="text-[11px] font-mono w-6 text-right"
-                :style="{ color: 'var(--text-muted)' }"
+                style="color: var(--login-text-muted)"
                 >{{ qrCountdown }}s</span
               >
             </div>
             <button
               @click="simulateQrScan"
               class="text-[11px] cursor-pointer hover:underline shrink-0"
-              :style="{ color: 'var(--color-primary)' }"
+              style="color: var(--color-primary)"
             >
               模拟扫码
             </button>
@@ -150,11 +150,11 @@
             v-else-if="qrStatus === 'expired'"
             @click="refreshQrCode"
             class="px-5 py-1.5 rounded-lg text-xs font-medium flex items-center justify-center gap-1.5 cursor-pointer transition-all duration-200 hover:scale-105"
-            :style="{
-              background: 'var(--bg-card)',
-              color: 'var(--text-primary)',
-              border: '1.5px solid var(--border-color)'
-            }"
+            style="
+              background: var(--login-card);
+              color: var(--login-text);
+              border: 1.5px solid var(--login-border);
+            "
           >
             <svg
               class="w-3.5 h-3.5"
@@ -178,8 +178,8 @@
 
 <style scoped>
   .qr-container {
-    background: var(--bg-card);
-    box-shadow: 0 8px 32px var(--shadow-color);
+    background: var(--login-card);
+    box-shadow: 0 8px 32px color-mix(in srgb, var(--color-primary) 15%, transparent);
   }
 
   .progress-bar {
@@ -211,10 +211,10 @@
   @keyframes qr-pulse-glow {
     0%,
     100% {
-      box-shadow: 0 8px 32px var(--shadow-color);
+      box-shadow: 0 8px 32px color-mix(in srgb, var(--color-primary) 15%, transparent);
     }
     50% {
-      box-shadow: 0 8px 40px var(--shadow-color);
+      box-shadow: 0 8px 40px color-mix(in srgb, var(--color-primary) 15%, transparent);
     }
   }
 
@@ -241,7 +241,7 @@
     animation: scan-move 2.5s ease-in-out infinite;
     box-shadow:
       0 0 8px var(--color-primary),
-      0 0 20px var(--shadow-color);
+      0 0 20px color-mix(in srgb, var(--color-primary) 15%, transparent);
     border-radius: 1px;
     top: 5%;
   }
@@ -313,13 +313,13 @@
     border-radius: 1.5rem;
   }
   .loading-overlay {
-    background: var(--bg-card);
+    background: var(--login-card);
   }
   .expired-overlay {
-    background: color-mix(in srgb, var(--bg-card) 85%, transparent);
+    background: color-mix(in srgb, var(--login-card) 85%, transparent);
     backdrop-filter: blur(2px);
   }
   .scanned-overlay {
-    background: color-mix(in srgb, var(--bg-card) 90%, transparent);
+    background: color-mix(in srgb, var(--login-card) 90%, transparent);
   }
 </style>

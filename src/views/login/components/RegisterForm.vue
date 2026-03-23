@@ -126,10 +126,9 @@
   <Transition name="method" mode="out-in">
     <!-- Step 1: Basic Info -->
     <form v-if="step === 1" key="r1" @submit.prevent="nextStep" class="space-y-4">
-      <div class="field-group">
-        <label class="field-label">
+      <div class="login-field">
+        <label class="login-field__label">
           <svg
-            class="w-3.5 h-3.5"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
@@ -146,17 +145,17 @@
           v-model="form.username"
           type="text"
           placeholder="请输入用户名"
-          class="field-input"
-          :class="{ 'field-error': errors.username }"
+          class="login-input"
+          :class="{ 'login-input--error': errors.username }"
         />
         <Transition name="error">
-          <p v-if="errors.username" class="field-error-text">{{ errors.username }}</p>
+          <p v-if="errors.username" class="login-field__error">{{ errors.username }}</p>
         </Transition>
       </div>
-      <div class="field-group">
-        <label class="field-label">
+
+      <div class="login-field">
+        <label class="login-field__label">
           <svg
-            class="w-3.5 h-3.5"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
@@ -173,17 +172,17 @@
           v-model="form.contact"
           type="text"
           placeholder="请输入手机号或邮箱"
-          class="field-input"
-          :class="{ 'field-error': errors.contact }"
+          class="login-input"
+          :class="{ 'login-input--error': errors.contact }"
         />
         <Transition name="error">
-          <p v-if="errors.contact" class="field-error-text">{{ errors.contact }}</p>
+          <p v-if="errors.contact" class="login-field__error">{{ errors.contact }}</p>
         </Transition>
       </div>
-      <div class="field-group">
-        <label class="field-label">
+
+      <div class="login-field">
+        <label class="login-field__label">
           <svg
-            class="w-3.5 h-3.5"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
@@ -196,46 +195,37 @@
           </svg>
           验证码
         </label>
-        <div class="flex gap-2">
+        <div class="login-input-group" :class="{ 'login-input-group--error': errors.code }">
           <input
             v-model="form.code"
             type="text"
-            placeholder="6位验证码"
+            placeholder="请输入6位验证码"
             maxlength="6"
-            class="field-input flex-1"
-            :class="{ 'field-error': errors.code }"
+            inputmode="numeric"
+            class="login-input"
           />
           <button
             type="button"
             @click="sendCode"
             :disabled="countdown > 0"
-            class="field-code-btn"
-            :class="{ 'field-code-btn-disabled': countdown > 0 }"
+            class="login-input-group__btn"
           >
             {{ countdown > 0 ? `${countdown}s` : '获取验证码' }}
           </button>
         </div>
         <Transition name="error">
-          <p v-if="errors.code" class="field-error-text">{{ errors.code }}</p>
+          <p v-if="errors.code" class="login-field__error">{{ errors.code }}</p>
         </Transition>
       </div>
-      <button
-        type="submit"
-        class="w-full py-3 rounded-xl text-sm font-semibold text-white cursor-pointer transition-all duration-300 glow-btn"
-        :style="{
-          background: 'linear-gradient(135deg, var(--color-primary), var(--color-primary-dark))'
-        }"
-      >
-        下一步
-      </button>
+
+      <button type="submit" class="login-btn login-btn--secondary">下一步</button>
     </form>
 
     <!-- Step 2: Password -->
     <form v-else-if="step === 2" key="r2" @submit.prevent="handleSubmit" class="space-y-4">
-      <div class="field-group">
-        <label class="field-label">
+      <div class="login-field">
+        <label class="login-field__label">
           <svg
-            class="w-3.5 h-3.5"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
@@ -253,18 +243,12 @@
             v-model="form.password"
             :type="showPassword ? 'text' : 'password'"
             placeholder="至少8位，含大小写字母和数字"
-            class="field-input pr-10"
-            :class="{ 'field-error': errors.password }"
+            class="login-input login-input--with-toggle"
+            :class="{ 'login-input--error': errors.password }"
           />
-          <button
-            type="button"
-            @click="showPassword = !showPassword"
-            class="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer"
-            :style="{ color: 'var(--text-muted)' }"
-          >
+          <button type="button" @click="showPassword = !showPassword" class="login-input__toggle">
             <svg
               v-if="!showPassword"
-              class="w-4 h-4"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
@@ -273,14 +257,7 @@
               <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
               <circle cx="12" cy="12" r="3" />
             </svg>
-            <svg
-              v-else
-              class="w-4 h-4"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-            >
+            <svg v-else viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path
                 d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"
               />
@@ -288,29 +265,30 @@
             </svg>
           </button>
         </div>
-        <div v-if="form.password" class="flex items-center gap-2 mt-1.5">
-          <div class="flex gap-1 flex-1">
+        <div v-if="form.password" class="login-strength">
+          <div class="login-strength__bars">
             <div
               v-for="i in 3"
               :key="i"
-              class="h-1 flex-1 rounded-full transition-all duration-300"
+              class="login-strength__bar"
               :style="{
-                background: i <= passwordStrength.level ? passwordStrength.color : 'var(--bg-hover)'
+                background:
+                  i <= passwordStrength.level ? passwordStrength.color : 'var(--login-hover)'
               }"
             />
           </div>
-          <span class="text-[11px] font-medium" :style="{ color: passwordStrength.color }">
+          <span class="login-strength__label" :style="{ color: passwordStrength.color }">
             {{ passwordStrength.label }}
           </span>
         </div>
         <Transition name="error">
-          <p v-if="errors.password" class="field-error-text">{{ errors.password }}</p>
+          <p v-if="errors.password" class="login-field__error">{{ errors.password }}</p>
         </Transition>
       </div>
-      <div class="field-group">
-        <label class="field-label">
+
+      <div class="login-field">
+        <label class="login-field__label">
           <svg
-            class="w-3.5 h-3.5"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
@@ -327,18 +305,16 @@
             v-model="form.confirmPassword"
             :type="showConfirmPassword ? 'text' : 'password'"
             placeholder="请再次输入密码"
-            class="field-input pr-10"
-            :class="{ 'field-error': errors.confirmPassword }"
+            class="login-input login-input--with-toggle"
+            :class="{ 'login-input--error': errors.confirmPassword }"
           />
           <button
             type="button"
             @click="showConfirmPassword = !showConfirmPassword"
-            class="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer"
-            :style="{ color: 'var(--text-muted)' }"
+            class="login-input__toggle"
           >
             <svg
               v-if="!showConfirmPassword"
-              class="w-4 h-4"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
@@ -347,14 +323,7 @@
               <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
               <circle cx="12" cy="12" r="3" />
             </svg>
-            <svg
-              v-else
-              class="w-4 h-4"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-            >
+            <svg v-else viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path
                 d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"
               />
@@ -363,38 +332,37 @@
           </button>
         </div>
         <Transition name="error">
-          <p v-if="errors.confirmPassword" class="field-error-text">{{ errors.confirmPassword }}</p>
+          <p v-if="errors.confirmPassword" class="login-field__error">
+            {{ errors.confirmPassword }}
+          </p>
         </Transition>
       </div>
+
       <div class="space-y-1">
-        <label class="flex items-start gap-2 cursor-pointer">
-          <div class="relative mt-0.5">
-            <input v-model="form.agree" type="checkbox" class="sr-only peer" />
-            <div
-              class="w-4 h-4 rounded border-2 transition-all duration-200 peer-checked:border-transparent flex items-center justify-center"
-              :style="{
-                borderColor: errors.agree ? 'var(--color-danger)' : 'var(--border-color)',
-                background: form.agree ? 'var(--color-primary)' : 'transparent'
-              }"
+        <label class="login-checkbox">
+          <input v-model="form.agree" type="checkbox" class="sr-only peer" />
+          <div
+            class="login-checkbox__box"
+            :class="{ 'login-checkbox__box--checked': form.agree }"
+            :style="errors.agree ? { borderColor: 'var(--color-danger)' } : undefined"
+          >
+            <svg
+              v-if="form.agree"
+              class="w-3 h-3 text-white"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="3"
             >
-              <svg
-                v-if="form.agree"
-                class="w-2.5 h-2.5 text-white"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="3"
-              >
-                <polyline points="20 6 9 17 4 12" />
-              </svg>
-            </div>
+              <polyline points="20 6 9 17 4 12" />
+            </svg>
           </div>
-          <span class="text-xs" :style="{ color: 'var(--text-muted)' }">
+          <span class="login-checkbox__text">
             我已阅读并同意
             <button
               type="button"
               class="cursor-pointer hover:underline"
-              :style="{ color: 'var(--color-primary)' }"
+              style="color: var(--color-primary)"
             >
               用户协议
             </button>
@@ -402,28 +370,21 @@
             <button
               type="button"
               class="cursor-pointer hover:underline"
-              :style="{ color: 'var(--color-primary)' }"
+              style="color: var(--color-primary)"
             >
               隐私政策
             </button>
           </span>
         </label>
         <Transition name="error">
-          <p v-if="errors.agree" class="field-error-text">{{ errors.agree }}</p>
+          <p v-if="errors.agree" class="login-field__error">{{ errors.agree }}</p>
         </Transition>
       </div>
-      <button
-        type="submit"
-        :disabled="isLoading"
-        class="w-full py-3 rounded-xl text-sm font-semibold text-white cursor-pointer transition-all duration-300 glow-btn mt-1"
-        :style="{
-          background: 'linear-gradient(135deg, var(--color-primary), var(--color-accent))',
-          opacity: isLoading ? 0.8 : 1
-        }"
-      >
+
+      <button type="submit" :disabled="isLoading" class="login-btn login-btn--secondary mt-1">
         <span v-if="isLoading" class="flex items-center justify-center gap-2">
           <svg
-            class="w-4 h-4 animate-spin"
+            class="w-4 h-4 animate-login-spin"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
@@ -441,11 +402,11 @@
     <div v-else-if="step === 3" key="r3" class="space-y-4 py-3 text-center">
       <div
         class="w-16 h-16 rounded-full mx-auto flex items-center justify-center"
-        :style="{ background: 'rgba(16,185,129,0.15)' }"
+        style="background: rgba(16, 185, 129, 0.15)"
       >
         <svg
           class="w-8 h-8"
-          :style="{ color: 'var(--color-success)' }"
+          style="color: var(--color-success)"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
@@ -457,23 +418,13 @@
         </svg>
       </div>
       <div class="space-y-1">
-        <h3 class="text-lg font-bold" :style="{ color: 'var(--text-primary)' }">注册成功</h3>
-        <p class="text-xs" :style="{ color: 'var(--text-muted)' }">
-          欢迎加入我们，请使用新账号登录
-        </p>
-        <p class="text-xs mt-2" :style="{ color: 'var(--color-primary)' }">
+        <h3 class="text-lg font-bold" style="color: var(--login-text)">注册成功</h3>
+        <p class="text-xs" style="color: var(--login-text-muted)">欢迎加入我们，请使用新账号登录</p>
+        <p class="text-xs mt-2" style="color: var(--color-primary)">
           {{ successCountdown }}秒后自动返回登录...
         </p>
       </div>
-      <button
-        @click="emit('switchMode')"
-        class="w-full py-3 rounded-xl text-sm font-semibold text-white cursor-pointer transition-all duration-300 glow-btn"
-        :style="{
-          background: 'linear-gradient(135deg, var(--color-primary), var(--color-primary-dark))'
-        }"
-      >
-        立即返回登录
-      </button>
+      <button @click="emit('switchMode')" class="login-btn">立即返回登录</button>
     </div>
   </Transition>
 </template>

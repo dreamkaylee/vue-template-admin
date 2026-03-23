@@ -33,15 +33,15 @@
 </script>
 
 <template>
-  <div class="space-y-4">
+  <div class="space-y-5">
     <div class="text-center space-y-1.5">
       <div
         class="w-12 h-12 rounded-xl mx-auto flex items-center justify-center mb-3"
-        :style="{ background: 'var(--shadow-color)' }"
+        style="background: color-mix(in srgb, var(--color-primary) 15%, transparent)"
       >
         <svg
           class="w-6 h-6"
-          :style="{ color: 'var(--color-primary)' }"
+          style="color: var(--color-primary)"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
@@ -54,11 +54,12 @@
           />
         </svg>
       </div>
-      <p class="text-sm font-medium" :style="{ color: 'var(--text-primary)' }">输入动态口令</p>
-      <p class="text-xs" :style="{ color: 'var(--text-muted)' }">打开身份验证器应用，输入6位口令</p>
+      <p class="text-sm font-medium" style="color: var(--login-text)">输入动态口令</p>
+      <p class="text-xs" style="color: var(--login-text-muted)">打开身份验证器应用，输入6位口令</p>
     </div>
+
     <!-- OTP inputs -->
-    <div class="flex justify-center gap-2.5">
+    <div class="login-otp">
       <input
         v-for="(_, i) in otpCode"
         :key="i"
@@ -70,42 +71,32 @@
         @input="handleOtpInput(i, $event)"
         @keydown="handleOtpKeydown(i, $event)"
         @paste="handleOtpPaste"
-        class="otp-input rounded-xl outline-none transition-all duration-300 input-glow font-mono"
-        :class="{ 'animate-shake': otpError }"
-        :style="{
-          background: 'var(--bg-input)',
-          color: 'var(--text-primary)',
-          border: '2px solid',
-          borderColor: otpCode[i]
-            ? 'var(--color-primary)'
-            : otpError
-              ? 'var(--color-danger)'
-              : 'var(--border-color)',
-          boxShadow: otpCode[i] ? '0 0 20px var(--shadow-color)' : 'none'
+        class="login-otp__input"
+        :class="{
+          'login-otp__input--filled': otpCode[i],
+          'login-otp__input--error': otpError,
+          'animate-login-shake': otpError
         }"
       />
     </div>
+
     <Transition name="error">
-      <p v-if="otpError" class="text-xs text-center" :style="{ color: 'var(--color-danger)' }">
+      <p v-if="otpError" class="text-xs text-center" style="color: var(--color-danger)">
         {{ otpError }}
       </p>
     </Transition>
+
     <!-- Submit -->
     <button
       @click="handleSubmit"
       :disabled="isLoading"
-      class="w-full py-3 rounded-xl text-sm font-semibold text-white cursor-pointer transition-all duration-300 glow-btn"
-      :style="{
-        background: isSuccess
-          ? 'var(--color-success)'
-          : 'linear-gradient(135deg, var(--color-primary), var(--color-primary-dark))',
-        opacity: isLoading ? 0.8 : 1
-      }"
+      class="login-btn"
+      :class="{ 'login-btn--success': isSuccess }"
     >
       <Transition name="fade" mode="out-in">
         <span v-if="isLoading" key="l" class="flex items-center justify-center gap-2">
           <svg
-            class="w-4 h-4 animate-spin"
+            class="w-4 h-4 animate-login-spin"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"

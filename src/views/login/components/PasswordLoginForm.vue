@@ -36,51 +36,62 @@
 </script>
 
 <template>
-  <form @submit.prevent="handleSubmit" class="space-y-3">
+  <form @submit.prevent="handleSubmit" class="space-y-4">
     <!-- Username -->
-    <div class="space-y-1">
+    <div class="login-field">
+      <label class="login-field__label">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+          <circle cx="12" cy="7" r="4" />
+        </svg>
+        用户名 / 邮箱
+      </label>
       <input
         v-model="form.username"
         type="text"
-        placeholder="用户名 / 邮箱"
-        class="w-full px-4 py-3 rounded-xl text-sm outline-none transition-all duration-300 input-glow"
-        :style="{
-          background: 'var(--bg-input)',
-          color: 'var(--text-primary)',
-          border: '1.5px solid',
-          borderColor: errors.username ? 'var(--color-danger)' : 'var(--border-color)'
-        }"
+        placeholder="请输入用户名或邮箱"
+        class="login-input"
+        :class="{ 'login-input--error': errors.username }"
       />
       <Transition name="error">
-        <p v-if="errors.username" class="text-xs pl-1" :style="{ color: 'var(--color-danger)' }">
-          {{ errors.username }}
-        </p>
+        <p v-if="errors.username" class="login-field__error">{{ errors.username }}</p>
       </Transition>
     </div>
+
     <!-- Password -->
-    <div class="space-y-1">
+    <div class="login-field">
+      <label class="login-field__label">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+          <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+        </svg>
+        密码
+      </label>
       <div class="relative">
         <input
           v-model="form.password"
           :type="showPassword ? 'text' : 'password'"
-          placeholder="密码"
-          class="w-full px-4 py-3 pr-11 rounded-xl text-sm outline-none transition-all duration-300 input-glow"
-          :style="{
-            background: 'var(--bg-input)',
-            color: 'var(--text-primary)',
-            border: '1.5px solid',
-            borderColor: errors.password ? 'var(--color-danger)' : 'var(--border-color)'
-          }"
+          placeholder="请输入密码"
+          class="login-input login-input--with-toggle"
+          :class="{ 'login-input--error': errors.password }"
         />
-        <button
-          type="button"
-          @click="showPassword = !showPassword"
-          class="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer"
-          :style="{ color: 'var(--text-muted)' }"
-        >
+        <button type="button" @click="showPassword = !showPassword" class="login-input__toggle">
           <svg
             v-if="!showPassword"
-            class="w-4 h-4"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
@@ -89,14 +100,7 @@
             <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
             <circle cx="12" cy="12" r="3" />
           </svg>
-          <svg
-            v-else
-            class="w-4 h-4"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-          >
+          <svg v-else viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path
               d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"
             />
@@ -105,62 +109,49 @@
         </button>
       </div>
       <Transition name="error">
-        <p v-if="errors.password" class="text-xs pl-1" :style="{ color: 'var(--color-danger)' }">
-          {{ errors.password }}
-        </p>
+        <p v-if="errors.password" class="login-field__error">{{ errors.password }}</p>
       </Transition>
     </div>
+
     <!-- Remember & Forgot -->
-    <div class="flex items-center justify-between text-xs">
-      <label class="flex items-center gap-2 cursor-pointer">
-        <div class="relative">
-          <input v-model="form.remember" type="checkbox" class="sr-only peer" />
-          <div
-            class="w-4 h-4 rounded border-2 transition-all duration-200 peer-checked:border-transparent flex items-center justify-center"
-            :style="{
-              borderColor: 'var(--border-color)',
-              background: form.remember ? 'var(--color-primary)' : 'transparent'
-            }"
+    <div class="flex items-center justify-between">
+      <label class="login-checkbox">
+        <input v-model="form.remember" type="checkbox" class="sr-only peer" />
+        <div class="login-checkbox__box" :class="{ 'login-checkbox__box--checked': form.remember }">
+          <svg
+            v-if="form.remember"
+            class="w-3 h-3 text-white"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="3"
           >
-            <svg
-              v-if="form.remember"
-              class="w-2.5 h-2.5 text-white"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="3"
-            >
-              <polyline points="20 6 9 17 4 12" />
-            </svg>
-          </div>
+            <polyline points="20 6 9 17 4 12" />
+          </svg>
         </div>
-        <span :style="{ color: 'var(--text-muted)' }">记住我</span>
+        <span class="login-checkbox__text">记住我</span>
       </label>
       <button
         type="button"
         @click="emit('openForgot')"
-        class="cursor-pointer hover:underline"
-        :style="{ color: 'var(--color-primary)' }"
+        class="text-xs font-medium cursor-pointer hover:underline transition-colors duration-200"
+        style="color: var(--color-primary)"
       >
         忘记密码？
       </button>
     </div>
+
     <!-- Submit -->
     <button
       type="submit"
       :disabled="isLoading"
-      class="w-full py-3 rounded-xl text-sm font-semibold text-white cursor-pointer transition-all duration-300 glow-btn"
-      :style="{
-        background: isSuccess
-          ? 'var(--color-success)'
-          : 'linear-gradient(135deg, var(--color-primary), var(--color-primary-dark))',
-        opacity: isLoading ? 0.8 : 1
-      }"
+      class="login-btn"
+      :class="{ 'login-btn--success': isSuccess }"
     >
       <Transition name="fade" mode="out-in">
         <span v-if="isLoading" key="l" class="flex items-center justify-center gap-2">
           <svg
-            class="w-4 h-4 animate-spin"
+            class="w-4 h-4 animate-login-spin"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"

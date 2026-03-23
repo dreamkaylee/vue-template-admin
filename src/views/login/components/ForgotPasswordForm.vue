@@ -170,15 +170,30 @@
       <button
         @click="closeForm"
         type="button"
-        class="text-xs cursor-pointer hover:underline mb-2"
-        :style="{ color: 'var(--text-muted)' }"
+        class="text-xs cursor-pointer hover:underline mb-2 flex items-center gap-1"
+        style="color: var(--login-text-muted)"
       >
-        ← 返回登录
+        <svg
+          class="w-3 h-3"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <line x1="19" y1="12" x2="5" y2="12" />
+          <polyline points="12 19 5 12 12 5" />
+        </svg>
+        返回登录
       </button>
+
       <div class="text-center space-y-1">
-        <h3 class="text-lg font-bold" :style="{ color: 'var(--text-primary)' }">找回密码</h3>
-        <p class="text-xs" :style="{ color: 'var(--text-muted)' }">选择验证方式并填写信息</p>
+        <h3 class="text-lg font-bold" style="color: var(--login-text)">找回密码</h3>
+        <p class="text-xs" style="color: var(--login-text-muted)">选择验证方式并填写信息</p>
       </div>
+
+      <!-- Progress dots -->
       <div class="flex items-center justify-center gap-2">
         <div
           v-for="s in 4"
@@ -186,81 +201,85 @@
           class="h-1.5 rounded-full transition-all duration-300"
           :style="{
             width: step === s ? '24px' : '8px',
-            background: step >= s ? 'var(--color-primary)' : 'var(--bg-hover)'
+            background: step >= s ? 'var(--color-primary)' : 'var(--login-hover)'
           }"
         />
       </div>
-      <div class="flex gap-1 p-1 rounded-lg" :style="{ background: 'var(--bg-input)' }">
+
+      <!-- Method toggle -->
+      <div class="login-tabs">
         <button
           @click="selectMethod('email')"
-          class="flex-1 py-2 rounded-md text-xs font-medium transition-all duration-200 cursor-pointer"
-          :style="
-            method === 'email'
-              ? {
-                  background: 'var(--bg-card)',
-                  color: 'var(--color-primary)',
-                  boxShadow: '0 1px 6px var(--shadow-color)'
-                }
-              : { color: 'var(--text-muted)' }
-          "
+          class="login-tabs__btn"
+          :class="{ 'login-tabs__btn--active': method === 'email' }"
         >
-          📧 邮箱验证
+          <span class="flex items-center justify-center gap-1.5">
+            <svg
+              class="w-3.5 h-3.5"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path
+                d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"
+              />
+              <polyline points="22,6 12,13 2,6" />
+            </svg>
+            邮箱验证
+          </span>
         </button>
         <button
           @click="selectMethod('phone')"
-          class="flex-1 py-2 rounded-md text-xs font-medium transition-all duration-200 cursor-pointer"
-          :style="
-            method === 'phone'
-              ? {
-                  background: 'var(--bg-card)',
-                  color: 'var(--color-primary)',
-                  boxShadow: '0 1px 6px var(--shadow-color)'
-                }
-              : { color: 'var(--text-muted)' }
-          "
+          class="login-tabs__btn"
+          :class="{ 'login-tabs__btn--active': method === 'phone' }"
         >
-          📱 手机验证
+          <span class="flex items-center justify-center gap-1.5">
+            <svg
+              class="w-3.5 h-3.5"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <rect x="5" y="2" width="14" height="20" rx="2" ry="2" />
+              <line x1="12" y1="18" x2="12.01" y2="18" />
+            </svg>
+            手机验证
+          </span>
         </button>
       </div>
-      <div class="space-y-1">
+
+      <div class="login-field">
         <input
           v-model="contact"
           :type="method === 'email' ? 'email' : 'tel'"
           :placeholder="method === 'email' ? '请输入注册邮箱' : '请输入注册手机号'"
           :maxlength="method === 'phone' ? 11 : undefined"
-          class="w-full px-4 py-3 rounded-xl text-sm outline-none transition-all duration-300 input-glow"
-          :style="{
-            background: 'var(--bg-input)',
-            color: 'var(--text-primary)',
-            border: '1.5px solid',
-            borderColor: errors.contact ? 'var(--color-danger)' : 'var(--border-color)'
-          }"
+          class="login-input"
+          :class="{ 'login-input--error': errors.contact }"
         />
         <Transition name="error">
-          <p v-if="errors.contact" class="text-xs pl-1" :style="{ color: 'var(--color-danger)' }">
-            {{ errors.contact }}
-          </p>
+          <p v-if="errors.contact" class="login-field__error">{{ errors.contact }}</p>
         </Transition>
       </div>
-      <button
-        @click="nextStep"
-        class="w-full py-3 rounded-xl text-sm font-semibold text-white cursor-pointer transition-all duration-300 glow-btn"
-        :style="{
-          background: 'linear-gradient(135deg, var(--color-primary), var(--color-primary-dark))'
-        }"
-      >
-        获取验证码
-      </button>
+
+      <button @click="nextStep" class="login-btn">获取验证码</button>
     </div>
 
     <!-- Step 2: Enter code -->
     <div v-else-if="step === 2" key="s2" class="space-y-4">
       <div class="text-center space-y-1">
-        <h3 class="text-lg font-bold" :style="{ color: 'var(--text-primary)' }">输入验证码</h3>
-        <p class="text-xs" :style="{ color: 'var(--text-muted)' }">
+        <h3 class="text-lg font-bold" style="color: var(--login-text)">输入验证码</h3>
+        <p class="text-xs" style="color: var(--login-text-muted)">
           验证码已发送至 {{ maskContact() }}
         </p>
       </div>
+
       <div class="flex items-center justify-center gap-2">
         <div
           v-for="s in 4"
@@ -268,67 +287,68 @@
           class="h-1.5 rounded-full transition-all duration-300"
           :style="{
             width: step === s ? '24px' : '8px',
-            background: step >= s ? 'var(--color-primary)' : 'var(--bg-hover)'
+            background: step >= s ? 'var(--color-primary)' : 'var(--login-hover)'
           }"
         />
       </div>
-      <div class="space-y-1">
+
+      <div class="login-field">
         <input
           v-model="code"
           type="text"
           placeholder="6位验证码"
           maxlength="6"
           inputmode="numeric"
-          class="w-full px-4 py-3 rounded-xl outline-none transition-all duration-300 input-glow text-center tracking-[0.3em] font-mono text-lg"
-          :style="{
-            background: 'var(--bg-input)',
-            color: 'var(--text-primary)',
-            border: '1.5px solid',
-            borderColor: errors.code ? 'var(--color-danger)' : 'var(--border-color)'
-          }"
+          class="login-input text-center tracking-[0.3em] font-mono text-lg"
+          :class="{ 'login-input--error': errors.code }"
         />
         <Transition name="error">
-          <p v-if="errors.code" class="text-xs pl-1" :style="{ color: 'var(--color-danger)' }">
-            {{ errors.code }}
-          </p>
+          <p v-if="errors.code" class="login-field__error">{{ errors.code }}</p>
         </Transition>
       </div>
+
       <div class="flex items-center justify-between">
         <button
           @click="goBackToEdit"
           type="button"
-          class="text-xs cursor-pointer hover:underline"
-          :style="{ color: 'var(--text-muted)' }"
+          class="text-xs cursor-pointer hover:underline flex items-center gap-1"
+          style="color: var(--login-text-muted)"
         >
-          ← 返回修改
+          <svg
+            class="w-3 h-3"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <line x1="19" y1="12" x2="5" y2="12" />
+            <polyline points="12 19 5 12 12 5" />
+          </svg>
+          返回修改
         </button>
         <button
           @click="resendCode"
           :disabled="countdown > 0"
           type="button"
           class="text-xs font-medium cursor-pointer transition-colors duration-200"
-          :style="{ color: countdown > 0 ? 'var(--text-muted)' : 'var(--color-primary)' }"
+          :style="{ color: countdown > 0 ? 'var(--login-text-muted)' : 'var(--color-primary)' }"
         >
           {{ countdown > 0 ? countdown + 's 后重发' : '重新发送' }}
         </button>
       </div>
-      <button
-        @click="nextStep"
-        class="w-full py-3 rounded-xl text-sm font-semibold text-white cursor-pointer transition-all duration-300 glow-btn"
-        :style="{
-          background: 'linear-gradient(135deg, var(--color-primary), var(--color-primary-dark))'
-        }"
-      >
-        下一步
-      </button>
+
+      <button @click="nextStep" class="login-btn">下一步</button>
     </div>
 
     <!-- Step 3: New password -->
     <div v-else-if="step === 3" key="s3" class="space-y-4">
       <div class="text-center space-y-1">
-        <h3 class="text-lg font-bold" :style="{ color: 'var(--text-primary)' }">设置新密码</h3>
-        <p class="text-xs" :style="{ color: 'var(--text-muted)' }">请设置您的新密码</p>
+        <h3 class="text-lg font-bold" style="color: var(--login-text)">设置新密码</h3>
+        <p class="text-xs" style="color: var(--login-text-muted)">请设置您的新密码</p>
       </div>
+
       <div class="flex items-center justify-center gap-2">
         <div
           v-for="s in 4"
@@ -336,14 +356,14 @@
           class="h-1.5 rounded-full transition-all duration-300"
           :style="{
             width: step === s ? '24px' : '8px',
-            background: step >= s ? 'var(--color-primary)' : 'var(--bg-hover)'
+            background: step >= s ? 'var(--color-primary)' : 'var(--login-hover)'
           }"
         />
       </div>
-      <div class="field-group">
-        <label class="field-label">
+
+      <div class="login-field">
+        <label class="login-field__label">
           <svg
-            class="w-3.5 h-3.5"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
@@ -361,18 +381,12 @@
             v-model="newPw"
             :type="showNewPw ? 'text' : 'password'"
             placeholder="至少8位，含大小写字母和数字"
-            class="field-input pr-10"
-            :class="{ 'field-error': errors.newPw }"
+            class="login-input login-input--with-toggle"
+            :class="{ 'login-input--error': errors.newPw }"
           />
-          <button
-            type="button"
-            @click="showNewPw = !showNewPw"
-            class="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer"
-            :style="{ color: 'var(--text-muted)' }"
-          >
+          <button type="button" @click="showNewPw = !showNewPw" class="login-input__toggle">
             <svg
               v-if="!showNewPw"
-              class="w-4 h-4"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
@@ -381,14 +395,7 @@
               <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
               <circle cx="12" cy="12" r="3" />
             </svg>
-            <svg
-              v-else
-              class="w-4 h-4"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-            >
+            <svg v-else viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path
                 d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"
               />
@@ -396,30 +403,30 @@
             </svg>
           </button>
         </div>
-        <div v-if="newPw" class="flex items-center gap-2 mt-1.5">
-          <div class="flex gap-1 flex-1">
+        <div v-if="newPw" class="login-strength">
+          <div class="login-strength__bars">
             <div
               v-for="i in 3"
               :key="i"
-              class="h-1 flex-1 rounded-full transition-all duration-300"
+              class="login-strength__bar"
               :style="{
                 background:
-                  i <= newPasswordStrength.level ? newPasswordStrength.color : 'var(--bg-hover)'
+                  i <= newPasswordStrength.level ? newPasswordStrength.color : 'var(--login-hover)'
               }"
             />
           </div>
-          <span class="text-[11px] font-medium" :style="{ color: newPasswordStrength.color }">
+          <span class="login-strength__label" :style="{ color: newPasswordStrength.color }">
             {{ newPasswordStrength.label }}
           </span>
         </div>
         <Transition name="error">
-          <p v-if="errors.newPw" class="field-error-text">{{ errors.newPw }}</p>
+          <p v-if="errors.newPw" class="login-field__error">{{ errors.newPw }}</p>
         </Transition>
       </div>
-      <div class="field-group">
-        <label class="field-label">
+
+      <div class="login-field">
+        <label class="login-field__label">
           <svg
-            class="w-3.5 h-3.5"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
@@ -436,18 +443,12 @@
             v-model="confirmPw"
             :type="showConfirmPw ? 'text' : 'password'"
             placeholder="请再次输入新密码"
-            class="field-input pr-10"
-            :class="{ 'field-error': errors.confirmPw }"
+            class="login-input login-input--with-toggle"
+            :class="{ 'login-input--error': errors.confirmPw }"
           />
-          <button
-            type="button"
-            @click="showConfirmPw = !showConfirmPw"
-            class="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer"
-            :style="{ color: 'var(--text-muted)' }"
-          >
+          <button type="button" @click="showConfirmPw = !showConfirmPw" class="login-input__toggle">
             <svg
               v-if="!showConfirmPw"
-              class="w-4 h-4"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
@@ -456,14 +457,7 @@
               <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
               <circle cx="12" cy="12" r="3" />
             </svg>
-            <svg
-              v-else
-              class="w-4 h-4"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-            >
+            <svg v-else viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path
                 d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"
               />
@@ -472,21 +466,14 @@
           </button>
         </div>
         <Transition name="error">
-          <p v-if="errors.confirmPw" class="field-error-text">{{ errors.confirmPw }}</p>
+          <p v-if="errors.confirmPw" class="login-field__error">{{ errors.confirmPw }}</p>
         </Transition>
       </div>
-      <button
-        @click="submitPw"
-        :disabled="isLoading"
-        class="w-full py-3 rounded-xl text-sm font-semibold text-white cursor-pointer transition-all duration-300 glow-btn"
-        :style="{
-          background: 'linear-gradient(135deg, var(--color-primary), var(--color-accent))',
-          opacity: isLoading ? 0.8 : 1
-        }"
-      >
+
+      <button @click="submitPw" :disabled="isLoading" class="login-btn login-btn--secondary">
         <span v-if="isLoading" class="flex items-center justify-center gap-2">
           <svg
-            class="w-4 h-4 animate-spin"
+            class="w-4 h-4 animate-login-spin"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
@@ -504,11 +491,11 @@
     <div v-else-if="step === 4" key="s4" class="space-y-4 py-3 text-center">
       <div
         class="w-16 h-16 rounded-full mx-auto flex items-center justify-center"
-        :style="{ background: 'rgba(16,185,129,0.15)' }"
+        style="background: rgba(16, 185, 129, 0.15)"
       >
         <svg
           class="w-8 h-8"
-          :style="{ color: 'var(--color-success)' }"
+          style="color: var(--color-success)"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
@@ -520,21 +507,13 @@
         </svg>
       </div>
       <div class="space-y-1">
-        <h3 class="text-lg font-bold" :style="{ color: 'var(--text-primary)' }">密码重置成功</h3>
-        <p class="text-xs" :style="{ color: 'var(--text-muted)' }">请使用新密码登录</p>
-        <p class="text-xs mt-2" :style="{ color: 'var(--color-primary)' }">
+        <h3 class="text-lg font-bold" style="color: var(--login-text)">密码重置成功</h3>
+        <p class="text-xs" style="color: var(--login-text-muted)">请使用新密码登录</p>
+        <p class="text-xs mt-2" style="color: var(--color-primary)">
           {{ successCountdown }}秒后自动返回登录...
         </p>
       </div>
-      <button
-        @click="closeForm"
-        class="w-full py-3 rounded-xl text-sm font-semibold text-white cursor-pointer transition-all duration-300 glow-btn"
-        :style="{
-          background: 'linear-gradient(135deg, var(--color-primary), var(--color-primary-dark))'
-        }"
-      >
-        立即返回登录
-      </button>
+      <button @click="closeForm" class="login-btn">立即返回登录</button>
     </div>
   </Transition>
 </template>
