@@ -7,7 +7,7 @@ NProgress.configure({ showSpinner: false })
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
-  routes: routes,
+  routes: routes
 })
 
 router.beforeEach((to) => {

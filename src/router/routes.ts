@@ -7,7 +7,7 @@ export const routes: RouteRecordRaw[] = [
     path: '/login',
     name: 'Login',
     component: () => import('@/views/login/index.vue'),
-    meta: { title: 'Login', hidden: true },
+    meta: { title: 'Login', hidden: true }
   },
   {
     path: '/redirect',
@@ -16,23 +16,24 @@ export const routes: RouteRecordRaw[] = [
     children: [
       {
         path: '/redirect/:path(.*)',
-        component: () => import('@/views/redirect/index.vue'),
-      },
-    ],
+        component: () => import('@/views/redirect/index.vue')
+      }
+    ]
   },
   {
     path: '/',
+    name: 'Dashboard',
     component: Layout,
     redirect: '/dashboard',
     meta: { title: 'Dashboard', icon: 'mdi:view-dashboard' },
     children: [
       {
-        path: 'dashboard',
-        name: 'Dashboard',
+        path: '/dashboard',
+        name: 'Analytics',
         component: () => import('@/views/dashboard/index.vue'),
-        meta: { title: 'Analytics', icon: 'mdi:chart-line', affix: true },
-      },
-    ],
+        meta: { title: 'Analytics', icon: 'mdi:chart-line', affix: true }
+      }
+    ]
   },
   {
     path: '/products',
@@ -45,21 +46,21 @@ export const routes: RouteRecordRaw[] = [
         path: 'list',
         name: 'ProductList',
         component: () => import('@/views/products/list.vue'),
-        meta: { title: 'Product List' },
+        meta: { title: 'Product List' }
       },
       {
         path: 'add',
         name: 'ProductAdd',
         component: () => import('@/views/products/add.vue'),
-        meta: { title: 'Add Product' },
+        meta: { title: 'Add Product' }
       },
       {
         path: 'categories',
         name: 'Categories',
         component: () => import('@/views/products/categories.vue'),
-        meta: { title: 'Categories' },
-      },
-    ],
+        meta: { title: 'Categories' }
+      }
+    ]
   },
   {
     path: '/orders',
@@ -72,15 +73,15 @@ export const routes: RouteRecordRaw[] = [
         path: 'list',
         name: 'OrderList',
         component: () => import('@/views/orders/list.vue'),
-        meta: { title: 'Order List' },
+        meta: { title: 'Order List' }
       },
       {
         path: 'returns',
         name: 'OrderReturns',
         component: () => import('@/views/orders/returns.vue'),
-        meta: { title: 'Returns' },
-      },
-    ],
+        meta: { title: 'Returns' }
+      }
+    ]
   },
   {
     path: '/users',
@@ -93,15 +94,15 @@ export const routes: RouteRecordRaw[] = [
         path: 'list',
         name: 'UserList',
         component: () => import('@/views/users/list.vue'),
-        meta: { title: 'User List' },
+        meta: { title: 'User List' }
       },
       {
         path: 'roles',
         name: 'UserRoles',
         component: () => import('@/views/users/roles.vue'),
-        meta: { title: 'Roles & Permissions' },
-      },
-    ],
+        meta: { title: 'Roles & Permissions' }
+      }
+    ]
   },
   {
     path: '/marketing',
@@ -114,15 +115,15 @@ export const routes: RouteRecordRaw[] = [
         path: 'coupons',
         name: 'Coupons',
         component: () => import('@/views/marketing/coupons.vue'),
-        meta: { title: 'Coupons' },
+        meta: { title: 'Coupons' }
       },
       {
         path: 'campaigns',
         name: 'Campaigns',
         component: () => import('@/views/marketing/campaigns.vue'),
-        meta: { title: 'Campaigns' },
-      },
-    ],
+        meta: { title: 'Campaigns' }
+      }
+    ]
   },
   {
     path: '/settings',
@@ -135,14 +136,14 @@ export const routes: RouteRecordRaw[] = [
         path: 'general',
         name: 'GeneralSettings',
         component: () => import('@/views/settings/general.vue'),
-        meta: { title: 'General' },
+        meta: { title: 'General' }
       },
       {
         path: 'payment',
         name: 'PaymentSettings',
         component: () => import('@/views/settings/payment.vue'),
-        meta: { title: 'Payment' },
-      },
-    ],
-  },
+        meta: { title: 'Payment' }
+      }
+    ]
+  }
 ]

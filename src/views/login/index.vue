@@ -85,7 +85,6 @@
       isLoading.value = false
       isSuccess.value = true
       setTimeout(() => {
-        isSuccess.value = false
         onLoginSuccess()
       }, SUCCESS_DISPLAY_DURATION)
     } catch {
@@ -101,7 +100,6 @@
       isLoading.value = false
       isSuccess.value = true
       setTimeout(() => {
-        isSuccess.value = false
         onLoginSuccess()
       }, SUCCESS_DISPLAY_DURATION)
     } catch {
@@ -117,7 +115,6 @@
       isLoading.value = false
       isSuccess.value = true
       setTimeout(() => {
-        isSuccess.value = false
         onLoginSuccess()
       }, SUCCESS_DISPLAY_DURATION)
     } catch {

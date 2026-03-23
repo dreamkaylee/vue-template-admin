@@ -12,16 +12,16 @@
 
   function getBreadcrumb() {
     // only show routes with meta.title
-    const matched = route.matched.filter((item) => item.meta && item.meta.title)
+    let matched = route.matched.filter((item) => item.meta && item.meta.title)
     const first = matched[0]
 
     if (first && !isDashboard(first)) {
       // Check if the current route is actually under a layout
       // We don't want to show Dashboard if it's a completely independent route
       // But for normal nested routes under Layout, it's common practice to have Home/Dashboard as root
-      // matched = [
-      //   { path: '/dashboard', meta: { title: 'Dashboard' } } as unknown as RouteLocationMatched,
-      // ].concat(matched)
+      matched = [
+        { path: '/dashboard', meta: { title: 'Dashboard' } } as unknown as RouteLocationMatched
+      ].concat(matched)
     }
 
     levelList.value = matched.filter(
