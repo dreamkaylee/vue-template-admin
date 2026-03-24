@@ -1,16 +1,20 @@
 <script setup lang="ts">
   import { routes } from '@/router/routes'
+  import { useAuthStore } from '@/stores/auth'
   import { useSettingsStore } from '@/stores/settings'
   import { Icon } from '@iconify/vue'
-  import { computed, provide, ref, watch } from 'vue'
+  import { computed, onBeforeUnmount, onMounted, provide, ref, watch } from 'vue'
   import { useRoute, useRouter } from 'vue-router'
   import SidebarItem from './SidebarItem.vue'
 
   const route = useRoute()
   const router = useRouter()
   const settingsStore = useSettingsStore()
+  const authStore = useAuthStore()
 
   const activePrimary = ref('')
+  const userPanelVisible = ref(false)
+  const userPanelRef = ref<HTMLElement | null>(null)
 
   // Accordion Context for Single Mode
   const currentOpenChild = ref<string>('')
@@ -121,6 +125,30 @@
     if (basePath === '/') return `/${childPath}`
     return `${basePath}/${childPath}`
   }
+
+  function toggleUserPanel() {
+    userPanelVisible.value = !userPanelVisible.value
+  }
+
+  function closeUserPanel(e: MouseEvent) {
+    if (userPanelRef.value && !userPanelRef.value.contains(e.target as Node)) {
+      userPanelVisible.value = false
+    }
+  }
+
+  function handleLogout() {
+    userPanelVisible.value = false
+    authStore.logout()
+    router.push('/login')
+  }
+
+  onMounted(() => {
+    document.addEventListener('click', closeUserPanel)
+  })
+
+  onBeforeUnmount(() => {
+    document.removeEventListener('click', closeUserPanel)
+  })
 </script>
 
 <template>
@@ -178,17 +206,82 @@
       >
         <button
           @click="settingsStore.toggleSettingsDrawer"
-          class="flex h-8 w-8 items-center justify-center rounded-lg transition-colors"
+          class="flex h-8 w-8 items-center justify-center rounded-lg transition-colors cursor-pointer"
           :class="bottomActionClasses"
         >
           <Icon icon="mdi:cog" class="h-5 w-5" />
         </button>
-        <button
-          class="flex h-8 w-8 items-center justify-center rounded-full transition-colors overflow-hidden border-2"
-          :class="bottomActionClasses"
-        >
-          <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Admin" alt="User" />
-        </button>
+        <div ref="userPanelRef" class="relative">
+          <button
+            @click.stop="toggleUserPanel"
+            class="flex h-8 w-8 items-center justify-center rounded-full transition-colors overflow-hidden border-2 cursor-pointer"
+            :class="bottomActionClasses"
+          >
+            <img :src="authStore.userInfo.avatar" alt="User" />
+          </button>
+
+          <!-- Floating User Panel -->
+          <Transition name="panel">
+            <div
+              v-if="userPanelVisible"
+              class="absolute bottom-full mb-2 w-52 rounded-xl bg-white/95 p-1.5 shadow-xl shadow-neutral-200/50 ring-1 ring-neutral-900/5 backdrop-blur-lg dark:bg-neutral-800/95 dark:shadow-neutral-900/50 dark:ring-neutral-700/50 border border-white/20 dark:border-neutral-700 z-50"
+              :class="settingsStore.sidebarCollapsed ? 'left-0' : 'right-0'"
+            >
+              <!-- User Info -->
+              <div class="flex items-center gap-2.5 px-2.5 py-2 mb-1">
+                <img
+                  :src="authStore.userInfo.avatar"
+                  alt="User"
+                  class="h-9 w-9 rounded-full bg-primary/10 ring-2 ring-primary/20"
+                />
+                <div class="flex-1 min-w-0">
+                  <div
+                    class="text-sm font-semibold text-neutral-800 dark:text-neutral-100 truncate"
+                  >
+                    {{ authStore.userInfo.nickname }}
+                  </div>
+                  <div class="text-[11px] text-neutral-400 truncate">
+                    {{ authStore.userInfo.email }}
+                  </div>
+                </div>
+              </div>
+
+              <div class="my-1 h-px w-full bg-neutral-100 dark:bg-neutral-700/50"></div>
+
+              <!-- Menu Items -->
+              <div class="py-1">
+                <div
+                  class="group flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-neutral-600 transition-all hover:bg-primary/5 hover:text-primary dark:text-neutral-300 dark:hover:bg-primary/10 dark:hover:text-primary-400 cursor-pointer"
+                >
+                  <Icon
+                    icon="mdi:account-outline"
+                    class="h-4 w-4 opacity-70 group-hover:opacity-100"
+                  />
+                  <span>个人中心</span>
+                </div>
+                <div
+                  class="group flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-neutral-600 transition-all hover:bg-primary/5 hover:text-primary dark:text-neutral-300 dark:hover:bg-primary/10 dark:hover:text-primary-400 cursor-pointer"
+                >
+                  <Icon icon="mdi:cog-outline" class="h-4 w-4 opacity-70 group-hover:opacity-100" />
+                  <span>系统设置</span>
+                </div>
+              </div>
+
+              <div class="my-1 h-px w-full bg-neutral-100 dark:bg-neutral-700/50"></div>
+
+              <!-- Logout -->
+              <div class="py-1">
+                <div
+                  @click="handleLogout"
+                  class="group flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-red-500 transition-all hover:bg-red-50 hover:text-red-600 dark:text-red-400 dark:hover:bg-red-950/30 dark:hover:text-red-300 cursor-pointer"
+                >
+                  <Icon icon="mdi:logout" class="h-4 w-4 opacity-70 group-hover:opacity-100" />
+                  <span>退出登录</span>
+                </div>
+              </div>
+            </div>
+          </Transition>
+        </div>
       </div>
     </div>
 
@@ -224,17 +317,84 @@
         <div class="mt-auto flex flex-col gap-3">
           <button
             @click="settingsStore.toggleSettingsDrawer"
-            class="flex h-8 w-8 items-center justify-center rounded-full transition-colors"
+            class="flex h-8 w-8 items-center justify-center rounded-full transition-colors cursor-pointer"
             :class="bottomActionClasses"
           >
             <Icon icon="mdi:cog" class="h-4 w-4" />
           </button>
-          <button
-            class="flex h-8 w-8 items-center justify-center rounded-full transition-colors overflow-hidden border-2"
-            :class="bottomActionClasses"
-          >
-            <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Admin" alt="User" />
-          </button>
+          <div ref="userPanelRef" class="relative">
+            <button
+              @click.stop="toggleUserPanel"
+              class="flex h-8 w-8 items-center justify-center rounded-full transition-colors overflow-hidden border-2 cursor-pointer"
+              :class="bottomActionClasses"
+            >
+              <img :src="authStore.userInfo.avatar" alt="User" />
+            </button>
+
+            <!-- Floating User Panel -->
+            <Transition name="panel">
+              <div
+                v-if="userPanelVisible"
+                class="absolute bottom-full left-full ml-2 w-52 rounded-xl bg-white/95 p-1.5 shadow-xl shadow-neutral-200/50 ring-1 ring-neutral-900/5 backdrop-blur-lg dark:bg-neutral-800/95 dark:shadow-neutral-900/50 dark:ring-neutral-700/50 border border-white/20 dark:border-neutral-700 z-50"
+              >
+                <!-- User Info -->
+                <div class="flex items-center gap-2.5 px-2.5 py-2 mb-1">
+                  <img
+                    :src="authStore.userInfo.avatar"
+                    alt="User"
+                    class="h-9 w-9 rounded-full bg-primary/10 ring-2 ring-primary/20"
+                  />
+                  <div class="flex-1 min-w-0">
+                    <div
+                      class="text-sm font-semibold text-neutral-800 dark:text-neutral-100 truncate"
+                    >
+                      {{ authStore.userInfo.nickname }}
+                    </div>
+                    <div class="text-[11px] text-neutral-400 truncate">
+                      {{ authStore.userInfo.email }}
+                    </div>
+                  </div>
+                </div>
+
+                <div class="my-1 h-px w-full bg-neutral-100 dark:bg-neutral-700/50"></div>
+
+                <!-- Menu Items -->
+                <div class="py-1">
+                  <div
+                    class="group flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-neutral-600 transition-all hover:bg-primary/5 hover:text-primary dark:text-neutral-300 dark:hover:bg-primary/10 dark:hover:text-primary-400 cursor-pointer"
+                  >
+                    <Icon
+                      icon="mdi:account-outline"
+                      class="h-4 w-4 opacity-70 group-hover:opacity-100"
+                    />
+                    <span>个人中心</span>
+                  </div>
+                  <div
+                    class="group flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-neutral-600 transition-all hover:bg-primary/5 hover:text-primary dark:text-neutral-300 dark:hover:bg-primary/10 dark:hover:text-primary-400 cursor-pointer"
+                  >
+                    <Icon
+                      icon="mdi:cog-outline"
+                      class="h-4 w-4 opacity-70 group-hover:opacity-100"
+                    />
+                    <span>系统设置</span>
+                  </div>
+                </div>
+
+                <div class="my-1 h-px w-full bg-neutral-100 dark:bg-neutral-700/50"></div>
+
+                <!-- Logout -->
+                <div class="py-1">
+                  <div
+                    @click="handleLogout"
+                    class="group flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-red-500 transition-all hover:bg-red-50 hover:text-red-600 dark:text-red-400 dark:hover:bg-red-950/30 dark:hover:text-red-300 cursor-pointer"
+                  >
+                    <Icon icon="mdi:logout" class="h-4 w-4 opacity-70 group-hover:opacity-100" />
+                    <span>退出登录</span>
+                  </div>
+                </div>
+              </div>
+            </Transition>
+          </div>
         </div>
       </div>
 
@@ -252,28 +412,12 @@
         </div>
 
         <div class="flex-1 overflow-y-auto p-3 space-y-0.5">
-          <router-link
+          <sidebar-item
             v-for="sub in activeSubMenu"
             :key="sub.path"
-            :to="resolvePath(activePrimary, sub.path)"
-            class="group relative flex items-center px-3 py-2 text-sm rounded-lg transition-all duration-200 overflow-hidden"
-            :class="{
-              'bg-primary/10 text-primary font-semibold dark:bg-primary/10 dark:text-primary-400':
-                route.path.includes(sub.path),
-              'text-neutral-600 font-normal hover:bg-neutral-50 hover:text-neutral-900 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-200':
-                !route.path.includes(sub.path)
-            }"
-          >
-            <!-- Active Indicator -->
-            <div
-              v-if="route.path.includes(sub.path)"
-              class="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-8 bg-primary rounded-r-full"
-            ></div>
-
-            <div class="relative z-10 flex items-center w-full">
-              <span class="truncate">{{ sub.meta?.title }}</span>
-            </div>
-          </router-link>
+            :item="sub"
+            :base-path="activePrimary"
+          />
         </div>
       </div>
     </template>
@@ -299,5 +443,37 @@
   .no-scrollbar {
     -ms-overflow-style: none;
     scrollbar-width: none;
+  }
+
+  .panel-enter-active {
+    animation: panelFadeIn 0.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    transform-origin: bottom center;
+  }
+
+  .panel-leave-active {
+    animation: panelFadeOut 0.1s ease-in forwards;
+    transform-origin: bottom center;
+  }
+
+  @keyframes panelFadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(6px) scale(0.96);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  @keyframes panelFadeOut {
+    from {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+    to {
+      opacity: 0;
+      transform: translateY(6px) scale(0.96);
+    }
   }
 </style>

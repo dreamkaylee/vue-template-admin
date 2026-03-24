@@ -5,9 +5,9 @@ const Layout = () => import('@/layout/index.vue')
 export const routes: RouteRecordRaw[] = [
   {
     path: '/login',
-    name: 'Login',
+    name: '登录',
     component: () => import('@/views/login/index.vue'),
-    meta: { title: 'Login', hidden: true }
+    meta: { title: '登录', hidden: true }
   },
   {
     path: '/redirect',
@@ -22,127 +22,199 @@ export const routes: RouteRecordRaw[] = [
   },
   {
     path: '/',
-    name: 'Dashboard',
+    name: '工作台',
     component: Layout,
     redirect: '/dashboard',
-    meta: { title: 'Dashboard', icon: 'mdi:view-dashboard' },
+    meta: { title: '工作台', icon: 'mdi:view-dashboard' },
     children: [
       {
         path: 'dashboard',
-        name: 'Analytics',
+        name: '分析概览',
         component: () => import('@/views/dashboard/index.vue'),
-        meta: { title: 'Analytics', icon: 'mdi:chart-line', affix: true }
+        meta: { title: '分析概览', icon: 'mdi:chart-line', affix: true }
       }
     ]
   },
   {
     path: '/products',
     component: Layout,
-    redirect: '/products/list',
-    name: 'Products',
-    meta: { title: 'Products', icon: 'mdi:package-variant-closed' },
+    redirect: '/products/center/list',
+    name: '商品管理',
+    meta: { title: '商品管理', icon: 'mdi:package-variant-closed' },
     children: [
       {
-        path: 'list',
-        name: 'ProductList',
-        component: () => import('@/views/products/list.vue'),
-        meta: { title: 'Product List' }
-      },
-      {
-        path: 'add',
-        name: 'ProductAdd',
-        component: () => import('@/views/products/add.vue'),
-        meta: { title: 'Add Product' }
+        path: 'center',
+        name: '商品中心',
+        meta: { title: '商品中心' },
+        redirect: '/products/center/list',
+        children: [
+          {
+            path: 'list',
+            name: '商品列表',
+            component: () => import('@/views/products/list.vue'),
+            meta: { title: '商品列表' }
+          },
+          {
+            path: 'add',
+            name: '新增商品',
+            component: () => import('@/views/products/add.vue'),
+            meta: { title: '新增商品' }
+          }
+        ]
       },
       {
         path: 'categories',
-        name: 'Categories',
-        component: () => import('@/views/products/categories.vue'),
-        meta: { title: 'Categories' }
+        name: '商品分类',
+        meta: { title: '商品分类' },
+        redirect: '/products/categories/manage',
+        children: [
+          {
+            path: 'manage',
+            name: '分类管理',
+            component: () => import('@/views/products/categories.vue'),
+            meta: { title: '分类管理' }
+          }
+        ]
       }
     ]
   },
   {
     path: '/orders',
     component: Layout,
-    redirect: '/orders/list',
-    name: 'Orders',
-    meta: { title: 'Orders', icon: 'mdi:clipboard-list' },
+    redirect: '/orders/center/list',
+    name: '订单管理',
+    meta: { title: '订单管理', icon: 'mdi:clipboard-list' },
     children: [
       {
-        path: 'list',
-        name: 'OrderList',
-        component: () => import('@/views/orders/list.vue'),
-        meta: { title: 'Order List' }
+        path: 'center',
+        name: '订单中心',
+        meta: { title: '订单中心' },
+        redirect: '/orders/center/list',
+        children: [
+          {
+            path: 'list',
+            name: '订单列表',
+            component: () => import('@/views/orders/list.vue'),
+            meta: { title: '订单列表' }
+          }
+        ]
       },
       {
-        path: 'returns',
-        name: 'OrderReturns',
-        component: () => import('@/views/orders/returns.vue'),
-        meta: { title: 'Returns' }
+        path: 'refund',
+        name: '退单管理',
+        meta: { title: '退单管理' },
+        redirect: '/orders/refund/list',
+        children: [
+          {
+            path: 'list',
+            name: '退单列表',
+            component: () => import('@/views/orders/returns.vue'),
+            meta: { title: '退单列表' }
+          }
+        ]
       }
     ]
   },
   {
     path: '/users',
     component: Layout,
-    redirect: '/users/list',
-    name: 'Users',
-    meta: { title: 'Users', icon: 'mdi:account-group' },
+    redirect: '/users/center/list',
+    name: '用户管理',
+    meta: { title: '用户管理', icon: 'mdi:account-group' },
     children: [
       {
-        path: 'list',
-        name: 'UserList',
-        component: () => import('@/views/users/list.vue'),
-        meta: { title: 'User List' }
+        path: 'center',
+        name: '用户中心',
+        meta: { title: '用户中心' },
+        redirect: '/users/center/list',
+        children: [
+          {
+            path: 'list',
+            name: '用户列表',
+            component: () => import('@/views/users/list.vue'),
+            meta: { title: '用户列表' }
+          }
+        ]
       },
       {
-        path: 'roles',
-        name: 'UserRoles',
-        component: () => import('@/views/users/roles.vue'),
-        meta: { title: 'Roles & Permissions' }
+        path: 'permission',
+        name: '权限管理',
+        meta: { title: '权限管理' },
+        redirect: '/users/permission/roles',
+        children: [
+          {
+            path: 'roles',
+            name: '角色权限',
+            component: () => import('@/views/users/roles.vue'),
+            meta: { title: '角色权限' }
+          }
+        ]
       }
     ]
   },
   {
     path: '/marketing',
     component: Layout,
-    redirect: '/marketing/coupons',
-    name: 'Marketing',
-    meta: { title: 'Marketing', icon: 'mdi:bullhorn' },
+    redirect: '/marketing/promotion/coupons',
+    name: '营销管理',
+    meta: { title: '营销管理', icon: 'mdi:bullhorn' },
     children: [
       {
-        path: 'coupons',
-        name: 'Coupons',
-        component: () => import('@/views/marketing/coupons.vue'),
-        meta: { title: 'Coupons' }
-      },
-      {
-        path: 'campaigns',
-        name: 'Campaigns',
-        component: () => import('@/views/marketing/campaigns.vue'),
-        meta: { title: 'Campaigns' }
+        path: 'promotion',
+        name: '促销活动',
+        meta: { title: '促销活动' },
+        redirect: '/marketing/promotion/coupons',
+        children: [
+          {
+            path: 'coupons',
+            name: '优惠券管理',
+            component: () => import('@/views/marketing/coupons.vue'),
+            meta: { title: '优惠券管理' }
+          },
+          {
+            path: 'campaigns',
+            name: '营销活动',
+            component: () => import('@/views/marketing/campaigns.vue'),
+            meta: { title: '营销活动' }
+          }
+        ]
       }
     ]
   },
   {
     path: '/settings',
     component: Layout,
-    redirect: '/settings/general',
-    name: 'Settings',
-    meta: { title: 'Settings', icon: 'mdi:cog' },
+    redirect: '/settings/basic/general',
+    name: '系统设置',
+    meta: { title: '系统设置', icon: 'mdi:cog' },
     children: [
       {
-        path: 'general',
-        name: 'GeneralSettings',
-        component: () => import('@/views/settings/general.vue'),
-        meta: { title: 'General' }
+        path: 'basic',
+        name: '基础配置',
+        meta: { title: '基础配置' },
+        redirect: '/settings/basic/general',
+        children: [
+          {
+            path: 'general',
+            name: '通用设置',
+            component: () => import('@/views/settings/general.vue'),
+            meta: { title: '通用设置' }
+          }
+        ]
       },
       {
         path: 'payment',
-        name: 'PaymentSettings',
-        component: () => import('@/views/settings/payment.vue'),
-        meta: { title: 'Payment' }
+        name: '支付配置',
+        meta: { title: '支付配置' },
+        redirect: '/settings/payment/methods',
+        children: [
+          {
+            path: 'methods',
+            name: '支付方式',
+            component: () => import('@/views/settings/payment.vue'),
+            meta: { title: '支付方式' }
+          }
+        ]
       }
     ]
   }

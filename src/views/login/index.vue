@@ -1,5 +1,6 @@
 <script setup lang="ts">
   import { useFormValidation } from '@/composables/useFormValidation'
+  import { useAuthStore } from '@/stores/auth'
   import { useSettingsStore } from '@/stores/settings'
   import { computed, nextTick, onMounted, ref, useTemplateRef, watch } from 'vue'
   import { useRouter } from 'vue-router'
@@ -17,6 +18,7 @@
 
   const router = useRouter()
   const settingsStore = useSettingsStore()
+  const authStore = useAuthStore()
 
   const SIMULATED_DELAY = 1500
 
@@ -137,7 +139,7 @@
   }
 
   function onLoginSuccess(): void {
-    localStorage.setItem('token', 'simulated-token')
+    authStore.setToken('simulated-token')
     showTransition.value = true
   }
 

@@ -138,7 +138,7 @@
               :to="resolvePath(item.path, child.path)"
               class="flex items-center justify-between px-4 py-3 text-sm transition-colors"
               :class="
-                route.path === resolvePath(item.path, child.path)
+                route.path.startsWith(resolvePath(item.path, child.path))
                   ? 'text-primary font-semibold bg-primary/10 dark:bg-primary/20'
                   : 'text-neutral-600 font-normal dark:text-neutral-300 group-hover/sub:text-primary group-hover/sub:bg-primary/5 dark:group-hover/sub:bg-primary/10'
               "
@@ -232,7 +232,7 @@
                     :to="resolvePath(item.path, child.path)"
                     class="flex items-center justify-between px-4 py-3 text-sm transition-colors"
                     :class="
-                      route.path === resolvePath(item.path, child.path)
+                      route.path.startsWith(resolvePath(item.path, child.path))
                         ? 'text-primary font-semibold bg-primary/10 dark:bg-primary/20'
                         : 'text-neutral-600 font-normal dark:text-neutral-300 group-hover/deep:text-primary group-hover/deep:bg-primary/5 dark:group-hover/deep:bg-primary/10'
                     "
