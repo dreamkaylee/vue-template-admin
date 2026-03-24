@@ -7,6 +7,7 @@
   import type { FormMode, LoginForm, RegisterForm, SmsForm, SocialProvider } from '@/types/login'
 
   import ForgotPasswordForm from './components/ForgotPasswordForm.vue'
+  import LoginTransition from './LoginTransition.vue'
   import OtpLoginForm from './components/OtpLoginForm.vue'
   import ParticleField from './components/ParticleField.vue'
   import PasswordLoginForm from './components/PasswordLoginForm.vue'
@@ -18,12 +19,12 @@
   const settingsStore = useSettingsStore()
 
   const SIMULATED_DELAY = 1500
-  const SUCCESS_DISPLAY_DURATION = 2000
 
   const formMode = ref<FormMode>('login')
   const loginMethod = ref<'password' | 'sms' | 'qrcode' | 'otp'>('password')
   const isLoading = ref(false)
   const isSuccess = ref(false)
+  const showTransition = ref(false)
 
   const {
     errors,
@@ -137,6 +138,10 @@
 
   function onLoginSuccess(): void {
     localStorage.setItem('token', 'simulated-token')
+    showTransition.value = true
+  }
+
+  function handleTransitionComplete(): void {
     router.push('/')
   }
 
@@ -146,10 +151,7 @@
     try {
       await new Promise((r) => setTimeout(r, SIMULATED_DELAY))
       isLoading.value = false
-      isSuccess.value = true
-      setTimeout(() => {
-        onLoginSuccess()
-      }, SUCCESS_DISPLAY_DURATION)
+      onLoginSuccess()
     } catch {
       isLoading.value = false
     }
@@ -161,10 +163,7 @@
     try {
       await new Promise((r) => setTimeout(r, SIMULATED_DELAY))
       isLoading.value = false
-      isSuccess.value = true
-      setTimeout(() => {
-        onLoginSuccess()
-      }, SUCCESS_DISPLAY_DURATION)
+      onLoginSuccess()
     } catch {
       isLoading.value = false
     }
@@ -176,10 +175,7 @@
     try {
       await new Promise((r) => setTimeout(r, SIMULATED_DELAY))
       isLoading.value = false
-      isSuccess.value = true
-      setTimeout(() => {
-        onLoginSuccess()
-      }, SUCCESS_DISPLAY_DURATION)
+      onLoginSuccess()
     } catch {
       isLoading.value = false
     }
@@ -535,6 +531,9 @@
         );
       "
     ></div>
+
+    <!-- Login success transition -->
+    <LoginTransition v-if="showTransition" @navigate="handleTransitionComplete" />
   </div>
 </template>
 
