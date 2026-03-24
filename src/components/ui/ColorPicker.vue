@@ -1,7 +1,7 @@
 <script setup lang="ts">
   import Pickr from '@simonwep/pickr'
   import '@simonwep/pickr/dist/themes/nano.min.css'
-  import { onMounted, onUnmounted, ref, watch } from 'vue'
+  import { onMounted, onUnmounted, useTemplateRef, watch } from 'vue'
 
   const props = defineProps({
     modelValue: {
@@ -16,7 +16,7 @@
 
   const emit = defineEmits(['update:modelValue', 'change', 'save'])
 
-  const pickrRef = ref<HTMLElement | null>(null)
+  const pickrRef = useTemplateRef<HTMLElement>('pickrRef')
   let pickrInstance: Pickr | null = null
 
   onMounted(() => {

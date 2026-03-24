@@ -16,7 +16,7 @@
   }>()
 
   const form = reactive<SmsForm>({ phone: '', code: '' })
-  const { countdown, start: startCountdown } = useCountdown()
+  const { countdown, start: startCountdown, reset: resetCountdown } = useCountdown()
 
   watch(
     () => form.phone,
@@ -31,6 +31,12 @@
     }
   )
 
+  function resetForm(): void {
+    form.phone = ''
+    form.code = ''
+    resetCountdown()
+  }
+
   function handleSendCode(): void {
     if (!props.validatePhone(form.phone)) return
     startCountdown()
@@ -39,6 +45,8 @@
   function handleSubmit(): void {
     emit('submit', { ...form })
   }
+
+  defineExpose({ resetForm })
 </script>
 
 <template>

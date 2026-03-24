@@ -15,7 +15,7 @@ export const routes: RouteRecordRaw[] = [
     meta: { hidden: true },
     children: [
       {
-        path: '/redirect/:path(.*)',
+        path: ':path(.*)',
         component: () => import('@/views/redirect/index.vue')
       }
     ]
@@ -28,7 +28,7 @@ export const routes: RouteRecordRaw[] = [
     meta: { title: 'Dashboard', icon: 'mdi:view-dashboard' },
     children: [
       {
-        path: '/dashboard',
+        path: 'dashboard',
         name: 'Analytics',
         component: () => import('@/views/dashboard/index.vue'),
         meta: { title: 'Analytics', icon: 'mdi:chart-line', affix: true }

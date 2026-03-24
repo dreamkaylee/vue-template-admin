@@ -1,7 +1,7 @@
 <script setup lang="ts">
   import { useFormValidation } from '@/composables/useFormValidation'
   import { useSettingsStore } from '@/stores/settings'
-  import { computed, ref, watch } from 'vue'
+  import { computed, nextTick, onMounted, ref, useTemplateRef, watch } from 'vue'
   import { useRouter } from 'vue-router'
 
   import type { FormMode, LoginForm, RegisterForm, SmsForm, SocialProvider } from '@/types/login'
@@ -37,16 +37,78 @@
     validateContact
   } = useFormValidation()
   const otpRef = ref<InstanceType<typeof OtpLoginForm> | null>(null)
+  const passwordRef = ref<InstanceType<typeof PasswordLoginForm> | null>(null)
+  const smsRef = ref<InstanceType<typeof SmsLoginForm> | null>(null)
+  const qrCodeRef = ref<InstanceType<typeof QrCodeLogin> | null>(null)
 
   const registerRef = ref<InstanceType<typeof RegisterFormComponent> | null>(null)
 
   const isLogin = computed(() => formMode.value === 'login')
 
-  watch(loginMethod, () => {
-    clearErrors()
+  const formContainerRef = useTemplateRef<HTMLElement>('formContainerRef')
+  const passwordFormRef = useTemplateRef<HTMLElement>('passwordFormRef')
+  const smsFormRef = useTemplateRef<HTMLElement>('smsFormRef')
+  const qrCodeFormRef = useTemplateRef<HTMLElement>('qrCodeFormRef')
+  const otpFormRef = useTemplateRef<HTMLElement>('otpFormRef')
+  const forgotFormRef = useTemplateRef<HTMLElement>('forgotFormRef')
+  const registerFormRef = useTemplateRef<HTMLElement>('registerFormRef')
+
+  const containerHeight = ref('auto')
+
+  function updateContainerHeight() {
+    nextTick(() => {
+      let targetRef: HTMLElement | null = null
+      if (formMode.value === 'login') {
+        switch (loginMethod.value) {
+          case 'password':
+            targetRef = passwordFormRef.value
+            break
+          case 'sms':
+            targetRef = smsFormRef.value
+            break
+          case 'qrcode':
+            targetRef = qrCodeFormRef.value
+            break
+          case 'otp':
+            targetRef = otpFormRef.value
+            break
+        }
+      } else if (formMode.value === 'forgot') {
+        targetRef = forgotFormRef.value
+      } else if (formMode.value === 'register') {
+        targetRef = registerFormRef.value
+      }
+
+      if (targetRef) {
+        containerHeight.value = `${targetRef.offsetHeight}px`
+      }
+    })
+  }
+
+  function resetAllLoginForms(): void {
+    passwordRef.value?.resetForm()
+    smsRef.value?.resetForm()
     otpRef.value?.resetOtp()
+    qrCodeRef.value?.resetQrCode()
+  }
+
+  watch(loginMethod, (newMethod) => {
+    clearErrors()
+    resetAllLoginForms()
     isLoading.value = false
     isSuccess.value = false
+    if (newMethod === 'qrcode') {
+      qrCodeRef.value?.initQrCode()
+    }
+    updateContainerHeight()
+  })
+
+  watch(formMode, () => {
+    updateContainerHeight()
+  })
+
+  onMounted(() => {
+    updateContainerHeight()
   })
 
   function switchMode(m: FormMode): void {
@@ -56,8 +118,9 @@
     isSuccess.value = false
     if (m === 'login') {
       loginMethod.value = 'password'
-      otpRef.value?.resetOtp()
+      resetAllLoginForms()
     }
+    updateContainerHeight()
   }
 
   function openForgot(): void {
@@ -353,37 +416,45 @@
               </button>
             </div>
 
-            <Transition name="method" mode="out-in">
-              <PasswordLoginForm
-                v-if="loginMethod === 'password'"
-                key="pw"
-                :errors="errors"
-                :is-loading="isLoading"
-                :is-success="isSuccess"
-                @submit="handleLoginSubmit"
-                @open-forgot="openForgot"
-                @clear-error="handleClearError"
-              />
-              <SmsLoginForm
-                v-else-if="loginMethod === 'sms'"
-                key="sms"
-                :errors="errors"
-                :is-loading="isLoading"
-                :is-success="isSuccess"
-                :validate-phone="validatePhone"
-                @submit="handleSmsSubmit"
-                @clear-error="handleClearError"
-              />
-              <QrCodeLogin v-else-if="loginMethod === 'qrcode'" key="qr" />
-              <OtpLoginForm
-                ref="otpRef"
-                v-else-if="loginMethod === 'otp'"
-                key="otp"
-                :is-loading="isLoading"
-                :is-success="isSuccess"
-                @submit="handleOtpSubmit"
-              />
-            </Transition>
+            <div
+              ref="formContainerRef"
+              class="login-form-container"
+              :style="{ height: containerHeight }"
+            >
+              <div ref="passwordFormRef" v-show="loginMethod === 'password'">
+                <PasswordLoginForm
+                  ref="passwordRef"
+                  :errors="errors"
+                  :is-loading="isLoading"
+                  :is-success="isSuccess"
+                  @submit="handleLoginSubmit"
+                  @open-forgot="openForgot"
+                  @clear-error="handleClearError"
+                />
+              </div>
+              <div ref="smsFormRef" v-show="loginMethod === 'sms'">
+                <SmsLoginForm
+                  ref="smsRef"
+                  :errors="errors"
+                  :is-loading="isLoading"
+                  :is-success="isSuccess"
+                  :validate-phone="validatePhone"
+                  @submit="handleSmsSubmit"
+                  @clear-error="handleClearError"
+                />
+              </div>
+              <div ref="qrCodeFormRef" v-show="loginMethod === 'qrcode'">
+                <QrCodeLogin ref="qrCodeRef" />
+              </div>
+              <div ref="otpFormRef" v-show="loginMethod === 'otp'">
+                <OtpLoginForm
+                  ref="otpRef"
+                  :is-loading="isLoading"
+                  :is-success="isSuccess"
+                  @submit="handleOtpSubmit"
+                />
+              </div>
+            </div>
 
             <!-- Divider -->
             <div class="login-divider">
@@ -403,10 +474,12 @@
           </template>
 
           <!-- FORGOT PASSWORD MODE -->
-          <ForgotPasswordForm v-else-if="formMode === 'forgot'" @close="closeForgot" />
+          <div v-if="formMode === 'forgot'" ref="forgotFormRef">
+            <ForgotPasswordForm @close="closeForgot" />
+          </div>
 
           <!-- REGISTER MODE -->
-          <template v-else-if="formMode === 'register'">
+          <div v-if="formMode === 'register'" ref="registerFormRef">
             <RegisterFormComponent
               ref="registerRef"
               :errors="errors"
@@ -416,7 +489,7 @@
               @clear-error="handleClearError"
               @switch-mode="switchMode('login')"
             />
-          </template>
+          </div>
         </div>
 
         <!-- Bottom link -->
@@ -466,20 +539,21 @@
 </template>
 
 <style scoped>
-  .method-enter-active {
-    transition: all 0.3s ease-out;
+  .login-form-container {
+    position: relative;
+    overflow: hidden;
+    transition: height 0.35s cubic-bezier(0.4, 0, 0.2, 1);
   }
-  .method-leave-active {
-    transition: all 0.15s ease-in;
+
+  .login-form-container > div {
+    opacity: 1;
+    transition: opacity 0.25s ease-out;
   }
-  .method-enter-from {
+
+  .login-form-container > div[style*='display: none'] {
     opacity: 0;
-    transform: translateY(10px);
   }
-  .method-leave-to {
-    opacity: 0;
-    transform: translateY(-10px);
-  }
+
   .error-enter-active {
     transition: all 0.2s ease-out;
   }

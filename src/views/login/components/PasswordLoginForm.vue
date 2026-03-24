@@ -30,9 +30,18 @@
     }
   )
 
+  function resetForm(): void {
+    form.username = ''
+    form.password = ''
+    form.remember = false
+    showPassword.value = false
+  }
+
   function handleSubmit(): void {
     emit('submit', { ...form })
   }
+
+  defineExpose({ resetForm })
 </script>
 
 <template>

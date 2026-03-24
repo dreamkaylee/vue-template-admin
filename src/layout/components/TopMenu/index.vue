@@ -1,7 +1,7 @@
 <script setup lang="ts">
   import { routes } from '@/router/routes'
   import { Icon } from '@iconify/vue'
-  import { computed, onMounted, onUnmounted, ref } from 'vue'
+  import { computed, onMounted, onUnmounted, ref, useTemplateRef } from 'vue'
   import { useRoute, useRouter, type RouteRecordRaw } from 'vue-router'
 
   const route = useRoute()
@@ -10,7 +10,7 @@
   const menuRoutes = computed(() => routes.filter((r) => !r.meta?.hidden))
   const visibleRoutes = ref<RouteRecordRaw[]>([])
   const hiddenRoutes = ref<RouteRecordRaw[]>([])
-  const containerRef = ref<HTMLElement | null>(null)
+  const containerRef = useTemplateRef<HTMLElement>('containerRef')
   // Store submenu position for hidden items: 'left' or 'right'
   const subMenuPositions = ref<Record<string, 'left' | 'right'>>({})
 

@@ -2,7 +2,7 @@
   import { useSettingsStore } from '@/stores/settings'
   import { useTagsViewStore, type TagView } from '@/stores/tagsView'
   import { Icon } from '@iconify/vue'
-  import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+  import { computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
   import { useRoute, useRouter, type RouteRecordRaw } from 'vue-router'
 
   const route = useRoute()
@@ -14,7 +14,7 @@
   const top = ref(0)
   const left = ref(0)
   const selectedTag = ref<TagView>()
-  const scrollContainer = ref<HTMLElement | null>(null)
+  const scrollContainer = useTemplateRef<HTMLElement>('scrollContainer')
 
   const visitedViews = computed(() => tagsViewStore.visitedViews)
   const routes = computed(() => router.options.routes)

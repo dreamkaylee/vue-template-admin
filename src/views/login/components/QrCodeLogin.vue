@@ -4,14 +4,30 @@
   import qrcodeVue from 'qrcode.vue'
   import { computed } from 'vue'
 
-  const { qrStatus, qrCountdown, qrProgress, qrValue, initQrCode, refreshQrCode, simulateQrScan } =
-    useQrCode()
+  const {
+    qrStatus,
+    qrCountdown,
+    qrProgress,
+    qrValue,
+    initQrCode,
+    refreshQrCode,
+    simulateQrScan,
+    clearQrTimers
+  } = useQrCode()
   const settingsStore = useSettingsStore()
 
   const qrBg = computed(() => (settingsStore.theme === 'dark' ? '#171717' : '#ffffff'))
   const qrFg = computed(() => (settingsStore.theme === 'dark' ? '#e5e5e5' : '#171717'))
 
-  initQrCode()
+  function resetQrCode(): void {
+    clearQrTimers()
+    qrStatus.value = 'loading'
+    qrCountdown.value = 120
+    qrProgress.value = 100
+    qrValue.value = ''
+  }
+
+  defineExpose({ initQrCode, resetQrCode })
 </script>
 
 <template>

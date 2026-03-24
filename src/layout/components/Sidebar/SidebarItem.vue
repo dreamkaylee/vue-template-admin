@@ -18,7 +18,6 @@
   const settingsStore = useSettingsStore()
   const isOpen = ref(false)
   const showFloatingMenu = ref(false)
-  const floatingMenuRef = ref<HTMLElement | null>(null)
   const floatingMenuTimeout = ref<ReturnType<typeof setTimeout> | null>(null)
 
   // Accordion Context
@@ -307,7 +306,6 @@
       <!-- Floating Menu for Collapsed State -->
       <div
         v-if="settingsStore.sidebarCollapsed && showFloatingMenu"
-        ref="floatingMenuRef"
         class="fixed z-50 ml-2 w-48 rounded-lg py-2 border animate-float-in"
         :class="floatingMenuClasses"
         :style="{ left: '64px', marginTop: '-40px' }"
