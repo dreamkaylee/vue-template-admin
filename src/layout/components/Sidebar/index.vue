@@ -5,6 +5,7 @@
   import { Icon } from '@iconify/vue'
   import { computed, onBeforeUnmount, onMounted, provide, ref, watch } from 'vue'
   import { useRoute, useRouter } from 'vue-router'
+  import SecondarySidebar from './SecondarySidebar.vue'
   import SidebarItem from './SidebarItem.vue'
 
   const route = useRoute()
@@ -102,6 +103,14 @@
     return matched?.children || []
   })
 
+  const activePrimaryTitle = computed(() => {
+    return menuRoutes.value.find((r) => r.path === activePrimary.value)?.meta?.title as string
+  })
+
+  const activePrimaryIcon = computed(() => {
+    return menuRoutes.value.find((r) => r.path === activePrimary.value)?.meta?.icon as string
+  })
+
   function handlePrimaryClick(path: string) {
     activePrimary.value = path
     const matched = menuRoutes.value.find((r) => r.path === path)
@@ -119,11 +128,6 @@
       const target = matched.path === '/' ? `/${childPath}` : `${matched.path}/${childPath}`
       router.push(target)
     }
-  }
-
-  function resolvePath(basePath: string, childPath: string) {
-    if (basePath === '/') return `/${childPath}`
-    return `${basePath}/${childPath}`
   }
 
   function toggleUserPanel() {
@@ -399,27 +403,13 @@
       </div>
 
       <!-- Secondary Sidebar -->
-      <div
+      <SecondarySidebar
         v-if="activeSubMenu.length > 0"
-        class="flex w-48 flex-col border-r border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900 transition-all duration-300 z-10"
-      >
-        <div
-          class="flex h-14 items-center px-4 border-b border-neutral-100 dark:border-neutral-800"
-        >
-          <h2 class="font-bold text-neutral-800 dark:text-neutral-100 truncate">
-            {{ menuRoutes.find((r) => r.path === activePrimary)?.meta?.title }}
-          </h2>
-        </div>
-
-        <div class="flex-1 overflow-y-auto p-3 space-y-0.5">
-          <sidebar-item
-            v-for="sub in activeSubMenu"
-            :key="sub.path"
-            :item="sub"
-            :base-path="activePrimary"
-          />
-        </div>
-      </div>
+        :active-sub-menu="activeSubMenu"
+        :active-primary-title="activePrimaryTitle"
+        :active-primary-icon="activePrimaryIcon"
+        :base-path="activePrimary"
+      />
     </template>
   </div>
 </template>

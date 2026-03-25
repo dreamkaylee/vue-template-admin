@@ -20,7 +20,7 @@
       // We don't want to show Dashboard if it's a completely independent route
       // But for normal nested routes under Layout, it's common practice to have Home/Dashboard as root
       matched = [
-        { path: '/dashboard', meta: { title: 'Dashboard' } } as unknown as RouteLocationMatched
+        { path: '/dashboard', meta: { title: '首页' } } as unknown as RouteLocationMatched
       ].concat(matched)
     }
 
