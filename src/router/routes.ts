@@ -2,7 +2,7 @@ import type { RouteRecordRaw } from 'vue-router'
 
 const Layout = () => import('@/layout/index.vue')
 
-export const routes: RouteRecordRaw[] = [
+export const constantRoutes: RouteRecordRaw[] = [
   {
     path: '/login',
     name: '登录',
@@ -21,11 +21,44 @@ export const routes: RouteRecordRaw[] = [
     ]
   },
   {
+    path: '/401',
+    name: '401',
+    component: () => import('@/views/error/401.vue'),
+    meta: { title: '401', hidden: true }
+  },
+  {
+    path: '/403',
+    name: '403',
+    component: () => import('@/views/error/403.vue'),
+    meta: { title: '403', hidden: true }
+  },
+  {
+    path: '/404',
+    name: '404',
+    component: () => import('@/views/error/404.vue'),
+    meta: { title: '404', hidden: true }
+  },
+  {
+    path: '/500',
+    name: '500',
+    component: () => import('@/views/error/500.vue'),
+    meta: { title: '500', hidden: true }
+  },
+  {
+    path: '/placeholder',
+    name: 'Placeholder',
+    component: () => import('@/views/error/Placeholder.vue'),
+    meta: { title: '占位页', hidden: true }
+  }
+]
+
+export const asyncRoutes: RouteRecordRaw[] = [
+  {
     path: '/',
     name: '工作台',
     component: Layout,
     redirect: '/dashboard',
-    meta: { title: '工作台', icon: 'mdi:view-dashboard' },
+    meta: { title: '工作台', icon: 'mdi:view-dashboard', roles: ['admin', 'editor'] },
     children: [
       {
         path: 'dashboard',
@@ -40,7 +73,7 @@ export const routes: RouteRecordRaw[] = [
     component: Layout,
     redirect: '/products/center/list',
     name: '商品管理',
-    meta: { title: '商品管理', icon: 'mdi:package-variant-closed' },
+    meta: { title: '商品管理', icon: 'mdi:package-variant-closed', roles: ['admin'] },
     children: [
       {
         path: 'center',
@@ -51,13 +84,13 @@ export const routes: RouteRecordRaw[] = [
           {
             path: 'list',
             name: '商品列表',
-            component: () => import('@/views/products/list.vue'),
+            component: () => import('@/views/error/Placeholder.vue'),
             meta: { title: '商品列表' }
           },
           {
             path: 'add',
             name: '新增商品',
-            component: () => import('@/views/products/add.vue'),
+            component: () => import('@/views/error/Placeholder.vue'),
             meta: { title: '新增商品' }
           }
         ]
@@ -71,7 +104,7 @@ export const routes: RouteRecordRaw[] = [
           {
             path: 'manage',
             name: '分类管理',
-            component: () => import('@/views/products/categories.vue'),
+            component: () => import('@/views/error/Placeholder.vue'),
             meta: { title: '分类管理' }
           }
         ]
@@ -83,7 +116,7 @@ export const routes: RouteRecordRaw[] = [
     component: Layout,
     redirect: '/orders/center/list',
     name: '订单管理',
-    meta: { title: '订单管理', icon: 'mdi:clipboard-list' },
+    meta: { title: '订单管理', icon: 'mdi:clipboard-list', roles: ['admin', 'editor'] },
     children: [
       {
         path: 'center',
@@ -94,7 +127,7 @@ export const routes: RouteRecordRaw[] = [
           {
             path: 'list',
             name: '订单列表',
-            component: () => import('@/views/orders/list.vue'),
+            component: () => import('@/views/error/Placeholder.vue'),
             meta: { title: '订单列表' }
           }
         ]
@@ -108,7 +141,7 @@ export const routes: RouteRecordRaw[] = [
           {
             path: 'list',
             name: '退单列表',
-            component: () => import('@/views/orders/returns.vue'),
+            component: () => import('@/views/error/Placeholder.vue'),
             meta: { title: '退单列表' }
           }
         ]
@@ -120,7 +153,7 @@ export const routes: RouteRecordRaw[] = [
     component: Layout,
     redirect: '/users/center/list',
     name: '用户管理',
-    meta: { title: '用户管理', icon: 'mdi:account-group' },
+    meta: { title: '用户管理', icon: 'mdi:account-group', roles: ['admin'] },
     children: [
       {
         path: 'center',
@@ -131,7 +164,7 @@ export const routes: RouteRecordRaw[] = [
           {
             path: 'list',
             name: '用户列表',
-            component: () => import('@/views/users/list.vue'),
+            component: () => import('@/views/error/Placeholder.vue'),
             meta: { title: '用户列表' }
           }
         ]
@@ -145,7 +178,7 @@ export const routes: RouteRecordRaw[] = [
           {
             path: 'roles',
             name: '角色权限',
-            component: () => import('@/views/users/roles.vue'),
+            component: () => import('@/views/error/Placeholder.vue'),
             meta: { title: '角色权限' }
           }
         ]
@@ -157,7 +190,7 @@ export const routes: RouteRecordRaw[] = [
     component: Layout,
     redirect: '/marketing/promotion/coupons',
     name: '营销管理',
-    meta: { title: '营销管理', icon: 'mdi:bullhorn' },
+    meta: { title: '营销管理', icon: 'mdi:bullhorn', roles: ['admin', 'editor'] },
     children: [
       {
         path: 'promotion',
@@ -168,13 +201,13 @@ export const routes: RouteRecordRaw[] = [
           {
             path: 'coupons',
             name: '优惠券管理',
-            component: () => import('@/views/marketing/coupons.vue'),
+            component: () => import('@/views/error/Placeholder.vue'),
             meta: { title: '优惠券管理' }
           },
           {
             path: 'campaigns',
             name: '营销活动',
-            component: () => import('@/views/marketing/campaigns.vue'),
+            component: () => import('@/views/error/Placeholder.vue'),
             meta: { title: '营销活动' }
           }
         ]
@@ -186,7 +219,7 @@ export const routes: RouteRecordRaw[] = [
     component: Layout,
     redirect: '/settings/basic/general',
     name: '系统设置',
-    meta: { title: '系统设置', icon: 'mdi:cog' },
+    meta: { title: '系统设置', icon: 'mdi:cog', roles: ['admin'] },
     children: [
       {
         path: 'basic',
@@ -197,7 +230,7 @@ export const routes: RouteRecordRaw[] = [
           {
             path: 'general',
             name: '通用设置',
-            component: () => import('@/views/settings/general.vue'),
+            component: () => import('@/views/error/Placeholder.vue'),
             meta: { title: '通用设置' }
           }
         ]
@@ -211,11 +244,12 @@ export const routes: RouteRecordRaw[] = [
           {
             path: 'methods',
             name: '支付方式',
-            component: () => import('@/views/settings/payment.vue'),
+            component: () => import('@/views/error/Placeholder.vue'),
             meta: { title: '支付方式' }
           }
         ]
       }
     ]
-  }
+  },
+  { path: '/:pathMatch(.*)*', redirect: '/404', meta: { hidden: true } }
 ]
