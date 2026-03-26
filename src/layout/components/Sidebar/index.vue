@@ -5,6 +5,7 @@
   import { Icon } from '@iconify/vue'
   import { computed, onBeforeUnmount, onMounted, provide, ref, watch } from 'vue'
   import { useRoute, useRouter } from 'vue-router'
+  import LogoutConfirm from '../LogoutConfirm/index.vue'
   import SecondarySidebar from './SecondarySidebar.vue'
   import SidebarItem from './SidebarItem.vue'
 
@@ -16,6 +17,7 @@
   const activePrimary = ref('')
   const userPanelVisible = ref(false)
   const userPanelRef = ref<HTMLElement | null>(null)
+  const logoutConfirmVisible = ref(false)
 
   // Accordion Context for Single Mode
   const currentOpenChild = ref<string>('')
@@ -142,8 +144,17 @@
 
   function handleLogout() {
     userPanelVisible.value = false
+    logoutConfirmVisible.value = true
+  }
+
+  function confirmLogout() {
+    logoutConfirmVisible.value = false
     authStore.logout()
     router.push('/login')
+  }
+
+  function cancelLogout() {
+    logoutConfirmVisible.value = false
   }
 
   onMounted(() => {
@@ -411,6 +422,12 @@
         :base-path="activePrimary"
       />
     </template>
+
+    <LogoutConfirm
+      :visible="logoutConfirmVisible"
+      @confirm="confirmLogout"
+      @cancel="cancelLogout"
+    />
   </div>
 </template>
 

@@ -5,6 +5,7 @@
   import { onBeforeUnmount, onMounted, ref } from 'vue'
   import { useRouter } from 'vue-router'
   import Breadcrumb from './Breadcrumb/index.vue'
+  import LogoutConfirm from './LogoutConfirm/index.vue'
   import TopMenu from './TopMenu/index.vue'
 
   const router = useRouter()
@@ -13,6 +14,7 @@
 
   const dropdownVisible = ref(false)
   const dropdownRef = ref<HTMLElement | null>(null)
+  const logoutConfirmVisible = ref(false)
 
   const toggleTheme = () => {
     settingsStore.toggleTheme()
@@ -30,8 +32,17 @@
 
   const handleLogout = () => {
     dropdownVisible.value = false
+    logoutConfirmVisible.value = true
+  }
+
+  const confirmLogout = () => {
+    logoutConfirmVisible.value = false
     authStore.logout()
     router.push('/login')
+  }
+
+  const cancelLogout = () => {
+    logoutConfirmVisible.value = false
   }
 
   onMounted(() => {
@@ -217,6 +228,8 @@
       </div>
     </div>
   </div>
+
+  <LogoutConfirm :visible="logoutConfirmVisible" @confirm="confirmLogout" @cancel="cancelLogout" />
 </template>
 
 <style scoped>

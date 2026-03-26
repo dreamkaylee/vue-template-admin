@@ -20,7 +20,7 @@
     if (!target) return
 
     const rect = target.getBoundingClientRect()
-    const submenuWidth = 224 // w-56 = 14rem = 224px
+    const submenuWidth = 180 // w-45 = 11.25rem = 180px
     const windowWidth = window.innerWidth
 
     // Default to right side
@@ -130,7 +130,7 @@
         v-if="item.children?.length"
         v-show="true"
         @click.stop
-        class="absolute left-0 top-full hidden w-56 flex-col rounded-b-lg bg-white py-2 shadow-xl border-t border-neutral-100 dark:bg-neutral-900 dark:border-neutral-800 group-hover:flex z-50 animate-fade-in-up"
+        class="absolute left-0 top-full hidden w-45 flex-col rounded-b-lg bg-white py-2 shadow-xl border-t border-neutral-100 dark:bg-neutral-900 dark:border-neutral-800 group-hover:flex z-50 animate-fade-in-up"
       >
         <template v-for="child in item.children" :key="child.path">
           <div class="group/sub relative">
@@ -154,7 +154,7 @@
             <!-- Level 3 Dropdown -->
             <div
               v-if="child.children?.length"
-              class="absolute left-full top-0 hidden w-56 flex-col rounded-lg bg-white py-2 shadow-xl border border-neutral-100 dark:bg-neutral-900 dark:border-neutral-800 group-hover/sub:flex z-50 ml-1 animate-fade-in-left before:absolute before:-left-2 before:top-0 before:h-full before:w-2 before:content-['']"
+              class="absolute left-full top-0 hidden w-45 flex-col rounded-lg bg-white py-2 shadow-xl border border-neutral-100 dark:bg-neutral-900 dark:border-neutral-800 group-hover/sub:flex z-50 ml-1 animate-fade-in-left before:absolute before:-left-2 before:top-0 before:h-full before:w-2 before:content-['']"
             >
               <router-link
                 v-for="grandChild in child.children"
@@ -189,7 +189,7 @@
 
       <!-- Hidden Items Dropdown -->
       <div
-        class="absolute right-0 top-full hidden w-56 flex-col rounded-b-lg bg-white py-2 shadow-xl border-t border-neutral-100 dark:bg-neutral-900 dark:border-neutral-800 group-hover:flex z-50 animate-fade-in-up"
+        class="absolute right-0 top-full hidden w-45 flex-col rounded-b-lg bg-white py-2 shadow-xl border-t border-neutral-100 dark:bg-neutral-900 dark:border-neutral-800 group-hover:flex z-50 animate-fade-in-up"
       >
         <template v-for="item in hiddenRoutes" :key="item.path">
           <div class="group/sub relative" @mouseenter="(e) => checkSubMenuPosition(item.path, e)">
@@ -216,7 +216,7 @@
             <!-- Level 2 Dropdown (for hidden items) -->
             <div
               v-if="item.children?.length"
-              class="absolute top-0 hidden w-56 flex-col rounded-lg bg-white py-2 shadow-xl border border-neutral-100 dark:bg-neutral-900 dark:border-neutral-800 group-hover/sub:flex z-50 transition-all duration-200 before:absolute before:top-0 before:h-full before:w-2 before:content-['']"
+              class="absolute top-0 hidden w-45 flex-col rounded-lg bg-white py-2 shadow-xl border border-neutral-100 dark:bg-neutral-900 dark:border-neutral-800 group-hover/sub:flex z-50 transition-all duration-200 before:absolute before:top-0 before:h-full before:w-2 before:content-['']"
               :class="[
                 subMenuPositions[item.path] === 'right'
                   ? 'left-full ml-1 animate-fade-in-left before:-left-2'
@@ -248,7 +248,7 @@
                   <!-- Level 3 Dropdown -->
                   <div
                     v-if="child.children?.length"
-                    class="absolute top-0 hidden w-56 flex-col rounded-lg bg-white py-2 shadow-xl border border-neutral-100 dark:bg-neutral-900 dark:border-neutral-800 group-hover/deep:flex z-50 transition-all duration-200 before:absolute before:top-0 before:h-full before:w-2 before:content-['']"
+                    class="absolute top-0 hidden w-45 flex-col rounded-lg bg-white py-2 shadow-xl border border-neutral-100 dark:bg-neutral-900 dark:border-neutral-800 group-hover/deep:flex z-50 transition-all duration-200 before:absolute before:top-0 before:h-full before:w-2 before:content-['']"
                     :class="[
                       subMenuPositions[resolvePath(item.path, child.path)] === 'right'
                         ? 'left-full ml-1 animate-fade-in-left before:-left-2'
