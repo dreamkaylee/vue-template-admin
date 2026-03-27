@@ -1,7 +1,6 @@
 export * from './AdaptiveHeaderPlugin'
 export * from './AuthRefreshPlugin'
 export * from './BatchRequestPlugin'
-export * from './CancelDuplicateRequestPlugin'
 export * from './CancelRequestPlugin'
 export * from './ConcurrentRequestsPlugin'
 export * from './DebouncePlugin'

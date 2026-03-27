@@ -28,6 +28,8 @@ export class FileUploadManager {
     if (options.onStatusChange) options.onStatusChange('hashing')
 
     const hashThreshold = 200 * 1024 * 1024 // 200MB
+    const abortSignal = config.signal
+
     const hash = await FileHasher.calculateHash(
       file,
       2 * 1024 * 1024,
@@ -38,7 +40,7 @@ export class FileUploadManager {
             }
           }
         : undefined,
-      config.signal
+      abortSignal as AbortSignal | undefined
     )
 
     // Attach hash to headers
@@ -67,14 +69,17 @@ export class FileUploadManager {
     const task = this.createInitialTask(config, file, options)
 
     // Link config.signal to task.abortController
-    if (config.signal) {
+    const signal = config.signal
+    if (signal && typeof signal.addEventListener === 'function') {
       const abortHandler = () => {
         task.abortController.abort()
       }
-      config.signal.addEventListener('abort', abortHandler)
+      signal.addEventListener('abort', abortHandler)
       // Remove listener when task is settled
       task.promise.finally(() => {
-        config.signal?.removeEventListener('abort', abortHandler)
+        if (typeof signal.removeEventListener === 'function') {
+          signal.removeEventListener('abort', abortHandler)
+        }
       })
     }
 
