@@ -20,6 +20,7 @@
     "@iconify/vue": "^5.0.0",
     "@simonwep/pickr": "^1.9.1",
     "@vueuse/core": "^14.2.1",
+    "axios": "^1.13.6",
     "nprogress": "^0.2.0",
     "pinia": "^3.0.4",
     "pinia-plugin-persistedstate": "^4.7.1",
