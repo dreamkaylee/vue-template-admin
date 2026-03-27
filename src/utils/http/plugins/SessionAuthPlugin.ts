@@ -1,53 +1,79 @@
 import type { AxiosResponse, InternalAxiosRequestConfig, Method } from 'axios'
 import type { IPlugin } from '../types'
 
+/**
+ * CSRF 模式类型
+ * - header: 在请求头中发送 token
+ * - parameter: 在请求参数中发送 token
+ * - both: 同时在请求头和参数中发送 token
+ */
 export type CsrfMode = 'header' | 'parameter' | 'both'
 
 export interface SessionAuthPluginConfig {
   /**
-   * CSRF protection mode.
-   * - 'header': Send token in request header (default).
-   * - 'parameter': Send token as query parameter.
-   * - 'both': Send in both header and parameter.
+   * CSRF 保护模式
+   * - 'header': 在请求头中发送 token（默认）
+   * - 'parameter': 在请求参数中发送 token
+   * - 'both': 同时在请求头和参数中发送 token
    */
   csrfMode?: CsrfMode
 
   /**
-   * Header name for CSRF token.
-   * Default: 'X-CSRF-TOKEN'
+   * CSRF token 请求头名称
+   * @default 'X-CSRF-TOKEN'
    */
   tokenHeaderName?: string
 
   /**
-   * Parameter name for CSRF token.
-   * Default: '_csrf'
+   * CSRF token 参数名称
+   * @default '_csrf'
    */
   tokenParameterName?: string
 
   /**
-   * Methods to exclude from CSRF protection.
-   * Default: ['GET', 'HEAD', 'OPTIONS', 'TRACE']
+   * 从 CSRF 保护中排除的 HTTP 方法
+   * @default ['GET', 'HEAD', 'OPTIONS', 'TRACE']
    */
   excludedMethods?: string[]
 
   /**
-   * CSRF Token or function to retrieve it.
-   * If not provided, plugin attempts to read from 'XSRF-TOKEN' cookie or internal cache.
+   * CSRF token 或获取 token 的函数
+   * 如果未提供，插件会尝试从 'XSRF-TOKEN' cookie 或内部缓存读取
    */
   csrfToken?: string | (() => string | null)
 
   /**
-   * Enable withCredentials for cross-site requests.
-   * Default: true
+   * 是否启用 withCredentials 用于跨站点请求
+   * @default true
    */
   withCredentials?: boolean
 }
 
+/**
+ * Session 认证插件
+ *
+ * 基于 session 的认证插件，用于处理 CSRF 保护。
+ * 支持从 cookie、配置或响应头中获取 CSRF token。
+ * 区别于 token 刷新插件，session 过期后不会自动刷新。
+ *
+ * @since 1.0.0
+ *
+ * @example
+ * ```typescript
+ * const sessionAuth = new SessionAuthPlugin({
+ *   csrfMode: 'header',
+ *   withCredentials: true,
+ *   // 可选：自定义 token 获取逻辑
+ *   csrfToken: () => getCsrfTokenFromServer()
+ * })
+ * ```
+ */
 export class SessionAuthPlugin implements IPlugin {
   name = 'SessionAuthPlugin'
   private config: SessionAuthPluginConfig
   private internalToken: string | null = null
 
+  /** @param config Session 认证配置 */
   constructor(config: SessionAuthPluginConfig = {}) {
     this.config = {
       csrfMode: 'header',
@@ -55,7 +81,7 @@ export class SessionAuthPlugin implements IPlugin {
       tokenParameterName: '_csrf',
       excludedMethods: ['GET', 'HEAD', 'OPTIONS', 'TRACE'],
       withCredentials: true,
-      ...config,
+      ...config
     }
   }
 

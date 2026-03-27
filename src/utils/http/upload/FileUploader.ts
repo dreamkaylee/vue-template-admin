@@ -92,22 +92,35 @@ export class FileUploader {
 
   private async runChunkPool(indices: number[], limit: number): Promise<unknown[]> {
     const results: Promise<unknown>[] = []
-    const executing: Promise<unknown>[] = []
+    const queue = [...indices]
+    const executing: Map<number, Promise<unknown>> = new Map()
 
-    for (const i of indices) {
-      if (this.task.status !== 'uploading') break
+    while (queue.length > 0 || executing.size > 0) {
+      // 启动新的 worker，直到达到限制或队列为空
+      while (executing.size < limit && queue.length > 0) {
+        if (this.task.status !== 'uploading') break
 
-      const p = this.uploadChunkWithRetry(i).then(() => {
-        executing.splice(executing.indexOf(p), 1)
-      })
+        const index = queue.shift()!
+        const p = this.uploadChunkWithRetry(index)
+          .then(() => {
+            executing.delete(index)
+          })
+          .catch(() => {
+            executing.delete(index)
+          })
 
-      results.push(p)
-      executing.push(p)
+        executing.set(index, p)
+        results.push(p)
+      }
 
-      if (executing.length >= limit) {
-        await Promise.race(executing)
+      // 等待任何一个完成
+      if (executing.size > 0) {
+        await Promise.race(Array.from(executing.values()))
+      } else {
+        break
       }
     }
+
     return Promise.all(results)
   }
 

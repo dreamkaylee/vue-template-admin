@@ -28,6 +28,14 @@ export interface AuthRefreshOptions {
   shouldRefresh?: (error: AxiosError) => boolean
 }
 
+/**
+ * 认证刷新队列插件
+ *
+ * 自动处理 token 刷新功能，当多个请求同时遇到 401 未授权错误时，
+ * 只有第一个请求会触发刷新，其他请求会进入队列等待刷新完成后重试。
+ *
+ * @since 1.0.0
+ */
 export class AuthRefreshPlugin implements IPlugin {
   name = 'AuthRefreshPlugin'
   // High priority to handle 401 early in the response error chain
@@ -62,7 +70,7 @@ export class AuthRefreshPlugin implements IPlugin {
       requestRefresh,
       attachTokenToRequest,
       onSuccess,
-      onFailure,
+      onFailure
     } = this.options
 
     const isUnauthorized = error.response && statusCodes?.includes(error.response.status)
@@ -71,10 +79,22 @@ export class AuthRefreshPlugin implements IPlugin {
     if (customShouldRefresh) {
       const originalRequest = error.config as InternalAxiosRequestConfig & { _isRetry?: boolean }
 
-      // Avoid infinite loop if the refresh request itself fails with 401
+      // 核心修复：如果刷新请求本身返回 401，说明 refresh token 也过期了
+      // 应该清空队列并抛出错误，而不是让请求卡死
+      if (originalRequest._isRetry && error.response?.status === 401) {
+        const queue = [...this.requestsQueue]
+        this.requestsQueue = []
+        this.isRefreshing = false
+        // 拒绝队列中所有等待的请求
+        queue.forEach(({ reject }) => reject(error))
+        throw error
+      }
+
+      // 避免无限循环：如果这是重试请求且不是 401 错误，直接抛出
       if (originalRequest._isRetry) {
         throw error
       }
+
       originalRequest._isRetry = true
 
       if (!this.isRefreshing) {
@@ -87,16 +107,19 @@ export class AuthRefreshPlugin implements IPlugin {
             onSuccess(refreshResult)
           }
 
-          // Retry queued requests
-          this.requestsQueue.forEach(({ resolve, reject, config }) => {
+          // 保存队列副本并在刷新成功后重试
+          const queue = [...this.requestsQueue]
+          this.requestsQueue = []
+
+          // 重试队列中的所有请求
+          for (const { resolve, reject, config } of queue) {
             if (attachTokenToRequest) {
               attachTokenToRequest(config, refreshResult)
             }
             this.instance!.request(config).then(resolve).catch(reject)
-          })
-          this.requestsQueue = []
+          }
 
-          // Retry current request
+          // 重试当前请求
           if (attachTokenToRequest) {
             attachTokenToRequest(originalRequest, refreshResult)
           }
@@ -105,15 +128,17 @@ export class AuthRefreshPlugin implements IPlugin {
           if (onFailure) {
             onFailure(refreshError)
           }
-          // Reject queued requests
-          this.requestsQueue.forEach(({ reject }) => reject(refreshError))
+          // 修复：保存队列副本并在失败后拒绝
+          const queue = [...this.requestsQueue]
           this.requestsQueue = []
+          // 拒绝队列中所有等待的请求
+          queue.forEach(({ reject }) => reject(refreshError))
           throw refreshError
         } finally {
           this.isRefreshing = false
         }
       } else {
-        // Add to queue and wait for refresh to finish
+        // 添加到队列并等待刷新完成
         return new Promise((resolve, reject) => {
           this.requestsQueue.push({ resolve, reject, config: originalRequest })
         })

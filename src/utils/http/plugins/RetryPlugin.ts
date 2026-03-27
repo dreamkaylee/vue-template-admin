@@ -2,11 +2,37 @@ import type { AxiosError, AxiosInstance, InternalAxiosRequestConfig } from 'axio
 import type { IPlugin } from '../types'
 
 export interface RetryOptions {
+  /**
+   * 最大重试次数
+   * @description retries=3 表示初始请求 + 3 次重试 = 共 4 次尝试
+   * @default 3
+   */
   retries?: number
+  /**
+   * 重试延迟（毫秒）
+   * @description 设置为数字时使用固定延迟，设置时也可启用指数退避
+   * @default 1000
+   */
   retryDelay?: number
+  /**
+   * 是否启用指数退避
+   * @description 启用后，每次重试延迟会翻倍（delay * 2^retryCount）
+   * @default false
+   */
+  exponentialBackoff?: boolean
+  /**
+   * 自定义重试判断逻辑
+   */
   shouldRetry?: (error: AxiosError) => boolean
 }
 
+/**
+ * 重试插件
+ *
+ * 自动重试失败的请求，支持固定延迟和指数退避策略。
+ *
+ * @since 1.0.0
+ */
 export class RetryPlugin implements IPlugin {
   name = 'RetryPlugin'
   // Lower priority means it runs earlier in the Error handling stack (reversed).
@@ -39,14 +65,23 @@ export class RetryPlugin implements IPlugin {
 
     if (!shouldRetry) throw error
 
-    config.__retryCount = config.__retryCount || 0
+    // 使用明确的变量名，避免混淆
+    const maxRetries = this.options.retries ?? 3
+    const currentRetryCount = config.__retryCount ?? 0
 
-    if (config.__retryCount < (this.options.retries || 0)) {
-      config.__retryCount += 1
+    // 修复：条件应为 < maxRetries，确保重试次数正确
+    // retries=3 意味着最多重试 3 次（初始请求 + 3 次重试 = 4 次尝试）
+    if (currentRetryCount < maxRetries) {
+      config.__retryCount = currentRetryCount + 1
 
-      // Delay
-      if (this.options.retryDelay && this.options.retryDelay > 0) {
-        await new Promise((resolve) => setTimeout(resolve, this.options.retryDelay))
+      // 计算延迟：支持指数退避
+      let delay = this.options.retryDelay ?? 1000
+      if (this.options.exponentialBackoff) {
+        delay = delay * Math.pow(2, currentRetryCount)
+      }
+
+      if (delay > 0) {
+        await new Promise((resolve) => setTimeout(resolve, delay))
       }
 
       // Retry

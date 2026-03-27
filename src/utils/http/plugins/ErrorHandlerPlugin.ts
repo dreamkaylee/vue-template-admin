@@ -1,15 +1,27 @@
 import type { AxiosError } from 'axios'
 import type { IPlugin } from '../types'
 
+/**
+ * 上传错误代码枚举
+ */
 export enum UploadErrorCode {
+  /** 分片索引超出范围 */
   UploadChunkOutOfRange = 'UPLOAD_CHUNK_OUT_OF_RANGE',
+  /** 分片上传冲突 */
   UploadChunkConflict = 'UPLOAD_CHUNK_CONFLICT',
+  /** 上传请求超时 */
   UploadNetworkTimeout = 'UPLOAD_NETWORK_TIMEOUT',
+  /** 文件已损坏 */
   UploadFileCorrupted = 'UPLOAD_FILE_CORRUPTED',
+  /** 上传已取消 */
   UploadCanceled = 'UPLOAD_CANCELED',
+  /** 未知错误 */
   UploadUnknown = 'UPLOAD_UNKNOWN'
 }
 
+/**
+ * 上传阶段类型
+ */
 export type UploadPhase =
   | 'validation'
   | 'check_uploaded'
@@ -19,28 +31,61 @@ export type UploadPhase =
   | 'process'
   | 'normal_upload'
 
+/**
+ * 上传错误处理动作类型
+ */
 export type UploadHandlingAction = 'retry' | 'resume' | 'notify' | 'none'
 
+/**
+ * 上传错误上下文
+ */
 export interface UploadErrorContext {
+  /** 文件 ID */
   fileId?: string
+  /** 上传阶段 */
   uploadPhase?: UploadPhase
+  /** 用户 ID */
   userId?: string
+  /** 重试次数 */
   retryCount?: number
+  /** 分片索引 */
   chunkIndex?: number
+  /** 错误代码 */
   errorCode?: UploadErrorCode
 }
 
+/**
+ * 上传错误处理结果
+ */
 export interface UploadHandleResult {
+  /** 追踪 ID，用于日志和问题定位 */
   trackingId: string
+  /** 错误代码 */
   errorCode?: UploadErrorCode
+  /** 用户友好的错误消息 */
   userMessage: string
+  /** 建议的处理动作 */
   action: UploadHandlingAction
+  /** 重试延迟（毫秒） */
   retryDelay?: number
 }
 
+/**
+ * 上传错误类
+ *
+ * @example
+ * ```typescript
+ * throw new UploadError(UploadErrorCode.UploadChunkOutOfRange, '分片索引超出范围')
+ * ```
+ */
 export class UploadError extends Error {
+  /** 错误代码 */
   code: UploadErrorCode
 
+  /**
+   * @param code 错误代码
+   * @param message 错误消息
+   */
   constructor(code: UploadErrorCode, message: string) {
     super(message)
     this.code = code
@@ -50,26 +95,63 @@ export class UploadError extends Error {
 
 export interface ErrorHandlerOptions {
   /**
-   * Custom mapping of status codes to messages
+   * 自定义状态码到错误消息的映射
+   * @example
+   * ```typescript
+   * messages: {
+   *   400: '请求参数错误',
+   *   403: '没有权限访问该资源'
+   * }
+   * ```
    */
   messages?: Record<number, string>
   /**
-   * Default message for server errors (>= 500)
+   * 服务器错误默认消息（状态码 >= 500）
+   * @default 'A server error occurred. Please try again later.'
    */
   serverErrorMessage?: string
   /**
-   * Default message for unknown errors
+   * 未知错误默认消息
+   * @default 'An unknown error occurred.'
    */
   unknownErrorMessage?: string
   /**
-   * Callback to handle the formatted error message (e.g., show a toast)
+   * 错误消息处理回调（如显示 toast 通知）
    */
   onMessage?: (message: string, error: AxiosError) => void
+  /** 上传重试次数限制 */
   uploadRetryLimit?: number
+  /** 上传重试延迟（毫秒） */
   uploadRetryDelay?: number
+  /** 上传错误自定义消息 */
   uploadMessages?: Partial<Record<UploadErrorCode, string>>
 }
 
+/**
+ * 错误处理插件
+ *
+ * 提供统一的错误处理能力，包括：
+ * - HTTP 状态码到用户友好消息的映射
+ * - 网络错误、超时等场景的错误识别
+ * - 上传错误的分类和处理策略
+ * - 错误追踪 ID 生成，便于问题定位
+ *
+ * @since 1.0.0
+ *
+ * @example
+ * ```typescript
+ * const errorHandler = new ErrorHandlerPlugin({
+ *   messages: {
+ *     400: '请求参数错误，请检查输入',
+ *     401: '登录已过期，请重新登录'
+ *   },
+ *   serverErrorMessage: '服务器繁忙，请稍后重试',
+ *   onMessage: (message, error) => {
+ *     toast.error(message)
+ *   }
+ * })
+ * ```
+ */
 export class ErrorHandlerPlugin implements IPlugin {
   name = 'ErrorHandlerPlugin'
   // Should run late in the response error chain so it can catch errors from other plugins
@@ -85,9 +167,10 @@ export class ErrorHandlerPlugin implements IPlugin {
     500: 'Internal Server Error',
     502: 'Bad Gateway',
     503: 'Service Unavailable',
-    504: 'Gateway Timeout',
+    504: 'Gateway Timeout'
   }
 
+  /** @param options 错误处理选项 */
   constructor(private options: ErrorHandlerOptions = {}) {
     this.options.serverErrorMessage =
       options.serverErrorMessage || 'A server error occurred. Please try again later.'
@@ -118,7 +201,8 @@ export class ErrorHandlerPlugin implements IPlugin {
       [UploadErrorCode.UploadNetworkTimeout]: 'Upload request timeout',
       [UploadErrorCode.UploadFileCorrupted]: 'Upload file corrupted',
       [UploadErrorCode.UploadCanceled]: 'Upload canceled',
-      [UploadErrorCode.UploadUnknown]: this.options.unknownErrorMessage || 'An unknown error occurred.'
+      [UploadErrorCode.UploadUnknown]:
+        this.options.unknownErrorMessage || 'An unknown error occurred.'
     }
 
     if (errorCode && this.options.uploadMessages?.[errorCode]) {
@@ -132,7 +216,10 @@ export class ErrorHandlerPlugin implements IPlugin {
     return this.options.unknownErrorMessage!
   }
 
-  private resolveUploadAction(errorCode?: UploadErrorCode, retryCount?: number): UploadHandlingAction {
+  private resolveUploadAction(
+    errorCode?: UploadErrorCode,
+    retryCount?: number
+  ): UploadHandlingAction {
     if (errorCode === UploadErrorCode.UploadCanceled) return 'none'
     if (errorCode === UploadErrorCode.UploadChunkConflict) return 'resume'
 
@@ -176,6 +263,13 @@ export class ErrorHandlerPlugin implements IPlugin {
     target.uploadContext = context
   }
 
+  /**
+   * 手动处理错误
+   *
+   * @param error 错误对象
+   * @param context 错误上下文
+   * @returns 处理结果，包含追踪 ID、用户消息和处理动作
+   */
   async handle(error: unknown, context: UploadErrorContext = {}): Promise<UploadHandleResult> {
     if (this.isUploadHandled(error)) {
       const existing = error as Record<string, unknown>
@@ -192,8 +286,7 @@ export class ErrorHandlerPlugin implements IPlugin {
       const errorCode = this.resolveErrorCode(error, context.errorCode)
       const userMessage = this.resolveUploadMessage(errorCode)
       const action = this.resolveUploadAction(errorCode, context.retryCount)
-      const retryDelay =
-        action === 'retry' ? this.options.uploadRetryDelay ?? 300 : undefined
+      const retryDelay = action === 'retry' ? (this.options.uploadRetryDelay ?? 300) : undefined
       const result: UploadHandleResult = {
         trackingId,
         errorCode,
