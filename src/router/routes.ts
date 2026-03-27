@@ -2,7 +2,7 @@ import type { RouteRecordRaw } from 'vue-router'
 
 const Layout = () => import('@/layout/index.vue')
 
-export const constantRoutes: RouteRecordRaw[] = [
+export const routes: RouteRecordRaw[] = [
   {
     path: '/login',
     name: '登录',
@@ -49,16 +49,13 @@ export const constantRoutes: RouteRecordRaw[] = [
     name: 'Placeholder',
     component: () => import('@/views/error/Placeholder.vue'),
     meta: { title: '占位页', hidden: true }
-  }
-]
-
-export const asyncRoutes: RouteRecordRaw[] = [
+  },
   {
     path: '/',
     name: '工作台',
     component: Layout,
     redirect: '/dashboard',
-    meta: { title: '工作台', icon: 'mdi:view-dashboard', roles: ['admin', 'editor'] },
+    meta: { title: '工作台', icon: 'mdi:view-dashboard' },
     children: [
       {
         path: 'dashboard',
@@ -73,7 +70,7 @@ export const asyncRoutes: RouteRecordRaw[] = [
     component: Layout,
     redirect: '/products/center/list',
     name: '商品管理',
-    meta: { title: '商品管理', icon: 'mdi:package-variant-closed', roles: ['admin'] },
+    meta: { title: '商品管理', icon: 'mdi:package-variant-closed' },
     children: [
       {
         path: 'center',
@@ -116,7 +113,7 @@ export const asyncRoutes: RouteRecordRaw[] = [
     component: Layout,
     redirect: '/orders/center/list',
     name: '订单管理',
-    meta: { title: '订单管理', icon: 'mdi:clipboard-list', roles: ['admin', 'editor'] },
+    meta: { title: '订单管理', icon: 'mdi:clipboard-list' },
     children: [
       {
         path: 'center',
@@ -153,7 +150,7 @@ export const asyncRoutes: RouteRecordRaw[] = [
     component: Layout,
     redirect: '/users/center/list',
     name: '用户管理',
-    meta: { title: '用户管理', icon: 'mdi:account-group', roles: ['admin'] },
+    meta: { title: '用户管理', icon: 'mdi:account-group' },
     children: [
       {
         path: 'center',
@@ -190,7 +187,7 @@ export const asyncRoutes: RouteRecordRaw[] = [
     component: Layout,
     redirect: '/marketing/promotion/coupons',
     name: '营销管理',
-    meta: { title: '营销管理', icon: 'mdi:bullhorn', roles: ['admin', 'editor'] },
+    meta: { title: '营销管理', icon: 'mdi:bullhorn' },
     children: [
       {
         path: 'promotion',
@@ -219,7 +216,7 @@ export const asyncRoutes: RouteRecordRaw[] = [
     component: Layout,
     redirect: '/settings/basic/general',
     name: '系统设置',
-    meta: { title: '系统设置', icon: 'mdi:cog', roles: ['admin'] },
+    meta: { title: '系统设置', icon: 'mdi:cog' },
     children: [
       {
         path: 'basic',
