@@ -1,5 +1,5 @@
 import type { IPlugin } from '../types'
-import type { InternalAxiosRequestConfig } from 'axios'
+import type { AxiosRequestConfig, InternalAxiosRequestConfig } from 'axios'
 
 /**
  * Token 解析器类型
@@ -9,6 +9,11 @@ import type { InternalAxiosRequestConfig } from 'axios'
 export type TokenResolver = (
   config: InternalAxiosRequestConfig
 ) => string | null | undefined | Promise<string | null | undefined>
+
+// ApiRequestConfig extends AxiosRequestConfig with optional skipAuth flag
+export interface ApiRequestConfig<D = unknown> extends AxiosRequestConfig<D> {
+  skipAuth?: boolean
+}
 
 /**
  * JWT Bearer 令牌插件
@@ -43,6 +48,12 @@ export class JwtBearerTokenPlugin implements IPlugin {
   ) {}
 
   beforeRequest = async (config: InternalAxiosRequestConfig) => {
+    // 1) 先检查 skipAuth，若为 true 则跳过 token 注入
+    const requestConfig = config as ApiRequestConfig
+    if (requestConfig.skipAuth === true) {
+      return config
+    }
+
     const url = config.url || ''
 
     // 检查是否在排除路由列表中

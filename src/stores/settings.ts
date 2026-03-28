@@ -22,19 +22,17 @@ export const useSettingsStore = defineStore(
     const showBreadcrumb = ref(false)
 
     // Watchers for persistence and side effects
-    watch(
-      theme,
-      (newTheme) => {
-        if (newTheme === 'dark') {
-          document.documentElement.classList.add('dark')
-          menuStyle.value = 'dark' // Force dark menu style in dark mode
-        } else {
-          document.documentElement.classList.remove('dark')
-          menuStyle.value = 'white' // Default to white menu style in light mode
-        }
-      },
-      { immediate: true }
-    )
+    watch(theme, (newTheme, oldTheme) => {
+      // Skip initialization phase by only reacting to real changes
+      if (newTheme === oldTheme) return
+      if (newTheme === 'dark') {
+        document.documentElement.classList.add('dark')
+        menuStyle.value = 'dark' // Force dark menu style in dark mode
+      } else {
+        document.documentElement.classList.remove('dark')
+        menuStyle.value = 'white' // Default to white menu style in light mode
+      }
+    })
 
     watch(
       grayMode,

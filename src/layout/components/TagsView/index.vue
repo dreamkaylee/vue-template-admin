@@ -11,6 +11,8 @@
   const settingsStore = useSettingsStore()
 
   const visible = ref(false)
+  // Persist timer reference to ensure cleanup on unmount
+  const scrollTimeout = ref<ReturnType<typeof setTimeout> | null>(null)
   const top = ref(0)
   const left = ref(0)
   const selectedTag = ref<TagView>()
@@ -95,7 +97,12 @@
     }
   )
 
+  // Cleanup on unmount: timer and menu listener
   onBeforeUnmount(() => {
+    if (scrollTimeout.value) {
+      clearTimeout(scrollTimeout.value)
+      scrollTimeout.value = null
+    }
     document.body.removeEventListener('click', closeMenu)
   })
 
@@ -267,7 +274,8 @@
     selectedTag.value = tag
   }
 
-  function closeMenu() {
+  // Stable function reference to avoid re-creation on each render
+  const closeMenu = () => {
     visible.value = false
   }
 
@@ -297,8 +305,13 @@
     // If we are close to the end, just snap to the end
     if (maxScrollLeft - container.scrollLeft < 50) {
       container.scrollTo({ left: maxScrollLeft + 30, behavior: 'smooth' })
+      // Clear any existing timeout before creating a new one to avoid leaks
+      if (scrollTimeout.value) {
+        clearTimeout(scrollTimeout.value)
+        scrollTimeout.value = null
+      }
       // Ensure we scroll to the new end after transition
-      setTimeout(() => {
+      scrollTimeout.value = window.setTimeout(() => {
         if (scrollContainer.value) {
           scrollContainer.value.scrollTo({
             left: scrollContainer.value.scrollWidth,

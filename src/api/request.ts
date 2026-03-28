@@ -7,25 +7,26 @@
  * @module api/request
  */
 
+import { useAuthStore } from '@/stores/auth'
+import { AxiosPluginManager } from '@/utils/http/core/AxiosPluginManager'
+import { AdaptiveHeaderPlugin } from '@/utils/http/plugins/AdaptiveHeaderPlugin'
+import { AuthRefreshPlugin } from '@/utils/http/plugins/AuthRefreshPlugin'
+import { DynamicBaseUrlPlugin } from '@/utils/http/plugins/DynamicBaseUrlPlugin'
+import { ErrorHandlerPlugin } from '@/utils/http/plugins/ErrorHandlerPlugin'
+import { JwtBearerTokenPlugin } from '@/utils/http/plugins/JwtBearerTokenPlugin'
+import { LoadingPlugin } from '@/utils/http/plugins/LoadingPlugin'
+import { LoggerPlugin } from '@/utils/http/plugins/LoggerPlugin'
+import { ParamNormalizationPlugin } from '@/utils/http/plugins/ParamNormalizationPlugin'
+import { RetryPlugin } from '@/utils/http/plugins/RetryPlugin'
+import { SessionAuthPlugin } from '@/utils/http/plugins/SessionAuthPlugin'
+import { TimeoutPlugin } from '@/utils/http/plugins/TimeoutPlugin'
+import type { IPlugin } from '@/utils/http/types'
 import axios, {
   type AxiosError,
   type AxiosInstance,
   type AxiosRequestConfig,
   type InternalAxiosRequestConfig
 } from 'axios'
-import { AxiosPluginManager } from '@/utils/http/core/AxiosPluginManager'
-import type { IPlugin } from '@/utils/http/types'
-import { SessionAuthPlugin } from '@/utils/http/plugins/SessionAuthPlugin'
-import { JwtBearerTokenPlugin } from '@/utils/http/plugins/JwtBearerTokenPlugin'
-import { ErrorHandlerPlugin } from '@/utils/http/plugins/ErrorHandlerPlugin'
-import { AuthRefreshPlugin } from '@/utils/http/plugins/AuthRefreshPlugin'
-import { LoadingPlugin } from '@/utils/http/plugins/LoadingPlugin'
-import { RetryPlugin } from '@/utils/http/plugins/RetryPlugin'
-import { LoggerPlugin } from '@/utils/http/plugins/LoggerPlugin'
-import { TimeoutPlugin } from '@/utils/http/plugins/TimeoutPlugin'
-import { ParamNormalizationPlugin } from '@/utils/http/plugins/ParamNormalizationPlugin'
-import { DynamicBaseUrlPlugin } from '@/utils/http/plugins/DynamicBaseUrlPlugin'
-import { AdaptiveHeaderPlugin } from '@/utils/http/plugins/AdaptiveHeaderPlugin'
 
 // ============================================================================
 // 类型定义
@@ -153,10 +154,8 @@ class Request {
   private buildPlugins(): IPlugin[] {
     const plugins: IPlugin[] = []
 
-    // 参数规范化（最早执行）
-    if (this.options.logging !== false) {
-      plugins.push(new ParamNormalizationPlugin())
-    }
+    // 参数规范化（最早执行）- 无条件启用
+    plugins.push(new ParamNormalizationPlugin())
 
     // 动态 baseURL
     plugins.push(new DynamicBaseUrlPlugin(() => this.options.baseURL || '/api'))
@@ -251,7 +250,11 @@ class Request {
           originalRequest._refreshToken = true
 
           // 调用刷新接口（使用独立的 axios 实例避免插件拦截）
-          const axiosForRefresh = axios.create()
+          // 为刷新请求配置 baseURL 与 超时，以确保与主实例一致的访问域以及防抖
+          const axiosForRefresh = axios.create({
+            baseURL: this.options.baseURL || '/api',
+            timeout: 5000
+          })
           const refreshConfig = {
             headers: {
               Authorization: `Bearer ${localStorage.getItem('refresh_token')}`
@@ -272,9 +275,9 @@ class Request {
           console.log('Token 刷新成功')
         },
         onFailure: () => {
-          // 刷新失败，清除 token 并跳转登录
-          localStorage.removeItem('access_token')
-          localStorage.removeItem('refresh_token')
+          // 刷新失败，清理 Pinia store 及本地 token，并跳转登录
+          const authStore = useAuthStore()
+          authStore.resetAuth()
           window.location.href = '/login'
         }
       })

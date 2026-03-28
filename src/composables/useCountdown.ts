@@ -3,9 +3,12 @@ import { onUnmounted, ref } from 'vue'
 export function useCountdown(duration = 60) {
   const countdown = ref(0)
   let timer: ReturnType<typeof setInterval> | null = null
+  const onFinishRef = ref<(() => void) | null>(null)
 
   function start(onFinish?: () => void): void {
     if (timer) clearInterval(timer)
+    // store the latest onFinish callback in a ref to avoid stale closures
+    onFinishRef.value = onFinish ?? null
     const endTime = Date.now() + duration * 1000
     countdown.value = duration
     timer = setInterval(() => {
@@ -16,7 +19,8 @@ export function useCountdown(duration = 60) {
           clearInterval(timer)
           timer = null
         }
-        onFinish?.()
+        // invoke the latest callback if it exists
+        onFinishRef.value?.()
       } else {
         countdown.value = remain
       }
@@ -36,7 +40,12 @@ export function useCountdown(duration = 60) {
   }
 
   onUnmounted(() => {
-    if (timer) clearInterval(timer)
+    if (timer) {
+      clearInterval(timer)
+      timer = null
+    }
+    // clear potential callback reference to prevent memory leaks or stale access
+    onFinishRef.value = null
   })
 
   return { countdown, start, stop, reset }
