@@ -75,17 +75,24 @@ export function setupRouteGuards(router: Router, loadDynamicRoutes: () => Promis
     // 开始进度条
     NProgress.start()
 
-    console.log('[Guard] 导航到:', to.path, '匹配的路由数:', to.matched.length)
+    // 开发环境调试日志
+    if (import.meta.env.DEV) {
+      console.log('[Guard] 导航到:', to.path, '匹配的路由数:', to.matched.length)
+    }
 
     const authStore = useAuthStore()
     const token = authStore.token
     const isLoggedIn = !!token
 
-    console.log('[Guard] token:', token ? '存在' : '不存在', 'isLoggedIn:', isLoggedIn)
+    if (import.meta.env.DEV) {
+      console.log('[Guard] token:', token ? '存在' : '不存在', 'isLoggedIn:', isLoggedIn)
+    }
 
     // 1. 处理白名单路径
     if (WHITE_LIST.includes(to.path)) {
-      console.log('[Guard] 白名单路径，直接通过')
+      if (import.meta.env.DEV) {
+        console.log('[Guard] 白名单路径，直接通过')
+      }
       // 已登录用户访问登录页，重定向到首页
       if (to.path === '/login' && isLoggedIn) {
         return { path: '/' }
@@ -95,7 +102,9 @@ export function setupRouteGuards(router: Router, loadDynamicRoutes: () => Promis
 
     // 2. 未登录处理
     if (!isLoggedIn) {
-      console.log('[Guard] 未登录，跳转到登录页')
+      if (import.meta.env.DEV) {
+        console.log('[Guard] 未登录，跳转到登录页')
+      }
       return {
         path: '/login',
         query: { redirect: to.fullPath }
@@ -104,11 +113,15 @@ export function setupRouteGuards(router: Router, loadDynamicRoutes: () => Promis
 
     // 3. 获取用户信息（如果用户信息为空）
     if (!authStore.userInfo.id) {
-      console.log('[Guard] 用户信息为空，开始获取用户信息')
+      if (import.meta.env.DEV) {
+        console.log('[Guard] 用户信息为空，开始获取用户信息')
+      }
       try {
         const userInfo = await getCurrentUser()
         authStore.setUserInfo(userInfo)
-        console.log('[Guard] 用户信息获取成功:', userInfo)
+        if (import.meta.env.DEV) {
+          console.log('[Guard] 用户信息获取成功:', userInfo)
+        }
       } catch (error) {
         console.error('[Route Guard] 获取用户信息失败:', error)
         // token 可能已过期，清除登录状态
@@ -126,59 +139,79 @@ export function setupRouteGuards(router: Router, loadDynamicRoutes: () => Promis
     const isRouteMatched = to.matched.length > 0
     const isOnlyFallback = to.matched.length === 1 && to.matched[0]?.path === '/:pathMatch(.*)*'
 
-    console.log('[Guard] 路由匹配状态:', isRouteMatched, '是否只有兜底路由:', isOnlyFallback)
+    if (import.meta.env.DEV) {
+      console.log('[Guard] 路由匹配状态:', isRouteMatched, '是否只有兜底路由:', isOnlyFallback)
+    }
 
     if (
       !isDynamicRouteLoaded ||
       (!isRouteMatched && !WHITE_LIST.includes(to.path)) ||
       isOnlyFallback
     ) {
-      console.log('[Guard] 开始加载动态路由，目标路径:', to.fullPath)
+      if (import.meta.env.DEV) {
+        console.log('[Guard] 开始加载动态路由，目标路径:', to.fullPath)
+      }
       try {
         await loadDynamicRoutes()
         isDynamicRouteLoaded = true
-        console.log('[Guard] 动态路由加载完成，重新导航到:', to.fullPath)
+        if (import.meta.env.DEV) {
+          console.log('[Guard] 动态路由加载完成，重新导航到:', to.fullPath)
+        }
         // 重新导航到目标路由（因为动态路由已注册）
-        return to.fullPath
+        return { path: to.fullPath }
       } catch (error) {
         console.error('[Route Guard] 动态路由加载失败:', error)
         return { path: '/500' }
       }
     }
 
-    console.log('[Guard] 动态路由已加载，继续处理')
+    if (import.meta.env.DEV) {
+      console.log('[Guard] 动态路由已加载，继续处理')
+    }
 
     // 5. 根路径处理（在动态路由加载之后）
     if (to.path === '/') {
-      console.log('[Guard] 根路径，重定向到 /dashboard')
+      if (import.meta.env.DEV) {
+        console.log('[Guard] 根路径，重定向到 /dashboard')
+      }
       return { path: '/dashboard' }
     }
 
     // 6. 权限校验
     const meta = to.meta as ExtendedRouteMeta
-    console.log('[Guard] 路由 meta:', meta)
+    if (import.meta.env.DEV) {
+      console.log('[Guard] 路由 meta:', meta)
+    }
     const hasAccess = checkPermission(authStore.userRoles, authStore.userPermissions, meta)
-    console.log(
-      '[Guard] 权限检查结果:',
-      hasAccess,
-      '用户角色:',
-      authStore.userRoles,
-      '用户权限:',
-      authStore.userPermissions
-    )
+    if (import.meta.env.DEV) {
+      console.log(
+        '[Guard] 权限检查结果:',
+        hasAccess,
+        '用户角色:',
+        authStore.userRoles,
+        '用户权限:',
+        authStore.userPermissions
+      )
+    }
 
     if (!hasAccess) {
-      console.log('[Guard] 无权限，跳转到 403')
+      if (import.meta.env.DEV) {
+        console.log('[Guard] 无权限，跳转到 403')
+      }
       return { path: '/403' }
     }
 
-    // 7. 处理重复跳转
-    if (to.path === from.path && to.fullPath === from.fullPath) {
-      console.log('[Guard] 重复跳转，取消')
+    // 7. 处理重复跳转（完全相同的完整路径）
+    if (to.fullPath === from.fullPath) {
+      if (import.meta.env.DEV) {
+        console.log('[Guard] 重复跳转，取消')
+      }
       return false
     }
 
-    console.log('[Guard] 导航通过')
+    if (import.meta.env.DEV) {
+      console.log('[Guard] 导航通过')
+    }
   })
 
   // 全局解析守卫

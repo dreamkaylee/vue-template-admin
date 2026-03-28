@@ -5,7 +5,6 @@ import piniaPluginPersistedstate from 'pinia-plugin-persistedstate'
 import { createApp } from 'vue'
 
 import App from './App.vue'
-import router from './router'
 
 const app = createApp(App)
 
@@ -14,24 +13,29 @@ pinia.use(piniaPluginPersistedstate)
 
 app.use(pinia)
 
-// 在挂载应用之前，检查是否有 token
-// 如果有 token，先加载动态路由，然后再挂载应用
-// 这样可以确保直接访问动态路由时，路由已经注册
+// 纯动态导入 router，避免 Vite 警告
 const token = localStorage.getItem('access_token')
 if (token) {
-  // 动态导入 loadDynamicRoutes，避免循环依赖
-  import('./router').then(async ({ loadDynamicRoutes }) => {
-    try {
-      await loadDynamicRoutes()
+  // 有 token 时预加载动态路由
+  const routerModule = await import('./router')
+  const router = routerModule.default
+  const { loadDynamicRoutes } = routerModule
+
+  try {
+    await loadDynamicRoutes()
+    if (import.meta.env.DEV) {
       console.log('[App] 动态路由预加载完成')
-    } catch (error) {
-      console.error('[App] 动态路由预加载失败:', error)
-    } finally {
-      app.use(router)
-      app.mount('#app')
     }
-  })
+  } catch (error) {
+    console.error('[App] 动态路由预加载失败:', error)
+  }
+
+  app.use(router)
+  app.mount('#app')
 } else {
+  // 无 token 时直接挂载
+  const routerModule = await import('./router')
+  const router = routerModule.default
   app.use(router)
   app.mount('#app')
 }

@@ -65,7 +65,9 @@ export async function loadDynamicRoutes(): Promise<void> {
     const permissionStore = usePermissionStore()
     const dynamicRoutes = await permissionStore.loadMenuAndRoutes()
 
-    console.log('[Router] 加载到的动态路由:', dynamicRoutes)
+    if (import.meta.env.DEV) {
+      console.log('[Router] 加载到的动态路由:', dynamicRoutes)
+    }
 
     // 验证数据
     if (!dynamicRoutes || !Array.isArray(dynamicRoutes) || dynamicRoutes.length === 0) {
@@ -75,10 +77,11 @@ export async function loadDynamicRoutes(): Promise<void> {
 
     // 注册路由
     dynamicRoutes.forEach((route: RouteRecordRaw) => {
-      // 添加动态路由标识
-      const routeName = route.name
-        ? `${DYNAMIC_ROUTE_PREFIX}${String(route.name)}`
-        : `${DYNAMIC_ROUTE_PREFIX}${route.path.replace(/\//g, '_')}`
+      // 添加动态路由标识，使用 path 生成唯一名称
+      const baseName = route.name
+        ? String(route.name)
+        : route.path.replace(/^\//, '').replace(/\//g, '_')
+      const routeName = `${DYNAMIC_ROUTE_PREFIX}${baseName}`
 
       // 注册路由
       router.addRoute({
@@ -86,17 +89,21 @@ export async function loadDynamicRoutes(): Promise<void> {
         name: routeName
       })
 
-      console.log(`[Router] 注册路由: ${routeName} -> ${route.path}`)
+      if (import.meta.env.DEV) {
+        console.log(`[Router] 注册路由: ${routeName} -> ${route.path}`)
+      }
 
       // 记录已注册的路由名称
       registeredDynamicRoutes.push(routeName)
     })
 
-    console.log(`[Router] 动态路由加载完成，共注册 ${dynamicRoutes.length} 个路由`)
-    console.log(
-      '[Router] 当前所有路由:',
-      router.getRoutes().map((r) => ({ name: r.name, path: r.path }))
-    )
+    if (import.meta.env.DEV) {
+      console.log(`[Router] 动态路由加载完成，共注册 ${dynamicRoutes.length} 个路由`)
+      console.log(
+        '[Router] 当前所有路由:',
+        router.getRoutes().map((r) => ({ name: r.name, path: r.path }))
+      )
+    }
   } catch (error) {
     console.error('[Router] 动态路由加载失败:', error)
     throw error
@@ -129,7 +136,9 @@ export function removeDynamicRoutes(): void {
   const permissionStore = usePermissionStore()
   permissionStore.resetPermission()
 
-  console.log('[Router] 动态路由已移除')
+  if (import.meta.env.DEV) {
+    console.log('[Router] 动态路由已移除')
+  }
 }
 
 /**
