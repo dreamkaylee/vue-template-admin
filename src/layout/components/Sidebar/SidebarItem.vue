@@ -39,87 +39,88 @@
     return showingChildren && showingChildren.length > 0
   })
 
+  // Module-level lookup maps to replace 5 switch/case blocks with explicit lookups
+  const TEXT_CLASS_MAP: Record<string, { active: string; inactive: string }> = {
+    white: {
+      active: 'text-primary font-semibold',
+      inactive: 'text-neutral-600 hover:text-primary'
+    },
+    klein: { active: 'text-white font-semibold', inactive: 'text-blue-200 hover:text-white' },
+    fantasy: { active: 'text-white font-semibold', inactive: 'text-purple-200 hover:text-white' },
+    dark: { active: 'text-white font-semibold', inactive: 'text-neutral-400 hover:text-white' },
+    default: { active: 'text-white font-semibold', inactive: 'text-neutral-400 hover:text-white' }
+  }
+
   const textClasses = computed(() => {
-    if (isActive.value) {
-      return settingsStore.menuStyle === 'white'
-        ? 'text-primary font-semibold'
-        : 'text-white font-semibold'
-    }
-    switch (settingsStore.menuStyle) {
-      case 'white':
-        return 'text-neutral-600 hover:text-primary'
-      case 'klein':
-        return 'text-blue-200 hover:text-white'
-      case 'fantasy':
-        return 'text-purple-200 hover:text-white'
-      case 'dark':
-      default:
-        return 'text-neutral-400 hover:text-white'
-    }
+    const style = settingsStore.menuStyle
+    const map = TEXT_CLASS_MAP[style] || TEXT_CLASS_MAP.default
+    return isActive.value ? map!.active : map!.inactive
   })
+
+  const HOVER_BG_MAP: Record<string, { active: string; inactive: string }> = {
+    white: { active: 'bg-primary/10 text-primary', inactive: 'group-hover:bg-primary/5' },
+    klein: {
+      active: 'bg-primary/80 shadow-md shadow-primary/20',
+      inactive: 'group-hover:bg-white/10'
+    },
+    fantasy: {
+      active: 'bg-primary/80 shadow-md shadow-primary/20',
+      inactive: 'group-hover:bg-white/10'
+    },
+    dark: {
+      active: 'bg-primary/80 shadow-md shadow-primary/20',
+      inactive: 'group-hover:bg-primary/10'
+    },
+    default: {
+      active: 'bg-primary/80 shadow-md shadow-primary/20',
+      inactive: 'group-hover:bg-primary/10'
+    }
+  }
 
   const hoverBgClasses = computed(() => {
-    if (isActive.value) {
-      return settingsStore.menuStyle === 'white'
-        ? 'bg-primary/10 text-primary'
-        : 'bg-primary/80 shadow-md shadow-primary/20'
-    }
-    switch (settingsStore.menuStyle) {
-      case 'white':
-        return 'group-hover:bg-primary/5'
-      case 'klein':
-        return 'group-hover:bg-white/10'
-      case 'fantasy':
-        return 'group-hover:bg-white/10'
-      case 'dark':
-      default:
-        return 'group-hover:bg-primary/10' // Use primary theme color with opacity instead of hardcoded neutral-800
-    }
+    const style = settingsStore.menuStyle
+    const map = HOVER_BG_MAP[style] || HOVER_BG_MAP.default
+    return isActive.value ? map!.active : map!.inactive
   })
+
+  const ICON_CLASS_MAP: Record<string, { active: string; inactive: string }> = {
+    white: { active: 'text-primary', inactive: 'text-neutral-400 group-hover:text-primary' },
+    klein: { active: 'text-white', inactive: 'text-blue-300 group-hover:text-white' },
+    fantasy: { active: 'text-white', inactive: 'text-purple-300 group-hover:text-white' },
+    dark: { active: 'text-white', inactive: 'text-neutral-500 group-hover:text-white' },
+    default: { active: 'text-white', inactive: 'text-neutral-500 group-hover:text-white' }
+  }
 
   const iconClasses = computed(() => {
-    if (isActive.value) {
-      return settingsStore.menuStyle === 'white' ? 'text-primary' : 'text-white'
-    }
-    switch (settingsStore.menuStyle) {
-      case 'white':
-        return 'text-neutral-400 group-hover:text-primary'
-      case 'klein':
-        return 'text-blue-300 group-hover:text-white'
-      case 'fantasy':
-        return 'text-purple-300 group-hover:text-white'
-      case 'dark':
-      default:
-        return 'text-neutral-500 group-hover:text-white'
-    }
+    const style = settingsStore.menuStyle
+    const map = ICON_CLASS_MAP[style] || ICON_CLASS_MAP.default
+    return isActive.value ? map!.active : map!.inactive
   })
+
+  const WRAPPER_CLASS_MAP: Record<string, string> = {
+    white: 'bg-white border-neutral-100 shadow-xl',
+    klein: 'bg-[#002FA7] border-blue-800/50 shadow-xl',
+    fantasy: 'bg-neutral-900 border-purple-800/30 shadow-xl',
+    dark: 'bg-neutral-800 border-neutral-700 shadow-xl',
+    default: 'bg-neutral-800 border-neutral-700 shadow-xl'
+  }
 
   const floatingMenuClasses = computed(() => {
-    switch (settingsStore.menuStyle) {
-      case 'white':
-        return 'bg-white border-neutral-100 shadow-xl'
-      case 'klein':
-        return 'bg-[#002FA7] border-blue-800/50 shadow-xl'
-      case 'fantasy':
-        return 'bg-neutral-900 border-purple-800/30 shadow-xl'
-      case 'dark':
-      default:
-        return 'bg-neutral-800 border-neutral-700 shadow-xl'
-    }
+    const style = settingsStore.menuStyle
+    return WRAPPER_CLASS_MAP[style] ?? WRAPPER_CLASS_MAP.default
   })
 
+  const FLOATING_TITLE_MAP: Record<string, string> = {
+    white: 'border-neutral-100 text-neutral-500',
+    klein: 'border-blue-800/50 text-blue-200',
+    fantasy: 'border-purple-800/30 text-purple-200',
+    dark: 'border-neutral-700 text-neutral-400',
+    default: 'border-neutral-700 text-neutral-400'
+  }
+
   const floatingTitleClasses = computed(() => {
-    switch (settingsStore.menuStyle) {
-      case 'white':
-        return 'border-neutral-100 text-neutral-500'
-      case 'klein':
-        return 'border-blue-800/50 text-blue-200'
-      case 'fantasy':
-        return 'border-purple-800/30 text-purple-200'
-      case 'dark':
-      default:
-        return 'border-neutral-700 text-neutral-400'
-    }
+    const style = settingsStore.menuStyle
+    return FLOATING_TITLE_MAP[style] ?? FLOATING_TITLE_MAP.default
   })
 
   const resolvePath = (routePath: string) => {
