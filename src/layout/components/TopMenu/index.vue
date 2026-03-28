@@ -1,13 +1,15 @@
 <script setup lang="ts">
-  import { routes } from '@/router/routes'
+  import { usePermissionStore } from '@/stores/permission'
   import { Icon } from '@iconify/vue'
   import { computed, onMounted, onUnmounted, ref, useTemplateRef } from 'vue'
   import { useRoute, useRouter, type RouteRecordRaw } from 'vue-router'
 
   const route = useRoute()
   const router = useRouter()
+  const permissionStore = usePermissionStore()
 
-  const menuRoutes = computed(() => routes.filter((r) => !r.meta?.hidden))
+  // 使用动态路由（从 permission store 获取）
+  const menuRoutes = computed(() => permissionStore.visibleMenus)
   const visibleRoutes = ref<RouteRecordRaw[]>([])
   const hiddenRoutes = ref<RouteRecordRaw[]>([])
   const containerRef = useTemplateRef<HTMLElement>('containerRef')

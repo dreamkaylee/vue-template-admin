@@ -1,6 +1,6 @@
 <script setup lang="ts">
-  import { routes } from '@/router/routes'
   import { useAuthStore } from '@/stores/auth'
+  import { usePermissionStore } from '@/stores/permission'
   import { useSettingsStore } from '@/stores/settings'
   import { Icon } from '@iconify/vue'
   import { computed, onBeforeUnmount, onMounted, provide, ref, watch } from 'vue'
@@ -13,6 +13,7 @@
   const router = useRouter()
   const settingsStore = useSettingsStore()
   const authStore = useAuthStore()
+  const permissionStore = usePermissionStore()
 
   const activePrimary = ref('')
   const userPanelVisible = ref(false)
@@ -28,8 +29,8 @@
     }
   })
 
-  // Filter out routes that are not menu items
-  const menuRoutes = computed(() => routes.filter((r) => !r.meta?.hidden))
+  // Filter out routes that are not menu items (from dynamic routes)
+  const menuRoutes = computed(() => permissionStore.visibleMenus)
 
   const sidebarStyleClasses = computed(() => {
     switch (settingsStore.menuStyle) {

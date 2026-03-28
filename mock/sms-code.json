@@ -1,0 +1,9 @@
+{
+  "code": 0,
+  "message": "验证码发送成功",
+  "data": {
+    "success": true,
+    "message": "验证码已发送到您的手机",
+    "code": "123456"
+  }
+}

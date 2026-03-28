@@ -1,7 +1,8 @@
 <script setup lang="ts">
   import { useCountdown } from '@/composables/useCountdown'
+  import { sendSmsCode } from '@/api/auth'
   import type { SmsForm } from '@/types/login'
-  import { reactive, watch } from 'vue'
+  import { reactive, ref, watch } from 'vue'
 
   const props = defineProps<{
     errors: Record<string, string>
@@ -17,6 +18,7 @@
 
   const form = reactive<SmsForm>({ phone: '', code: '' })
   const { countdown, start: startCountdown, reset: resetCountdown } = useCountdown()
+  const isSendingCode = ref(false)
 
   watch(
     () => form.phone,
@@ -37,9 +39,25 @@
     resetCountdown()
   }
 
-  function handleSendCode(): void {
+  async function handleSendCode(): Promise<void> {
     if (!props.validatePhone(form.phone)) return
-    startCountdown()
+    if (isSendingCode.value) return
+
+    isSendingCode.value = true
+    try {
+      const result = await sendSmsCode(form.phone)
+      if (result.success) {
+        startCountdown()
+        // 开发环境显示验证码
+        if (result.code) {
+          console.log('[SMS] 验证码:', result.code)
+        }
+      }
+    } catch (error) {
+      console.error('[SMS] 发送验证码失败:', error)
+    } finally {
+      isSendingCode.value = false
+    }
   }
 
   function handleSubmit(): void {

@@ -2,6 +2,7 @@
   import { useFormValidation } from '@/composables/useFormValidation'
   import { useAuthStore } from '@/stores/auth'
   import { useSettingsStore } from '@/stores/settings'
+  import { smsLogin, otpLogin, register } from '@/api/auth'
   import { computed, nextTick, onMounted, ref, useTemplateRef, watch } from 'vue'
   import { useRouter } from 'vue-router'
 
@@ -139,7 +140,6 @@
   }
 
   function onLoginSuccess(): void {
-    authStore.setToken('simulated-token')
     showTransition.value = true
   }
 
@@ -151,10 +151,17 @@
     if (!validateLoginForm(form)) return
     isLoading.value = true
     try {
-      await new Promise((r) => setTimeout(r, SIMULATED_DELAY))
+      // 使用真实的登录 API
+      await authStore.login({
+        username: form.username,
+        password: form.password,
+        rememberMe: form.remember
+      })
       isLoading.value = false
+      isSuccess.value = true
       onLoginSuccess()
-    } catch {
+    } catch (error) {
+      console.error('[Login] 登录失败:', error)
       isLoading.value = false
     }
   }
@@ -163,22 +170,43 @@
     if (!validateSmsForm(form)) return
     isLoading.value = true
     try {
-      await new Promise((r) => setTimeout(r, SIMULATED_DELAY))
+      // 使用真实的短信登录 API
+      const result = await smsLogin({
+        phone: form.phone,
+        code: form.code
+      })
+      // 存储 tokens
+      authStore.setToken(result.access_token)
+      authStore.setRefreshToken(result.refresh_token)
+      // 存储用户信息
+      authStore.setUserInfo(result.userInfo)
       isLoading.value = false
+      isSuccess.value = true
       onLoginSuccess()
-    } catch {
+    } catch (error) {
+      console.error('[Login] 短信登录失败:', error)
       isLoading.value = false
     }
   }
 
-  async function handleOtpSubmit(_code: string[]): Promise<void> {
-    if (!validateOtpCode(_code)) return
+  async function handleOtpSubmit(code: string[]): Promise<void> {
+    if (!validateOtpCode(code)) return
     isLoading.value = true
     try {
-      await new Promise((r) => setTimeout(r, SIMULATED_DELAY))
+      // 使用真实的 OTP 登录 API
+      const result = await otpLogin({
+        code: code.join('')
+      })
+      // 存储 tokens
+      authStore.setToken(result.access_token)
+      authStore.setRefreshToken(result.refresh_token)
+      // 存储用户信息
+      authStore.setUserInfo(result.userInfo)
       isLoading.value = false
+      isSuccess.value = true
       onLoginSuccess()
-    } catch {
+    } catch (error) {
+      console.error('[Login] OTP 登录失败:', error)
       isLoading.value = false
     }
   }
@@ -193,10 +221,22 @@
     if (!validateRegisterForm(form)) return
     isLoading.value = true
     try {
-      await new Promise((r) => setTimeout(r, SIMULATED_DELAY))
+      // 使用真实的注册 API
+      const result = await register({
+        username: form.username,
+        contact: form.contact,
+        code: form.code,
+        password: form.password
+      })
+      // 存储 tokens
+      authStore.setToken(result.access_token)
+      authStore.setRefreshToken(result.refresh_token)
+      // 存储用户信息
+      authStore.setUserInfo(result.userInfo)
       isLoading.value = false
       registerRef.value?.onSuccess()
-    } catch {
+    } catch (error) {
+      console.error('[Login] 注册失败:', error)
       isLoading.value = false
     }
   }
