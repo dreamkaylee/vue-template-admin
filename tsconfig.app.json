@@ -10,6 +10,9 @@
   ],
   "compilerOptions": {
     // Extra safety for array and object lookups, but may have false positives.
+    "strict": true,
+    "noImplicitAny": true,
+    "strictNullChecks": true,
     "noUncheckedIndexedAccess": true,
     // Path mapping for cleaner imports.
     "paths": {
