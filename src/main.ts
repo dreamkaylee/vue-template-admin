@@ -13,14 +13,15 @@ pinia.use(piniaPluginPersistedstate)
 
 app.use(pinia)
 
-// 纯动态导入 router，避免 Vite 警告
+// 纯动态导入 router
 const token = localStorage.getItem('access_token')
+// 提前统一导入 router 模块，避免重复导入
+const routerModule = await import('./router')
+const router = routerModule.default
+
 if (token) {
   // 有 token 时预加载动态路由
-  const routerModule = await import('./router')
-  const router = routerModule.default
   const { loadDynamicRoutes } = routerModule
-
   try {
     await loadDynamicRoutes()
     if (import.meta.env.DEV) {
@@ -29,13 +30,7 @@ if (token) {
   } catch (error) {
     console.error('[App] 动态路由预加载失败:', error)
   }
-
-  app.use(router)
-  app.mount('#app')
-} else {
-  // 无 token 时直接挂载
-  const routerModule = await import('./router')
-  const router = routerModule.default
-  app.use(router)
-  app.mount('#app')
 }
+
+app.use(router)
+app.mount('#app')

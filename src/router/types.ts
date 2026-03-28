@@ -120,8 +120,11 @@ export interface RouteState {
 
 /**
  * 扩展的路由元信息类型
+ *
+ * 使用更严格的字段定义，避免对 RouteMeta 的索引签名过于宽松。
+ * 如需向后兼容，请在必要时保留通用字符串键签名
  */
-export interface ExtendedRouteMeta extends Record<string | number | symbol, unknown> {
+export interface ExtendedRouteMeta {
   /** 页面标题 */
   title?: string
   /** 图标名称 */
@@ -138,6 +141,8 @@ export interface ExtendedRouteMeta extends Record<string | number | symbol, unkn
   permission?: PermissionConfig
   /** 是否需要认证（默认 true） */
   requiresAuth?: boolean
+  /** 允许的其他自定义路由元字段（仅在向后兼容时需要时保留） */
+  [key: string]: unknown
 }
 
 /**

@@ -93,6 +93,9 @@ export function setupRouteGuards(router: Router, loadDynamicRoutes: () => Promis
       if (import.meta.env.DEV) {
         console.log('[Guard] 白名单路径，直接通过')
       }
+      // 进入白名单路径时重置动态路由加载状态
+      // 确保下次访问业务页面时重新加载路由（登录页 → 登录后、404页 → 导航后等场景）
+      isDynamicRouteLoaded = false
       // 已登录用户访问登录页，重定向到首页
       if (to.path === '/login' && isLoggedIn) {
         return { path: '/' }
@@ -105,6 +108,8 @@ export function setupRouteGuards(router: Router, loadDynamicRoutes: () => Promis
       if (import.meta.env.DEV) {
         console.log('[Guard] 未登录，跳转到登录页')
       }
+      // 重置动态路由加载状态，确保重新登录后能正确加载路由
+      isDynamicRouteLoaded = false
       return {
         path: '/login',
         query: { redirect: to.fullPath }
@@ -126,6 +131,8 @@ export function setupRouteGuards(router: Router, loadDynamicRoutes: () => Promis
         console.error('[Route Guard] 获取用户信息失败:', error)
         // token 可能已过期，清除登录状态
         authStore.resetAuth()
+        // 重置动态路由加载状态，确保重新登录后能正确加载路由
+        isDynamicRouteLoaded = false
         return {
           path: '/login',
           query: { redirect: to.fullPath }
@@ -134,20 +141,21 @@ export function setupRouteGuards(router: Router, loadDynamicRoutes: () => Promis
     }
 
     // 4. 动态路由加载
-    // 关键：检查目标路由是否已经匹配成功
-    // 如果没有匹配到任何路由（或只匹配到404兜底），说明动态路由还没加载
-    const isRouteMatched = to.matched.length > 0
-    const isOnlyFallback = to.matched.length === 1 && to.matched[0]?.path === '/:pathMatch(.*)*'
+    // 已登录用户首次访问业务页面时，加载动态路由
+    // 不依赖于路由是否匹配（静态路由如 /dashboard 也会匹配，但仍需加载动态路由以渲染菜单）
+    const isOnlyFallback =
+      to.matched.length >= 1 && to.matched.every((r) => r.path === '/:pathMatch(.*)*')
 
     if (import.meta.env.DEV) {
-      console.log('[Guard] 路由匹配状态:', isRouteMatched, '是否只有兜底路由:', isOnlyFallback)
+      console.log(
+        '[Guard] 动态路由加载状态:',
+        isDynamicRouteLoaded,
+        '是否只有兜底路由:',
+        isOnlyFallback
+      )
     }
 
-    if (
-      !isDynamicRouteLoaded ||
-      (!isRouteMatched && !WHITE_LIST.includes(to.path)) ||
-      isOnlyFallback
-    ) {
+    if (!isDynamicRouteLoaded) {
       if (import.meta.env.DEV) {
         console.log('[Guard] 开始加载动态路由，目标路径:', to.fullPath)
       }
@@ -162,6 +170,21 @@ export function setupRouteGuards(router: Router, loadDynamicRoutes: () => Promis
       } catch (error) {
         console.error('[Route Guard] 动态路由加载失败:', error)
         return { path: '/500' }
+      }
+    }
+
+    // 4c. 动态路由已加载，但仍只有兜底路由匹配
+    // 说明目标路径不存在，根据登录状态决定跳转
+    if (isDynamicRouteLoaded && isOnlyFallback) {
+      if (import.meta.env.DEV) {
+        console.log('[Guard] 路由不存在，根据登录状态跳转')
+      }
+      if (isLoggedIn) {
+        return { path: '/404' }
+      }
+      return {
+        path: '/login',
+        query: { redirect: to.fullPath }
       }
     }
 
@@ -257,9 +280,11 @@ export function setupRouteGuards(router: Router, loadDynamicRoutes: () => Promis
   router.onError((error) => {
     console.error('[Route Error]', error)
     NProgress.done()
-
-    // 跳转到 500 页面
-    router.push({ path: '/500' })
+    if (router.currentRoute.value.path !== '/500') {
+      router.push({ path: '/500' }).catch(() => {
+        window.location.href = '/500' // 兜底
+      })
+    }
   })
 }
 

@@ -1,27 +1,26 @@
 <script setup lang="ts">
+  import { otpLogin, register, smsLogin } from '@/api/auth'
   import { useFormValidation } from '@/composables/useFormValidation'
   import { useAuthStore } from '@/stores/auth'
   import { useSettingsStore } from '@/stores/settings'
-  import { smsLogin, otpLogin, register } from '@/api/auth'
   import { computed, nextTick, onMounted, ref, useTemplateRef, watch } from 'vue'
-  import { useRouter } from 'vue-router'
+  import { useRoute, useRouter } from 'vue-router'
 
   import type { FormMode, LoginForm, RegisterForm, SmsForm, SocialProvider } from '@/types/login'
 
   import ForgotPasswordForm from './components/ForgotPasswordForm.vue'
-  import LoginTransition from './LoginTransition.vue'
   import OtpLoginForm from './components/OtpLoginForm.vue'
   import ParticleField from './components/ParticleField.vue'
   import PasswordLoginForm from './components/PasswordLoginForm.vue'
   import QrCodeLogin from './components/QrCodeLogin.vue'
   import RegisterFormComponent from './components/RegisterForm.vue'
   import SmsLoginForm from './components/SmsLoginForm.vue'
+  import LoginTransition from './LoginTransition.vue'
 
+  const route = useRoute()
   const router = useRouter()
   const settingsStore = useSettingsStore()
   const authStore = useAuthStore()
-
-  const SIMULATED_DELAY = 1500
 
   const formMode = ref<FormMode>('login')
   const loginMethod = ref<'password' | 'sms' | 'qrcode' | 'otp'>('password')
@@ -144,7 +143,8 @@
   }
 
   function handleTransitionComplete(): void {
-    router.push('/')
+    const redirect = route.query.redirect as string | undefined
+    router.push(redirect || '/')
   }
 
   async function handleLoginSubmit(form: LoginForm): Promise<void> {
@@ -175,9 +175,9 @@
         phone: form.phone,
         code: form.code
       })
-      // 存储 tokens
-      authStore.setToken(result.access_token)
-      authStore.setRefreshToken(result.refresh_token)
+      // Persist tokens (via store state)
+      authStore.token = result.access_token
+      authStore.refreshToken = result.refresh_token
       // 存储用户信息
       authStore.setUserInfo(result.userInfo)
       isLoading.value = false
@@ -198,8 +198,8 @@
         code: code.join('')
       })
       // 存储 tokens
-      authStore.setToken(result.access_token)
-      authStore.setRefreshToken(result.refresh_token)
+      authStore.token = result.access_token
+      authStore.refreshToken = result.refresh_token
       // 存储用户信息
       authStore.setUserInfo(result.userInfo)
       isLoading.value = false
@@ -228,9 +228,9 @@
         code: form.code,
         password: form.password
       })
-      // 存储 tokens
-      authStore.setToken(result.access_token)
-      authStore.setRefreshToken(result.refresh_token)
+      // Persist tokens
+      authStore.token = result.access_token
+      authStore.refreshToken = result.refresh_token
       // 存储用户信息
       authStore.setUserInfo(result.userInfo)
       isLoading.value = false

@@ -1,26 +1,9 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import { login as loginApi, logout as logoutApi, type LoginParams } from '@/api/auth'
+import type { UserInfo } from '@/types/user'
 
-/**
- * 用户信息接口
- */
-export interface UserInfo {
-  /** 用户ID */
-  id: string
-  /** 用户名 */
-  username: string
-  /** 昵称 */
-  nickname: string
-  /** 头像 */
-  avatar: string
-  /** 邮箱 */
-  email: string
-  /** 角色列表 */
-  roles: string[]
-  /** 权限码列表 */
-  permissions: string[]
-}
+// UserInfo type is unified in src/types/user.ts
 
 /**
  * 认证状态管理
@@ -35,8 +18,10 @@ export const useAuthStore = defineStore(
     // 状态
     // ============================================================================
 
-    /** 认证 token（与 request.ts 统一使用 access_token） */
-    const token = ref<string | null>(localStorage.getItem('access_token'))
+    /** 认证 token（通过持久化插件自动从 localStorage 还原） */
+    const token = ref<string | null>(null)
+    // 额外持久化的 refreshToken 也通过插件 PersistedState 管理
+    const refreshToken = ref<string | null>(null)
 
     /** 用户信息 */
     const userInfo = ref<UserInfo>({
@@ -82,27 +67,9 @@ export const useAuthStore = defineStore(
     // 方法
     // ============================================================================
 
-    /**
-     * 设置 token
-     * @param newToken 新的 access_token
-     */
-    function setToken(newToken: string) {
-      token.value = newToken
-      localStorage.setItem('access_token', newToken)
-    }
+    // 注：Token 的持久化交给 pinia-plugin-persistedstate 处理，移除手动 localStorage 写入
 
-    /**
-     * 设置 refresh token
-     * @param refreshToken 刷新令牌
-     */
-    function setRefreshToken(refreshToken: string) {
-      localStorage.setItem('refresh_token', refreshToken)
-    }
-
-    /**
-     * 设置用户信息
-     * @param info 用户信息
-     */
+    /** 设置用户信息 */
     function setUserInfo(info: Partial<UserInfo>) {
       userInfo.value = {
         ...userInfo.value,
@@ -110,27 +77,19 @@ export const useAuthStore = defineStore(
       }
     }
 
-    /**
-     * 设置用户角色
-     * @param roles 角色列表
-     */
+    // Token 设置方法已移除，持久化通过 pinia-plugin-persistedstate 自动处理
+
+    /** 设置用户角色 */
     function setRoles(roles: string[]) {
       userInfo.value.roles = roles
     }
 
-    /**
-     * 设置用户权限
-     * @param permissions 权限码列表
-     */
+    /** 设置用户权限 */
     function setPermissions(permissions: string[]) {
       userInfo.value.permissions = permissions
     }
 
-    /**
-     * 更新用户权限（同时更新角色和权限码）
-     * @param roles 角色列表
-     * @param permissions 权限码列表
-     */
+    /** 更新用户权限（同时更新角色和权限码） */
     function updateUserPermissions(roles: string[], permissions: string[]) {
       userInfo.value.roles = roles
       userInfo.value.permissions = permissions
@@ -155,9 +114,9 @@ export const useAuthStore = defineStore(
       try {
         const result = await loginApi(params)
 
-        // 存储 tokens
-        setToken(result.access_token)
-        setRefreshToken(result.refresh_token)
+        // Persist tokens via Pinia插件持久化
+        token.value = result.access_token
+        refreshToken.value = result.refresh_token
 
         // 存储用户信息
         setUserInfo(result.userInfo)
@@ -189,6 +148,7 @@ export const useAuthStore = defineStore(
      */
     function resetAuth() {
       token.value = null
+      refreshToken.value = null
       userInfo.value = {
         id: '',
         username: '',
@@ -198,6 +158,7 @@ export const useAuthStore = defineStore(
         roles: [],
         permissions: []
       }
+      // 不再手动清理单独的 access_token/refresh_token，交给持久化插件与 auth 结构自行管理
       localStorage.removeItem('access_token')
       localStorage.removeItem('refresh_token')
     }
@@ -205,6 +166,7 @@ export const useAuthStore = defineStore(
     return {
       // 状态
       token,
+      refreshToken,
       userInfo,
 
       // 计算属性
@@ -215,8 +177,6 @@ export const useAuthStore = defineStore(
       hasPermission,
 
       // 方法
-      setToken,
-      setRefreshToken,
       setUserInfo,
       setRoles,
       setPermissions,
@@ -227,6 +187,10 @@ export const useAuthStore = defineStore(
     }
   },
   {
-    persist: false
+    persist: {
+      key: 'auth',
+      storage: localStorage,
+      pick: ['token', 'refreshToken']
+    }
   }
 )

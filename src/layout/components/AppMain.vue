@@ -10,7 +10,8 @@
   const settingsStore = useSettingsStore()
 
   const cachedViews = computed(() => tagsViewStore.cachedViews)
-  const key = computed(() => route.path)
+  // Use fullPath to trigger component refresh on parameter changes (query/hash)
+  const key = computed(() => route.fullPath)
 
   const transitionName = computed(() => settingsStore.pageTransition || 'fade')
 </script>

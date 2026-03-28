@@ -89,5 +89,11 @@ export const routes: RouteRecordRaw[] = [
     ]
   },
   // 404 兜底路由（必须放在最后）
-  { path: '/:pathMatch(.*)*', redirect: '/404', meta: { hidden: true } }
+  // 注意：不能使用 redirect，否则重定向会在守卫之前执行，导致未登录用户看到 404 而非跳转登录页
+  {
+    path: '/:pathMatch(.*)*',
+    name: 'CatchAll',
+    component: () => import('@/views/error/404.vue'),
+    meta: { hidden: true }
+  }
 ]

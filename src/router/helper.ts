@@ -24,27 +24,12 @@ const viewModules = import.meta.glob('@/views/**/*.vue')
 /**
  * 组件映射表（用于特殊组件映射）
  *
- * 当组件路径无法通过 glob 匹配时，使用此映射表
+ * 只保留 Glob 无法覆盖的特殊组件。与 import.meta.glob 产生的视图组件映射互斥。
+ * 例如 layout/index 会保留，因为它位于 src/layout 下，不在 @/views 下，glob 无法匹配。
  */
 const componentMap: ComponentMap = {
-  // Layout 组件
-  'layout/index': () => import('@/layout/index.vue'),
-
-  // 错误页面
-  'error/401': () => import('@/views/error/401.vue'),
-  'error/403': () => import('@/views/error/403.vue'),
-  'error/404': () => import('@/views/error/404.vue'),
-  'error/500': () => import('@/views/error/500.vue'),
-  'error/Placeholder': () => import('@/views/error/Placeholder.vue'),
-
-  // 重定向
-  'redirect/index': () => import('@/views/redirect/index.vue'),
-
-  // 登录
-  'login/index': () => import('@/views/login/index.vue'),
-
-  // Dashboard
-  'dashboard/index': () => import('@/views/dashboard/index.vue')
+  // Layout 组件：glob 将无法匹配，仍然需要直接提供
+  'layout/index': () => import('@/layout/index.vue')
 }
 
 // ============================================================================
@@ -78,7 +63,9 @@ export function loadComponent(component: string): () => Promise<unknown> {
   }
 
   // 3. 兜底：返回重定向组件
-  console.warn(`[Router Helper] 组件未找到: ${component}，使用重定向组件`)
+  if (import.meta.env.DEV) {
+    console.warn(`[Router Helper] 组件未找到: ${component}，使用重定向组件`)
+  }
   // 确保返回有效的组件加载函数
   return componentMap['redirect/index'] ?? (() => import('@/views/redirect/index.vue'))
 }
@@ -208,11 +195,32 @@ export function filterRoutesByPermission(
 /**
  * 路由数据深拷贝
  *
+ * NOTE:
+ * - If you still rely on this function, it preserves function references on `component`.
+ * - If this function is no longer used anywhere, consider removing it or marking as deprecated.
+ *
+ * @deprecated Since there are no current call sites, this function is deprecated and may be removed in a future release.
  * @param routes 路由配置数组
  * @returns 深拷贝后的路由配置数组
  */
 export function deepCopyRoutes(routes: readonly RouteRecordRaw[]): RouteRecordRaw[] {
-  return JSON.parse(JSON.stringify(routes))
+  // Recursively deep copy routes while preserving function references (e.g. component)
+  // If a route has children, copy them recursively as well.
+  return routes.map((route): RouteRecordRaw => {
+    // Build a shallow copy first to satisfy type expectations
+    const copy = {
+      ...route,
+      component: route.component,
+      // children will be assigned below to ensure proper typing
+      children: undefined as RouteRecordRaw[] | undefined
+    } as RouteRecordRaw
+
+    if (route.children) {
+      copy.children = deepCopyRoutes(route.children as readonly RouteRecordRaw[])
+    }
+
+    return copy
+  })
 }
 
 /**

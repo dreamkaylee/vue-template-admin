@@ -71,7 +71,9 @@ export async function loadDynamicRoutes(): Promise<void> {
 
     // 验证数据
     if (!dynamicRoutes || !Array.isArray(dynamicRoutes) || dynamicRoutes.length === 0) {
-      console.warn('[Router] 动态路由为空，跳过注册')
+      if (import.meta.env.DEV) {
+        console.warn('[Router] 动态路由为空，跳过注册')
+      }
       return
     }
 

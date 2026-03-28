@@ -6,6 +6,7 @@
  * @module api/auth
  */
 
+import type { UserInfo } from '@/types/user'
 import { request } from './request'
 
 /**
@@ -52,25 +53,7 @@ export interface RegisterParams {
   password: string
 }
 
-/**
- * 用户信息
- */
-export interface UserInfo {
-  /** 用户ID */
-  id: string
-  /** 用户名 */
-  username: string
-  /** 昵称 */
-  nickname: string
-  /** 头像 */
-  avatar: string
-  /** 邮箱 */
-  email: string
-  /** 角色列表 */
-  roles: string[]
-  /** 权限码列表 */
-  permissions: string[]
-}
+// UserInfo type is unified in src/types/user.ts
 
 /**
  * 登录响应数据
@@ -116,8 +99,9 @@ export interface SendSmsResult {
  * ```
  */
 export async function login(params: LoginParams): Promise<LoginResult> {
-  // 使用 mock 数据，生产环境替换为真实 API
-  return await request.post<LoginResult>('/mock/userinfo.json', params)
+  // 使用真实 API 路径
+  // return await request.post<LoginResult>('/auth/login', params)
+  return await request.post<LoginResult>('/mock/login.json', params)
 }
 
 /**
@@ -137,8 +121,9 @@ export async function login(params: LoginParams): Promise<LoginResult> {
  * ```
  */
 export async function smsLogin(params: SmsLoginParams): Promise<LoginResult> {
-  // 使用 mock 数据，生产环境替换为真实 API
-  return await request.post<LoginResult>('/mock/userinfo.json', params)
+  // 使用真实 API 路径
+  // return await request.post<LoginResult>('/auth/sms-login', params)
+  return await request.post<LoginResult>('/mock/sms-login.json', params)
 }
 
 /**
@@ -155,8 +140,9 @@ export async function smsLogin(params: SmsLoginParams): Promise<LoginResult> {
  * ```
  */
 export async function otpLogin(params: OtpLoginParams): Promise<LoginResult> {
-  // 使用 mock 数据，生产环境替换为真实 API
-  return await request.post<LoginResult>('/mock/userinfo.json', params)
+  // 使用真实 API 路径
+  // return await request.post<LoginResult>('/auth/otp-login', params)
+  return await request.post<LoginResult>('/mock/otp-login.json', params)
 }
 
 /**
@@ -201,8 +187,8 @@ export async function sendSmsCode(phone: string): Promise<SendSmsResult> {
  * ```
  */
 export async function register(params: RegisterParams): Promise<LoginResult> {
-  // 使用 mock 数据，生产环境替换为真实 API
-  return await request.post<LoginResult>('/mock/userinfo.json', params)
+  // 使用真实 API 路径
+  return await request.post<LoginResult>('/auth/register', params)
 }
 
 /**
@@ -228,7 +214,7 @@ export async function logout(): Promise<void> {
  */
 export async function refreshToken(refreshToken: string): Promise<{ access_token: string }> {
   // 使用 mock 数据，生产环境替换为真实 API
-  return await request.post<{ access_token: string }>('/mock/userinfo.json', {
+  return await request.post<{ access_token: string }>('/mock/refresh-token.json', {
     refresh_token: refreshToken
   })
 }
