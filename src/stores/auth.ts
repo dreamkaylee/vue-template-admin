@@ -1,6 +1,16 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
-import { login as loginApi, logout as logoutApi, type LoginParams } from '@/api/auth'
+import {
+  login as loginApi,
+  logout as logoutApi,
+  smsLogin as smsLoginApi,
+  otpLogin as otpLoginApi,
+  register as registerApi,
+  type LoginParams,
+  type SmsLoginParams,
+  type OtpLoginParams,
+  type RegisterParams
+} from '@/api/auth'
 import type { UserInfo } from '@/types/user'
 
 // UserInfo type is unified in src/types/user.ts
@@ -67,8 +77,6 @@ export const useAuthStore = defineStore(
     // 方法
     // ============================================================================
 
-    // 注：Token 的持久化交给 pinia-plugin-persistedstate 处理，移除手动 localStorage 写入
-
     /** 设置用户信息 */
     function setUserInfo(info: Partial<UserInfo>) {
       userInfo.value = {
@@ -77,7 +85,14 @@ export const useAuthStore = defineStore(
       }
     }
 
-    // Token 设置方法已移除，持久化通过 pinia-plugin-persistedstate 自动处理
+    /**
+     * 设置认证令牌（内部方法）
+     * 统一管理 token 的设置，确保状态一致性
+     */
+    function setTokens(accessToken: string, refreshTokenValue: string) {
+      token.value = accessToken
+      refreshToken.value = refreshTokenValue
+    }
 
     /** 设置用户角色 */
     function setRoles(roles: string[]) {
@@ -96,7 +111,7 @@ export const useAuthStore = defineStore(
     }
 
     /**
-     * 登录
+     * 用户名密码登录
      *
      * @param params 登录参数
      * @returns 登录结果
@@ -114,9 +129,8 @@ export const useAuthStore = defineStore(
       try {
         const result = await loginApi(params)
 
-        // Persist tokens via Pinia插件持久化
-        token.value = result.access_token
-        refreshToken.value = result.refresh_token
+        // 统一设置 tokens
+        setTokens(result.access_token, result.refresh_token)
 
         // 存储用户信息
         setUserInfo(result.userInfo)
@@ -124,6 +138,99 @@ export const useAuthStore = defineStore(
         return result
       } catch (error) {
         console.error('[Auth Store] 登录失败:', error)
+        throw error
+      }
+    }
+
+    /**
+     * 短信验证码登录
+     *
+     * @param params 短信登录参数
+     * @returns 登录结果
+     *
+     * @example
+     * ```typescript
+     * const authStore = useAuthStore()
+     * await authStore.smsLogin({
+     *   phone: '13800138000',
+     *   code: '123456'
+     * })
+     * ```
+     */
+    async function smsLogin(params: SmsLoginParams) {
+      try {
+        const result = await smsLoginApi(params)
+
+        // 统一设置 tokens
+        setTokens(result.access_token, result.refresh_token)
+
+        // 存储用户信息
+        setUserInfo(result.userInfo)
+
+        return result
+      } catch (error) {
+        console.error('[Auth Store] 短信登录失败:', error)
+        throw error
+      }
+    }
+
+    /**
+     * OTP 动态口令登录
+     *
+     * @param params OTP 登录参数
+     * @returns 登录结果
+     *
+     * @example
+     * ```typescript
+     * const authStore = useAuthStore()
+     * await authStore.otpLogin({ code: '123456' })
+     * ```
+     */
+    async function otpLogin(params: OtpLoginParams) {
+      try {
+        const result = await otpLoginApi(params)
+
+        // 统一设置 tokens
+        setTokens(result.access_token, result.refresh_token)
+
+        // 存储用户信息
+        setUserInfo(result.userInfo)
+
+        return result
+      } catch (error) {
+        console.error('[Auth Store] OTP 登录失败:', error)
+        throw error
+      }
+    }
+
+    /**
+     * 用户注册
+     *
+     * 注意：注册成功后不会自动登录，需要引导用户去登录页
+     *
+     * @param params 注册参数
+     * @returns 注册结果
+     *
+     * @example
+     * ```typescript
+     * const authStore = useAuthStore()
+     * await authStore.register({
+     *   username: 'newuser',
+     *   contact: '13800138000',
+     *   code: '123456',
+     *   password: 'password123'
+     * })
+     * // 注册成功后跳转到登录页
+     * router.push('/login')
+     * ```
+     */
+    async function register(params: RegisterParams) {
+      try {
+        const result = await registerApi(params)
+        // 注册成功后不设置 token，引导用户去登录
+        return result
+      } catch (error) {
+        console.error('[Auth Store] 注册失败:', error)
         throw error
       }
     }
@@ -178,10 +285,14 @@ export const useAuthStore = defineStore(
 
       // 方法
       setUserInfo,
+      setTokens,
       setRoles,
       setPermissions,
       updateUserPermissions,
       login,
+      smsLogin,
+      otpLogin,
+      register,
       logout,
       resetAuth
     }

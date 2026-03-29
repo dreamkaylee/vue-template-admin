@@ -1,12 +1,13 @@
 /**
  * Axios 请求封装
  *
- * 基于 vue-template-admin 的 axios 插件系统，
+ * 基于 jxkh-admin 的 axios 插件系统，
  * 提供统一的请求/响应处理、错误处理、token 刷新等功能。
  *
  * @module api/request
  */
 
+import { DEFAULT_ERROR_MESSAGES, DEFAULT_SERVER_ERROR_MESSAGE, DEFAULT_UNKNOWN_ERROR_MESSAGE } from '@/constants/errorMessages'
 import { useAuthStore } from '@/stores/auth'
 import { AxiosPluginManager } from '@/utils/http/core/AxiosPluginManager'
 import { AdaptiveHeaderPlugin } from '@/utils/http/plugins/AdaptiveHeaderPlugin'
@@ -81,22 +82,6 @@ export type ErrorMessageCallback = (message: string, error: AxiosError) => void
 // ============================================================================
 // 默认配置
 // ============================================================================
-
-/** 默认错误消息映射 */
-const defaultErrorMessages: Record<number, string> = {
-  400: '请求参数错误',
-  401: '登录已过期，请重新登录',
-  403: '没有权限访问该资源',
-  404: '请求的资源不存在',
-  408: '请求超时，请稍后重试',
-  409: '请求冲突，请稍后重试',
-  422: '参数校验失败',
-  429: '请求过于频繁，请稍后重试',
-  500: '服务器繁忙，请稍后重试',
-  502: '服务器网关错误',
-  503: '服务暂时不可用',
-  504: '网关超时，请稍后重试'
-}
 
 /** 全局请求实例 */
 let globalInstance: AxiosInstance | null = null
@@ -207,9 +192,9 @@ class Request {
     if (this.options.errorHandler !== false) {
       plugins.push(
         new ErrorHandlerPlugin({
-          messages: defaultErrorMessages,
-          serverErrorMessage: '服务器繁忙，请稍后重试',
-          unknownErrorMessage: '网络错误，请检查网络连接',
+          messages: DEFAULT_ERROR_MESSAGES,
+          serverErrorMessage: DEFAULT_SERVER_ERROR_MESSAGE,
+          unknownErrorMessage: DEFAULT_UNKNOWN_ERROR_MESSAGE,
           onMessage: (message) => {
             console.error('[API Error]', message)
           }

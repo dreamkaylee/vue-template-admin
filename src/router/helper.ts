@@ -112,12 +112,12 @@ export function convertMenusToRoutes(
  * 将后端菜单元信息转换为扩展的路由元信息
  *
  * @param meta 后端菜单元信息
- * @param id 菜单ID
+ * @param _id 菜单ID（未使用，保留用于将来扩展）
  * @returns 扩展的路由元信息
  */
 function convertToExtendedMeta(
   meta: BackendMenuItem['meta'],
-  id: string | number
+  _id: string | number
 ): ExtendedRouteMeta {
   return {
     title: meta?.title,

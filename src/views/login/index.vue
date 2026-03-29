@@ -1,5 +1,4 @@
 <script setup lang="ts">
-  import { otpLogin, register, smsLogin } from '@/api/auth'
   import { useFormValidation } from '@/composables/useFormValidation'
   import { useAuthStore } from '@/stores/auth'
   import { useSettingsStore } from '@/stores/settings'
@@ -151,7 +150,7 @@
     if (!validateLoginForm(form)) return
     isLoading.value = true
     try {
-      // 使用真实的登录 API
+      // 使用 store 的 login 方法
       await authStore.login({
         username: form.username,
         password: form.password,
@@ -170,16 +169,11 @@
     if (!validateSmsForm(form)) return
     isLoading.value = true
     try {
-      // 使用真实的短信登录 API
-      const result = await smsLogin({
+      // 使用 store 的 smsLogin 方法
+      await authStore.smsLogin({
         phone: form.phone,
         code: form.code
       })
-      // Persist tokens (via store state)
-      authStore.token = result.access_token
-      authStore.refreshToken = result.refresh_token
-      // 存储用户信息
-      authStore.setUserInfo(result.userInfo)
       isLoading.value = false
       isSuccess.value = true
       onLoginSuccess()
@@ -193,15 +187,10 @@
     if (!validateOtpCode(code)) return
     isLoading.value = true
     try {
-      // 使用真实的 OTP 登录 API
-      const result = await otpLogin({
+      // 使用 store 的 otpLogin 方法
+      await authStore.otpLogin({
         code: code.join('')
       })
-      // 存储 tokens
-      authStore.token = result.access_token
-      authStore.refreshToken = result.refresh_token
-      // 存储用户信息
-      authStore.setUserInfo(result.userInfo)
       isLoading.value = false
       isSuccess.value = true
       onLoginSuccess()
@@ -221,25 +210,25 @@
     if (!validateRegisterForm(form)) return
     isLoading.value = true
     try {
-      // 使用真实的注册 API
-      const result = await register({
+      // 使用 store 的 register 方法
+      // 注册成功后不设置 token，引导用户去登录
+      await authStore.register({
         username: form.username,
         contact: form.contact,
         code: form.code,
         password: form.password
       })
-      // Persist tokens
-      authStore.token = result.access_token
-      authStore.refreshToken = result.refresh_token
-      // 存储用户信息
-      authStore.setUserInfo(result.userInfo)
       isLoading.value = false
-      registerRef.value?.onSuccess()
+      // 注册成功，切换到登录页
+      switchMode('login')
+      // 可选：显示成功提示
+      // toast.success('注册成功，请登录')
     } catch (error) {
-      console.error('[Login] 注册失败:', error)
+      console.error('[Register] 注册失败:', error)
       isLoading.value = false
     }
   }
+
 
   const socials: SocialProvider[] = [
     {

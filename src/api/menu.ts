@@ -10,15 +10,6 @@ import { request } from './request'
 import type { BackendMenuItem } from '@/router/types'
 
 /**
- * API 响应结构
- */
-interface MenuApiResponse {
-  code: number
-  message: string
-  data: BackendMenuItem[]
-}
-
-/**
  * 获取菜单列表
  *
  * 从 mock/menu.json 获取模拟菜单数据

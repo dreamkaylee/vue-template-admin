@@ -15,7 +15,6 @@ import type { RouteRecordRaw } from 'vue-router'
 import type { BackendMenuItem } from '@/router/types'
 import { getMenuList } from '@/api/menu'
 import { convertMenusToRoutes, filterHiddenRoutes } from '@/router/helper'
-import { useAuthStore } from './auth'
 
 /**
  * 权限状态管理 Store

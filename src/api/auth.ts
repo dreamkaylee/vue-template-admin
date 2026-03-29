@@ -171,24 +171,28 @@ export async function sendSmsCode(phone: string): Promise<SendSmsResult> {
 /**
  * 用户注册
  *
+ * 注意：注册成功后应跳转到登录页，不应自动登录
+ *
  * @param params 注册参数
- * @returns 登录结果（注册成功后自动登录）
+ * @returns 注册结果（仅包含成功状态和提示消息）
  *
  * @example
  * ```typescript
  * import { register } from '@/api/auth'
  *
- * const result = await register({
+ * await register({
  *   username: 'newuser',
  *   contact: '13800138000',
  *   code: '123456',
  *   password: 'password123'
  * })
+ * // 注册成功后跳转到登录页
  * ```
  */
-export async function register(params: RegisterParams): Promise<LoginResult> {
-  // 使用真实 API 路径
-  return await request.post<LoginResult>('/auth/register', params)
+export async function register(params: RegisterParams): Promise<{ success: boolean; message: string }> {
+  // 使用 mock 数据，生产环境替换为真实 API
+  // 注意：注册接口不应返回 token，仅返回成功/失败状态
+  return await request.post<{ success: boolean; message: string }>('/mock/register.json', params)
 }
 
 /**

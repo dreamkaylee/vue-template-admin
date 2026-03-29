@@ -40,6 +40,7 @@ __screenshots__/
 *.timestamp-*-*.mjs
 
 # ai code
+.claude/*
 .kilocode/*
 .opencode/*
 .trae/*

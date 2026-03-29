@@ -1,4 +1,4 @@
-import type { AxiosError, AxiosInstance, InternalAxiosRequestConfig } from 'axios'
+import type { AxiosError, AxiosInstance, AxiosResponse, InternalAxiosRequestConfig } from 'axios'
 import type { IPlugin } from '../types'
 
 export interface AuthRefreshOptions {
@@ -139,8 +139,14 @@ export class AuthRefreshPlugin implements IPlugin {
         }
       } else {
         // 添加到队列并等待刷新完成
-        return new Promise((resolve, reject) => {
-          this.requestsQueue.push({ resolve, reject, config: originalRequest })
+        // 注意：返回 Promise 使请求挂起，刷新成功后会在上方循环中被重新执行
+        return new Promise<AxiosResponse>((resolve, reject) => {
+          // 包装 resolve/reject，确保类型正确
+          this.requestsQueue.push({
+            resolve: (value: unknown) => resolve(value as AxiosResponse),
+            reject,
+            config: originalRequest
+          })
         })
       }
     }

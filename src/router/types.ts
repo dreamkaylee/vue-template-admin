@@ -6,7 +6,7 @@
  * @module router/types
  */
 
-import type { RouteRecordRaw, RouteLocationNormalized } from 'vue-router'
+import type { RouteRecordRaw } from 'vue-router'
 
 // ============================================================================
 // 核心接口定义（必须严格使用，不得擅自修改）

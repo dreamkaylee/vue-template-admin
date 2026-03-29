@@ -32,6 +32,12 @@ export interface BatchRequestOptions {
  * 自动将短时间内到达的、相同 group key 的请求合并为一个批量请求。
  * 适用于减少服务器压力和提高性能。
  *
+ * @experimental 此插件目前为实验性功能，不建议在生产环境使用。
+ * 当前实现存在以下限制：
+ * 1. 批处理响应机制需要服务端支持
+ * 2. 请求合并后的响应分发逻辑未完全实现
+ * 3. 错误处理可能影响整个批次
+ *
  * @since 1.0.0
  *
  * @example
@@ -55,6 +61,12 @@ export class BatchRequestPlugin implements IPlugin {
   private batchTimer = new Map<string, ReturnType<typeof setTimeout>>()
 
   constructor(options: BatchRequestOptions = {}) {
+    if (import.meta.env.DEV) {
+      console.warn(
+        '[BatchRequestPlugin] This plugin is experimental and may not work as expected. ' +
+          'Use with caution in production environments.'
+      )
+    }
     this.options = {
       batchDelay: options.batchDelay ?? 100,
       maxBatchSize: options.maxBatchSize ?? 10,
