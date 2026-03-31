@@ -1,6 +1,5 @@
 <script setup lang="ts">
   import { useSettingsStore } from '@/stores/settings'
-  import { Icon } from '@iconify/vue'
   import { computed, ref, watch } from 'vue'
   import { useRoute, useRouter, type RouteRecordRaw } from 'vue-router'
 

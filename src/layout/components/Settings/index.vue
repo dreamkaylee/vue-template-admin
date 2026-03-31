@@ -1,7 +1,6 @@
 <script setup lang="ts">
   import ColorPicker from '@/components/ui/ColorPicker.vue'
   import { useSettingsStore } from '@/stores/settings'
-  import { Icon } from '@iconify/vue'
   import { computed, onUnmounted, ref, watch } from 'vue'
 
   const settingsStore = useSettingsStore()

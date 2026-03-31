@@ -1,7 +1,6 @@
 <script setup lang="ts">
   import { useAuthStore } from '@/stores/auth'
   import { useSettingsStore } from '@/stores/settings'
-  import { Icon } from '@iconify/vue'
   import { onBeforeUnmount, onMounted, ref } from 'vue'
   import { useRouter } from 'vue-router'
   import Breadcrumb from './Breadcrumb/index.vue'

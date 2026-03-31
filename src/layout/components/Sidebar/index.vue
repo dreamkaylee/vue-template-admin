@@ -2,7 +2,6 @@
   import { useAuthStore } from '@/stores/auth'
   import { usePermissionStore } from '@/stores/permission'
   import { useSettingsStore } from '@/stores/settings'
-  import { Icon } from '@iconify/vue'
   import { computed, onBeforeUnmount, onMounted, provide, ref, watch } from 'vue'
   import { useRoute, useRouter } from 'vue-router'
   import LogoutConfirm from '../LogoutConfirm/index.vue'

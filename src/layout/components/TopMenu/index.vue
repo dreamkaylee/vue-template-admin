@@ -1,6 +1,5 @@
 <script setup lang="ts">
   import { usePermissionStore } from '@/stores/permission'
-  import { Icon } from '@iconify/vue'
   import { computed, onMounted, onUnmounted, ref, useTemplateRef } from 'vue'
   import { useRoute, useRouter, type RouteRecordRaw } from 'vue-router'
 

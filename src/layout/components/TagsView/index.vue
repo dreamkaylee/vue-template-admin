@@ -1,7 +1,6 @@
 <script setup lang="ts">
   import { useSettingsStore } from '@/stores/settings'
   import { useTagsViewStore, type TagView } from '@/stores/tagsView'
-  import { Icon } from '@iconify/vue'
   import { computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
   import { useRoute, useRouter, type RouteRecordRaw } from 'vue-router'
 

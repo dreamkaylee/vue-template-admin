@@ -5,8 +5,11 @@ import piniaPluginPersistedstate from 'pinia-plugin-persistedstate'
 import { createApp } from 'vue'
 
 import App from './App.vue'
+import Icon from './components/IconifyOffline.vue'
 
 const app = createApp(App)
+
+app.component('Icon', Icon)
 
 const pinia = createPinia()
 pinia.use(piniaPluginPersistedstate)
